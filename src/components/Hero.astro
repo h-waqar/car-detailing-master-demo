@@ -1,0 +1,136 @@
+---
+import { clientConfig } from '../data/client';
+---
+
+<section
+  id="top"
+  class="relative flex min-h-0 scroll-mt-20 flex-col justify-between overflow-hidden bg-[#09090B] sm:min-h-[78svh] lg:min-h-[84svh]"
+>
+  <!-- Full-bleed Hero Photography -->
+  <img
+    src={clientConfig.hero.imageSrc}
+    alt={clientConfig.hero.imageAlt}
+    loading="eager"
+    fetchpriority="high"
+    decoding="sync"
+    width="1600"
+    height="900"
+    class="absolute inset-0 h-full w-full object-cover object-[72%_center] md:object-right"
+  />
+
+  <!-- Directional Dark Architectural Scrims for WCAG AA Text Contrast -->
+  <div
+    class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#09090B]/95 via-[#09090B]/75 to-[#09090B]/25"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/15 to-[#09090B]/45"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="pointer-events-none absolute inset-0 bg-[#09090B]/20 sm:hidden"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Primary Hero Content -->
+  <div class="relative z-10 flex flex-1 items-start sm:items-center">
+    <div class="mx-auto w-full max-w-7xl px-4 pt-8 pb-10 sm:px-6 sm:pt-16 sm:pb-16 lg:px-8 lg:py-24">
+      <div class="max-w-2xl">
+        <!-- Rating & Certification Pill Eyebrow -->
+        <div
+          class="mb-5 inline-flex max-w-full items-center gap-2 rounded-2xl border border-white/10 bg-[#121215]/90 px-3.5 py-1.5 sm:mb-6 sm:rounded-full"
+        >
+          <svg
+            class="h-3.5 w-3.5 shrink-0 fill-current text-accent"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.959a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.959c.3.921-.755 1.688-1.539 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.197-1.539-1.118l1.287-3.959a1 1 0 0 0-.364-1.118L2.063 9.386c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.959Z" />
+          </svg>
+          <span class="text-xs font-medium tracking-wide text-[#F4F4F5]/90 sm:text-sm">
+            {clientConfig.hero.eyebrow}
+          </span>
+        </div>
+
+        <!-- Primary Headline -->
+        <h1 class="max-w-2xl text-4xl font-extrabold leading-[1.06] tracking-tight text-[#F4F4F5] sm:text-5xl lg:text-6xl">
+          {clientConfig.hero.headline}
+        </h1>
+
+        <!-- Value Proposition Subheadline -->
+        <p class="mt-5 max-w-xl text-base leading-relaxed text-zinc-300 sm:mt-6 sm:text-lg">
+          {clientConfig.hero.subheadline}
+        </p>
+
+        <!-- Dual CTAs -->
+        <div class="mt-8 flex flex-col gap-3.5 sm:mt-10 sm:flex-row sm:items-center sm:gap-4">
+          <a
+            href="#quote"
+            class="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3.5 text-sm font-semibold text-accent-text transition-all duration-200 hover:brightness-110 active:scale-[0.98] sm:text-base"
+          >
+            <span>Get a Free Quote</span>
+            <svg
+              class="h-4 w-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
+
+          <a
+            href={clientConfig.phoneHref}
+            class="inline-flex items-center justify-center gap-2.5 rounded-lg border border-white/15 bg-[#121215]/85 px-6 py-3.5 text-sm font-semibold text-[#F4F4F5] tabular-nums transition-colors duration-200 hover:border-white/25 hover:bg-[#18181B] sm:text-base"
+          >
+            <svg
+              class="h-4 w-4 shrink-0 text-accent"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            <span>Call {clientConfig.phoneDisplay}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Monochrome Trust Strip -->
+  <div class="relative z-10 border-t border-white/10 bg-[#09090B]/85">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <ul class="grid grid-cols-2 gap-x-4 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-white/10">
+        {clientConfig.hero.trustItems.map((item) => (
+          <li class="flex items-center gap-2.5 border-t border-white/[0.06] py-3.5 first:border-t-0 [&:nth-child(2)]:border-t-0 sm:py-4 lg:border-t-0 lg:px-6 lg:py-5 lg:whitespace-nowrap lg:first:pl-0 lg:last:pr-0">
+            <svg
+              class="h-4 w-4 shrink-0 text-[#A1A1AA]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            <span class="text-xs font-medium leading-snug text-[#F4F4F5]/90 sm:text-sm">
+              {item}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

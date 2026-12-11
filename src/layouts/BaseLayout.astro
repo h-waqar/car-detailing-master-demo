@@ -1,0 +1,146 @@
+---
+import '../styles/global.css';
+import { clientConfig } from '../data/client';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = clientConfig.seo.title,
+  description = clientConfig.seo.description,
+} = Astro.props;
+
+const siteUrl = clientConfig.seo.siteUrl.replace(/\/+$/, '');
+const canonicalUrl = `${siteUrl}/`;
+const ogImageUrl = clientConfig.hero.imageSrc.startsWith('http')
+  ? clientConfig.hero.imageSrc
+  : `${siteUrl}${clientConfig.hero.imageSrc.startsWith('/') ? '' : '/'}${clientConfig.hero.imageSrc}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': ['AutoRepair', 'LocalBusiness'],
+  name: clientConfig.businessName,
+  description: clientConfig.seo.description,
+  url: canonicalUrl,
+  image: ogImageUrl,
+  telephone: clientConfig.phoneDisplay,
+  email: clientConfig.email,
+  priceRange: '$$$',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: clientConfig.address,
+    addressLocality: clientConfig.city,
+    addressRegion: clientConfig.state,
+    addressCountry: 'US',
+  },
+  areaServed: clientConfig.serviceAreas.map((area) => ({
+    '@type': 'City',
+    name: `${area}, ${clientConfig.state}`,
+  })),
+  openingHours: clientConfig.hours,
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: clientConfig.googleRating,
+    reviewCount: clientConfig.reviewCount,
+    bestRating: '5',
+    worstRating: '1',
+  },
+};
+
+const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+
+// Dynamic SVG favicon matching clientConfig.accentColor (falls back to /favicon.svg)
+const accentHex = /^#[0-9a-fA-F]{3,8}$/.test(clientConfig.accentColor)
+  ? clientConfig.accentColor
+  : '#EAB308';
+const dynamicFaviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#09090B"/><rect x="2" y="2" width="60" height="60" rx="12" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2"/><rect x="22" y="22" width="20" height="20" rx="2" transform="rotate(45 32 32)" fill="${accentHex}"/></svg>`;
+const dynamicFaviconHref = `data:image/svg+xml,${encodeURIComponent(dynamicFaviconSvg)}`;
+---
+
+<!doctype html>
+<html
+  lang="en"
+  style={`--accent: ${clientConfig.accentColor}; --accent-text: ${clientConfig.accentTextColor};`}
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#09090B" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href={dynamicFaviconHref} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={clientConfig.businessName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Preload LCP Hero Image -->
+    <link rel="preload" as="image" href={clientConfig.hero.imageSrc} fetchpriority="high" />
+
+    <!-- Google Fonts (Plus Jakarta Sans + Inter with display=swap) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Local Business / AutoRepair Structured Data -->
+    <script type="application/ld+json" set:html={safeJsonLd} />
+
+    <!-- Progressive Enhancement: ensure content remains visible if JS is disabled -->
+    <noscript>
+      <style>
+        .reveal {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body class="min-h-screen bg-[#09090B] text-[#F4F4F5] antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-text"
+    >
+      Skip to main content
+    </a>
+
+    <slot />
+
+    <script is:inline>
+      (() => {
+        const els = document.querySelectorAll('.reveal');
+        if (!els.length) return;
+        if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          els.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            });
+          },
+          { threshold: 0.12 }
+        );
+        els.forEach((el) => observer.observe(el));
+      })();
+    </script>
+  </body>
+</html>

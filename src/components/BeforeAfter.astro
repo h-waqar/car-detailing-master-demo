@@ -1,0 +1,151 @@
+---
+import { clientConfig } from '../data/client';
+
+const { beforeAfter } = clientConfig;
+---
+
+<section id="before-after" class="scroll-mt-20 py-16 md:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Section Header -->
+    <div class="reveal mx-auto mb-10 max-w-2xl text-center md:mb-14">
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+        {beforeAfter.eyebrow}
+      </p>
+      <h2 class="mt-3 text-3xl font-bold tracking-tight text-[#F4F4F5] sm:text-4xl lg:text-5xl">
+        {beforeAfter.heading}
+      </h2>
+      <p class="mt-4 text-base leading-relaxed text-[#A1A1AA] sm:text-lg">
+        {beforeAfter.subheading}
+      </p>
+    </div>
+
+    <!-- Interactive Before & After Frame -->
+    <figure class="reveal mx-auto max-w-4xl">
+      <div
+        class="isolate relative aspect-[16/10] w-full select-none overflow-hidden rounded-2xl border border-white/10 bg-[#121215]"
+        style="--pos: 50%;"
+        data-ba-slider
+      >
+        <!-- After Image (Bottom Layer) -->
+        <img
+          src={beforeAfter.afterImage}
+          alt={`${beforeAfter.afterLabel}: ${beforeAfter.caption}`}
+          width="1600"
+          height="1000"
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        />
+
+        <!-- Before Image (Top Clipped Layer) -->
+        <img
+          src={beforeAfter.beforeImage}
+          alt={`${beforeAfter.beforeLabel}: ${beforeAfter.caption}`}
+          width="1600"
+          height="1000"
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          style="clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);"
+        />
+
+        <!-- Corner Pill Labels -->
+        <span
+          class="pointer-events-none absolute top-3 left-3 z-10 rounded-full border border-white/15 bg-[#09090B]/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F4F4F5] backdrop-blur-md sm:top-4 sm:left-4"
+        >
+          {beforeAfter.beforeLabel}
+        </span>
+        <span
+          class="pointer-events-none absolute top-3 right-3 z-10 rounded-full border border-accent/40 bg-[#09090B]/85 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent sm:top-4 sm:right-4"
+        >
+          {beforeAfter.afterLabel}
+        </span>
+
+        <!-- Accessible Full-Overlay Range Input (precedes .ba-handle-wrap for focus-visible sibling selector) -->
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value="50"
+          aria-label="Compare before and after paint correction"
+          class="ba-range absolute inset-0 z-20 h-full w-full cursor-ew-resize opacity-0"
+          data-ba-input
+        />
+
+        <!-- Vertical Divider & Circular Drag Handle -->
+        <div
+          class="ba-handle-wrap pointer-events-none absolute inset-y-0 z-10 w-px -translate-x-1/2"
+          style="left: var(--pos, 50%);"
+          aria-hidden="true"
+        >
+          <div class="h-full w-px bg-white/80 shadow-[0_0_12px_rgba(9,9,11,0.9)]"></div>
+          <div
+            class="ba-handle absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-accent/80 bg-[#09090B]/90 text-accent shadow-lg"
+          >
+            <svg
+              class="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 7 4 12l5 5" />
+              <path d="m15 7 5 5-5 5" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <figcaption class="mt-4 text-center text-sm text-[#A1A1AA]">
+        {beforeAfter.caption}
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ba-slider]').forEach((slider) => {
+    const input = slider.querySelector<HTMLInputElement>('[data-ba-input]');
+    if (!input) return;
+
+    const setPercent = (pct: number) => {
+      const clamped = Math.max(0, Math.min(100, pct));
+      input.value = String(Math.round(clamped));
+      slider.style.setProperty('--pos', `${clamped}%`);
+    };
+
+    const setFromClientX = (clientX: number) => {
+      const rect = slider.getBoundingClientRect();
+      if (!rect.width) return;
+      setPercent(((clientX - rect.left) / rect.width) * 100);
+    };
+
+    input.addEventListener('input', () => {
+      slider.style.setProperty('--pos', `${input.value}%`);
+    });
+
+    // Direct pointer sync eliminates native range thumb-width drift near edges and fixes iOS tap-to-jump
+    let isDragging = false;
+    input.addEventListener('pointerdown', (event) => {
+      isDragging = true;
+      input.setPointerCapture?.(event.pointerId);
+      setFromClientX(event.clientX);
+    });
+    input.addEventListener('pointermove', (event) => {
+      if (!isDragging) return;
+      setFromClientX(event.clientX);
+    });
+    const endDrag = () => {
+      isDragging = false;
+    };
+    input.addEventListener('pointerup', endDrag);
+    input.addEventListener('pointercancel', endDrag);
+
+    slider.style.setProperty('--pos', `${input.value}%`);
+  });
+</script>

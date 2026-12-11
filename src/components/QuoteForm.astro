@@ -35,29 +35,30 @@ const serviceOptions = Array.from(
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
       <!-- Left Column: Direct Conversion Reassurance & Studio Details -->
-      <div class="reveal lg:col-span-5 space-y-6">
+      <div class="reveal lg:col-span-5">
         <div>
           <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
             FREE ESTIMATE
           </p>
           <h2
             id="quote-heading"
-            class="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F4F5]"
+            class="mt-2.5 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F4F5]"
           >
             Get a Same-Day Vehicle Quote
           </h2>
-          <p class="mt-4 text-base leading-relaxed text-[#A1A1AA]">
+          <p class="mt-3 text-sm sm:text-base leading-relaxed text-[#A1A1AA]">
             Share your vehicle and protection goals for transparent, itemized studio pricing the same business day—no upsell pressure and zero obligation.
           </p>
         </div>
 
         <a
           href={clientConfig.phoneHref}
-          class="group flex items-center gap-4 rounded-2xl border border-white/[0.08] bg-[#121215] p-5 transition-colors hover:border-white/[0.16] hover:bg-[#18181B]"
+          aria-label={`Call or text ${clientConfig.phoneDisplay}`}
+          class="group mt-6 flex w-full items-center justify-between gap-3 rounded-xl border border-white/20 bg-[#18181B] px-5 py-3.5 transition-all duration-200 hover:border-accent/70 hover:bg-[#222226]"
         >
-          <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-accent/25 bg-accent/10 text-accent">
+          <span class="inline-flex min-w-0 items-center gap-2.5">
             <svg
-              class="h-5 w-5"
+              class="h-4 w-4 shrink-0 text-[var(--accent)]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -68,96 +69,47 @@ const serviceOptions = Array.from(
             >
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
             </svg>
+            <span class="truncate font-semibold text-white tabular-nums">
+              Call {clientConfig.phoneDisplay}
+            </span>
           </span>
 
-          <div class="min-w-0">
-            <span class="block text-xs font-medium uppercase tracking-[0.14em] text-[#A1A1AA]">
-              Prefer to call or text?
-            </span>
-            <span class="mt-0.5 block font-display text-xl font-bold text-[#F4F4F5] transition-colors group-hover:text-accent">
-              {clientConfig.phoneDisplay}
-            </span>
-          </div>
-
-          <svg
-            class="ml-auto h-5 w-5 shrink-0 text-[#A1A1AA] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-accent"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+          <span
             aria-hidden="true"
+            class="shrink-0 whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-[var(--accent)] transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
           >
-            <path d="M5 12h14" />
-            <path d="m12 5 7 7-7 7" />
-          </svg>
+            Call / Text &rarr;
+          </span>
         </a>
 
-        <div class="rounded-2xl border border-white/[0.08] bg-[#121215] p-5 space-y-4">
-          <div class="flex items-start gap-3.5">
-            <svg
-              class="mt-0.5 h-5 w-5 shrink-0 text-accent"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7v5l3 2" />
-            </svg>
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#A1A1AA]">
-                Studio Hours
-              </p>
-              <p class="mt-1 text-sm text-[#F4F4F5]">
-                {clientConfig.hours}
-              </p>
-            </div>
+        <dl class="mt-6 space-y-4 border-t border-white/10 pt-5">
+          <div>
+            <dt class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
+              Studio Hours
+            </dt>
+            <dd class="mt-1 text-sm text-zinc-200">
+              {clientConfig.hours}
+            </dd>
           </div>
 
-          <div class="h-px bg-white/[0.06]" aria-hidden="true"></div>
-
-          <div class="flex items-start gap-3.5">
-            <svg
-              class="mt-0.5 h-5 w-5 shrink-0 text-accent"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#A1A1AA]">
-                Studio Address
-              </p>
-              <p class="mt-1 text-sm text-[#F4F4F5]">
-                {clientConfig.address}
-              </p>
-            </div>
+          <div>
+            <dt class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
+              Studio Address
+            </dt>
+            <dd class="mt-1 text-sm text-zinc-200">
+              {clientConfig.address}
+            </dd>
           </div>
-        </div>
 
-        <div class="space-y-3">
-          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#A1A1AA]">
-            Service Areas
-          </p>
-          <ul class="flex flex-wrap gap-2">
-            {clientConfig.serviceAreas.map((area) => (
-              <li class="rounded-lg border border-white/[0.08] bg-[#121215] px-3 py-1.5 text-xs font-medium text-[#F4F4F5]/85">
-                {area}
-              </li>
-            ))}
-          </ul>
-        </div>
+          <div>
+            <dt class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
+              Service Areas
+            </dt>
+            <dd class="mt-1 text-sm leading-relaxed text-zinc-300">
+              {clientConfig.serviceAreas.join(' · ')}
+            </dd>
+          </div>
+        </dl>
       </div>
 
       <!-- Right Column: 4-Field Frictionless Quote Form -->
@@ -328,9 +280,22 @@ const serviceOptions = Array.from(
               </svg>
             </button>
 
-            <p class="text-center text-xs text-[#A1A1AA]">
-              Same-day response during studio hours. Your contact details are never shared.
-            </p>
+            <div class="mt-5 border-t border-white/10 pt-4">
+              <ul class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-[#A1A1AA] sm:justify-between">
+                <li class="inline-flex items-center gap-1.5">
+                  <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+                  <span>Same-day response</span>
+                </li>
+                <li class="inline-flex items-center gap-1.5">
+                  <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+                  <span>Vehicle-specific pricing</span>
+                </li>
+                <li class="inline-flex items-center gap-1.5">
+                  <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+                  <span>Zero obligation</span>
+                </li>
+              </ul>
+            </div>
           </form>
 
           <!-- Inline Success Confirmation -->

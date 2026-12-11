@@ -28,30 +28,31 @@ import { clientConfig } from '../data/client';
         clientConfig.services.map((service) => (
           <article
             class:list={[
-              'reveal rounded-2xl p-7 sm:p-8 flex flex-col justify-between transition-colors duration-200',
+              'reveal relative flex h-full flex-col rounded-2xl p-7 sm:p-8 transition-colors duration-200',
               service.featured
-                ? 'bg-[#121215] border border-accent/50 hover:bg-[#18181B] hover:border-accent/80 relative overflow-hidden'
+                ? 'bg-[#121215] border border-accent/50 hover:bg-[#18181B] hover:border-accent/80'
                 : 'bg-[#121215] border border-white/[0.08] hover:bg-[#18181B] hover:border-white/[0.16]',
             ]}
           >
             {service.featured && (
               <div
-                class="absolute inset-x-0 top-0 h-0.5 bg-accent"
+                class="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
                 aria-hidden="true"
-              />
+              >
+                <div class="h-0.5 w-full bg-accent" />
+              </div>
             )}
 
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <h3 class="text-xl font-bold tracking-tight text-[#F4F4F5]">
-                  {service.name}
-                </h3>
-                {service.badge && (
-                  <span class="font-display bg-accent text-accent-text text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shrink-0">
-                    {service.badge}
-                  </span>
-                )}
-              </div>
+            {service.badge && (
+              <span class="font-display absolute -top-3 right-6 z-10 rounded-full bg-accent px-3 py-1 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap text-accent-text shadow-sm">
+                {service.badge}
+              </span>
+            )}
+
+            <div class="flex-1 pb-8">
+              <h3 class="text-xl font-bold tracking-tight text-[#F4F4F5]">
+                {service.name}
+              </h3>
 
               <p class="mt-4 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F4F4F5]">
                 {service.startingPrice}
@@ -88,9 +89,9 @@ import { clientConfig } from '../data/client';
               href="#quote"
               data-select-service={service.formValue}
               class:list={[
-                'group/cta mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-center text-sm font-semibold transition-all duration-200',
+                'group/cta mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-center text-sm font-semibold transition-all duration-200',
                 service.featured
-                  ? 'bg-accent text-accent-text hover:brightness-110'
+                  ? 'border border-transparent bg-accent text-accent-text hover:brightness-110'
                   : 'bg-[#18181B] border border-white/15 text-[#F4F4F5] hover:border-accent/60 hover:text-accent',
               ]}
             >

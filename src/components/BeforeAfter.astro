@@ -22,7 +22,7 @@ const { beforeAfter } = clientConfig;
     <!-- Interactive Before & After Frame -->
     <figure class="reveal mx-auto max-w-4xl">
       <div
-        class="isolate relative aspect-[16/10] w-full select-none overflow-hidden rounded-2xl border border-white/10 bg-[#121215]"
+        class="isolate relative aspect-[4/3] w-full select-none overflow-hidden rounded-2xl border border-white/10 bg-[#121215] sm:aspect-[16/10]"
         style="--pos: 50%;"
         data-ba-slider
       >
@@ -70,7 +70,7 @@ const { beforeAfter } = clientConfig;
           max="100"
           value="50"
           aria-label="Compare before and after paint correction"
-          class="ba-range absolute inset-0 z-20 h-full w-full cursor-ew-resize opacity-0"
+          class="ba-range touch-pan-y absolute inset-0 z-20 h-full w-full cursor-ew-resize opacity-0"
           data-ba-input
         />
 
@@ -133,7 +133,11 @@ const { beforeAfter } = clientConfig;
     let isDragging = false;
     input.addEventListener('pointerdown', (event) => {
       isDragging = true;
-      input.setPointerCapture?.(event.pointerId);
+      try {
+        input.setPointerCapture?.(event.pointerId);
+      } catch {
+        // Ignore browsers or synthetic events without an active pointer ID
+      }
       setFromClientX(event.clientX);
     });
     input.addEventListener('pointermove', (event) => {

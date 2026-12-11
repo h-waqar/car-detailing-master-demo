@@ -4,7 +4,7 @@ import { clientConfig } from '../data/client';
 
 <section
   id="top"
-  class="relative flex min-h-[82svh] scroll-mt-20 flex-col justify-between overflow-hidden bg-[#09090B] lg:min-h-[86svh]"
+  class="relative flex min-h-0 scroll-mt-20 flex-col justify-between overflow-hidden bg-[#09090B] sm:min-h-[78svh] lg:min-h-[84svh]"
 >
   <!-- Full-bleed Hero Photography -->
   <img
@@ -15,30 +15,30 @@ import { clientConfig } from '../data/client';
     decoding="sync"
     width="1600"
     height="900"
-    class="absolute inset-0 h-full w-full object-cover object-[70%_center] md:object-right"
+    class="absolute inset-0 h-full w-full object-cover object-[72%_center] md:object-right"
   />
 
   <!-- Directional Dark Architectural Scrims for WCAG AA Text Contrast -->
   <div
-    class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#09090B] via-[#09090B]/80 to-[#09090B]/30"
+    class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#09090B]/95 via-[#09090B]/75 to-[#09090B]/25"
     aria-hidden="true"
   ></div>
   <div
-    class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/20 to-[#09090B]/50"
+    class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/15 to-[#09090B]/45"
     aria-hidden="true"
   ></div>
   <div
-    class="pointer-events-none absolute inset-0 bg-[#09090B]/35 sm:hidden"
+    class="pointer-events-none absolute inset-0 bg-[#09090B]/20 sm:hidden"
     aria-hidden="true"
   ></div>
 
   <!-- Primary Hero Content -->
-  <div class="relative z-10 flex flex-1 items-center">
-    <div class="mx-auto w-full max-w-7xl px-4 pt-14 pb-12 sm:px-6 sm:pt-20 sm:pb-16 lg:px-8 lg:py-24">
+  <div class="relative z-10 flex flex-1 items-start sm:items-center">
+    <div class="mx-auto w-full max-w-7xl px-4 pt-8 pb-10 sm:px-6 sm:pt-16 sm:pb-16 lg:px-8 lg:py-24">
       <div class="max-w-2xl">
         <!-- Rating & Certification Pill Eyebrow -->
         <div
-          class="mb-6 inline-flex max-w-full items-center gap-2 rounded-2xl border border-white/10 bg-[#121215]/90 px-3.5 py-1.5 sm:rounded-full"
+          class="mb-5 inline-flex max-w-full items-center gap-2 rounded-2xl border border-white/10 bg-[#121215]/90 px-3.5 py-1.5 sm:mb-6 sm:rounded-full"
         >
           <svg
             class="h-3.5 w-3.5 shrink-0 fill-current text-accent"
@@ -112,7 +112,7 @@ import { clientConfig } from '../data/client';
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <ul class="grid grid-cols-2 gap-x-4 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-white/10">
         {clientConfig.hero.trustItems.map((item) => (
-          <li class="flex items-center gap-2.5 border-t border-white/[0.06] py-3.5 first:border-t-0 [&:nth-child(2)]:border-t-0 sm:py-4 lg:border-t-0 lg:px-6 lg:py-5 lg:first:pl-0 lg:last:pr-0">
+          <li class="flex items-center gap-2.5 border-t border-white/[0.06] py-3.5 first:border-t-0 [&:nth-child(2)]:border-t-0 sm:py-4 lg:border-t-0 lg:px-6 lg:py-5 lg:whitespace-nowrap lg:first:pl-0 lg:last:pr-0">
             <svg
               class="h-4 w-4 shrink-0 text-[#A1A1AA]"
               viewBox="0 0 24 24"

@@ -105,7 +105,7 @@ export const clientConfig: ClientConfig = {
       'Jet-black Porsche 911 GT3 freshly ceramic coated under architectural linear LED studio lights at Apex Ceramic Studio',
     trustItems: [
       'Fully Insured Studio',
-      'Carfax-Registered Warranties',
+      'Carfax Warranties',
       '140+ 5-Star Reviews',
       'Climate-Controlled Bay',
     ],
@@ -215,8 +215,8 @@ export const clientConfig: ClientConfig = {
     },
     {
       src: '/images/gallery-4.webp',
-      alt: 'Tight hydrophobic ceramic water beads resting on mirror-black Porsche hood clearcoat',
-      caption: '9H Hydrophobic Topcoat — Extreme Water Beading',
+      alt: 'Jet-black Porsche Taycan Turbo GT reflecting linear LED bay lights after 9H ceramic coating cure',
+      caption: '2024 Porsche Taycan Turbo GT — 9H Ceramic Coating',
     },
     {
       src: '/images/gallery-5.webp',

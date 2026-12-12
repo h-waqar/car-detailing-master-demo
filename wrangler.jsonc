@@ -1,0 +1,7 @@
+{
+  "name": "car-detailing-master-demo",
+  "compatibility_date": "2026-12-12",
+  "assets": {
+    "directory": "./dist"
+  }
+}

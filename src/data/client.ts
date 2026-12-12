@@ -284,7 +284,7 @@ export const clientConfig: ClientConfig = {
     title: 'Apex Ceramic Studio | Ceramic Coating, Paint Correction & PPF in Austin, TX',
     description:
       'Certified ceramic coating, multi-stage paint correction, and self-healing Paint Protection Film (PPF) in Austin, TX. Climate-controlled studio, Carfax-registered warranties, and 4.9/5 rated craftsmanship.',
-    siteUrl: 'https://apexceramicstudio.com',
+    siteUrl: 'https://cardetailing.hwaqar.me',
     ogImage: '/images/hero.webp',
   },
 };

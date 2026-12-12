@@ -76,6 +76,7 @@ export interface ClientConfig {
     title: string;
     description: string;
     siteUrl: string;
+    ogImage: string;
   };
 }
 
@@ -284,5 +285,6 @@ export const clientConfig: ClientConfig = {
     description:
       'Certified ceramic coating, multi-stage paint correction, and self-healing Paint Protection Film (PPF) in Austin, TX. Climate-controlled studio, Carfax-registered warranties, and 4.9/5 rated craftsmanship.',
     siteUrl: 'https://apexceramicstudio.com',
+    ogImage: '/images/hero.webp',
   },
 };

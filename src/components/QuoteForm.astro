@@ -1,354 +1,134 @@
 ---
-import { clientConfig } from '../data/client';
-
-const configuredServiceValues = clientConfig.services.map((service) => service.formValue);
-const featuredServiceValues = clientConfig.services
-  .filter((service) => service.featured)
-  .map((service) => service.formValue);
-
-const preferredOrder = [
-  'Ceramic Coating',
-  'Paint Correction',
-  'Paint Protection Film (PPF)',
-];
-
-const additionalOptions = [
-  'Full Luxury Detail',
-  'Not Sure — Recommend Best Option',
-];
+import { clientConfig as c } from '../data/client';
 
 const serviceOptions = Array.from(
   new Set([
-    ...featuredServiceValues,
-    ...preferredOrder.filter((value) => configuredServiceValues.includes(value)),
-    ...configuredServiceValues,
-    ...additionalOptions,
+    ...c.services.filter((s) => s.featured).map((s) => s.formValue),
+    ...c.services.map((s) => s.formValue),
+    'Full Luxury Detail',
+    'Not Sure — Recommend Best Option',
   ])
 );
+
+const details = [
+  ['Studio Hours', c.hours, 'text-zinc-200'],
+  ['Studio Address', c.address, 'text-zinc-200'],
+  ['Service Areas', c.serviceAreas.join(' · '), 'leading-relaxed text-zinc-300'],
+] as const;
+
+const fields = [
+  { id: 'quote-name', name: 'name', label: 'Full Name', ph: 'Alex Mercer', ac: 'name', err: 'Please enter your full name.' },
+  { id: 'quote-contact', name: 'contact', label: 'Phone Number or Email', ph: 'Phone number or email address', err: 'Please enter a phone number or email address.' },
+  { id: 'quote-vehicle', name: 'vehicle', label: 'Vehicle Year, Make & Model', ph: 'e.g., 2024 Porsche 911', span: true, err: 'Please enter your vehicle year, make, and model.' },
+];
+
+const trust = ['Same-day response', 'Vehicle-specific pricing', 'Zero obligation'];
+const inCls =
+  'w-full rounded-xl border border-white/10 bg-[#09090B] px-4 py-3 text-base text-[#F4F4F5] placeholder:text-[#A1A1AA]/70 transition-colors hover:border-white/[0.18] focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent aria-[invalid=true]:border-red-500/70';
+const lblCls = 'mb-2 block text-sm font-medium text-[#F4F4F5]/90';
 ---
 
-<section
-  id="quote"
-  aria-labelledby="quote-heading"
-  class="scroll-mt-20 py-16 md:py-24 border-t border-white/[0.06]"
->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-      <!-- Left Column: Direct Conversion Reassurance & Studio Details -->
-      <div class="reveal lg:col-span-5">
+<section id="quote" aria-labelledby="quote-heading" class="scroll-mt-20 py-16 md:py-24 border-t border-white/[0.06]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+    <div class="reveal lg:col-span-5">
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">FREE ESTIMATE</p>
+      <h2 id="quote-heading" class="mt-2.5 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F4F5]">
+        Get a Same-Day Vehicle Quote
+      </h2>
+      <p class="mt-3 text-sm sm:text-base leading-relaxed text-[#A1A1AA]">
+        Share your vehicle and protection goals for transparent, itemized studio pricing the same business day—no upsell pressure and zero obligation.
+      </p>
+
+      <a
+        href={c.phoneHref}
+        aria-label={`Call or text ${c.phoneDisplay}`}
+        class="group mt-6 flex w-full items-center justify-between gap-3 rounded-xl border border-white/20 bg-[#18181B] px-5 py-3.5 transition-all duration-200 hover:border-accent/70 hover:bg-[#222226]"
+      >
+        <span class="inline-flex min-w-0 items-center gap-2.5">
+          <svg class="h-4 w-4 shrink-0 text-[var(--accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.1 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
+          <span class="truncate font-semibold text-white tabular-nums">Call {c.phoneDisplay}</span>
+        </span>
+        <span aria-hidden="true" class="shrink-0 whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-[var(--accent)] transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none">
+          Call / Text &rarr;
+        </span>
+      </a>
+
+      <dl class="mt-6 space-y-4 border-t border-white/10 pt-5">
+        {details.map(([label, value, cls]) => (
+          <div>
+            <dt class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">{label}</dt>
+            <dd class:list={['mt-1 text-sm', cls]}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <div class="reveal lg:col-span-7 rounded-2xl border border-white/[0.08] bg-[#121215] p-6 sm:p-8">
+      <form id="quote-form" data-quote-form novalidate class="space-y-5">
+        <input type="hidden" name="access_key" value={c.web3formsKey} />
+        <input type="hidden" name="subject" value={`New Quote Request — ${c.businessName}`} />
+        <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          {fields.map((f) => (
+            <div class={f.span ? 'sm:col-span-2' : undefined}>
+              <label for={f.id} class={lblCls}>{f.label} <span class="text-accent" aria-hidden="true">*</span></label>
+              <input id={f.id} name={f.name} type="text" required autocomplete={f.ac} placeholder={f.ph} data-err={f.err} class={inCls} />
+            </div>
+          ))}
+        </div>
+
         <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-            FREE ESTIMATE
-          </p>
-          <h2
-            id="quote-heading"
-            class="mt-2.5 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F4F5]"
-          >
-            Get a Same-Day Vehicle Quote
-          </h2>
-          <p class="mt-3 text-sm sm:text-base leading-relaxed text-[#A1A1AA]">
-            Share your vehicle and protection goals for transparent, itemized studio pricing the same business day—no upsell pressure and zero obligation.
+          <label for="quote-service" class={lblCls}>Service Interested In <span class="text-accent" aria-hidden="true">*</span></label>
+          <div class="relative">
+            <select id="quote-service" name="service" data-quote-service required data-err="Please select a service." class={`${inCls} appearance-none pr-11`}>
+              {serviceOptions.map((o) => <option value={o} class="bg-[#121215] text-[#F4F4F5]">{o}</option>)}
+            </select>
+            <svg class="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#A1A1AA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </div>
+        </div>
+
+        <div data-quote-error role="alert" class="hidden rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">
+          <p data-quote-error-message class="font-medium text-red-100">Please complete all required fields.</p>
+          <p class="mt-1 text-xs sm:text-sm text-red-200/90">
+            Need an immediate quote? Call or text
+            <a href={c.phoneHref} class="font-semibold text-[#F4F4F5] underline decoration-accent underline-offset-4 hover:text-accent">{c.phoneDisplay}</a>.
           </p>
         </div>
 
-        <a
-          href={clientConfig.phoneHref}
-          aria-label={`Call or text ${clientConfig.phoneDisplay}`}
-          class="group mt-6 flex w-full items-center justify-between gap-3 rounded-xl border border-white/20 bg-[#18181B] px-5 py-3.5 transition-all duration-200 hover:border-accent/70 hover:bg-[#222226]"
-        >
-          <span class="inline-flex min-w-0 items-center gap-2.5">
-            <svg
-              class="h-4 w-4 shrink-0 text-[var(--accent)]"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-            </svg>
-            <span class="truncate font-semibold text-white tabular-nums">
-              Call {clientConfig.phoneDisplay}
-            </span>
-          </span>
+        <button type="submit" data-quote-submit class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm sm:text-base font-semibold text-accent-text transition-all hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60">
+          <span data-quote-submit-label>Get My Free Quote</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
 
-          <span
-            aria-hidden="true"
-            class="shrink-0 whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-[var(--accent)] transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-          >
-            Call / Text &rarr;
-          </span>
-        </a>
+        <ul class="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/10 pt-4 text-xs text-[#A1A1AA] sm:justify-between">
+          {trust.map((pt) => (
+            <li class="inline-flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+              <span>{pt}</span>
+            </li>
+          ))}
+        </ul>
+      </form>
 
-        <dl class="mt-6 space-y-4 border-t border-white/10 pt-5">
-          <div>
-            <dt class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
-              Studio Hours
-            </dt>
-            <dd class="mt-1 text-sm text-zinc-200">
-              {clientConfig.hours}
-            </dd>
-          </div>
-
-          <div>
-            <dt class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
-              Studio Address
-            </dt>
-            <dd class="mt-1 text-sm text-zinc-200">
-              {clientConfig.address}
-            </dd>
-          </div>
-
-          <div>
-            <dt class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
-              Service Areas
-            </dt>
-            <dd class="mt-1 text-sm leading-relaxed text-zinc-300">
-              {clientConfig.serviceAreas.join(' · ')}
-            </dd>
-          </div>
-        </dl>
-      </div>
-
-      <!-- Right Column: 4-Field Frictionless Quote Form -->
-      <div class="reveal lg:col-span-7">
-        <div class="rounded-2xl border border-white/[0.08] bg-[#121215] p-6 sm:p-8">
-          <form id="quote-form" data-quote-form novalidate class="space-y-5">
-            <input type="hidden" name="access_key" value={clientConfig.web3formsKey} />
-            <input
-              type="hidden"
-              name="subject"
-              value={`New Quote Request — ${clientConfig.businessName}`}
-            />
-            <input
-              type="checkbox"
-              name="botcheck"
-              class="hidden"
-              tabindex="-1"
-              autocomplete="off"
-              aria-hidden="true"
-            />
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div>
-                <label
-                  for="quote-name"
-                  class="mb-2 block text-sm font-medium text-[#F4F4F5]/90"
-                >
-                  Full Name <span class="text-accent" aria-hidden="true">*</span>
-                </label>
-                <input
-                  id="quote-name"
-                  name="name"
-                  type="text"
-                  required
-                  autocomplete="name"
-                  placeholder="Alex Mercer"
-                  class="w-full rounded-xl border border-white/[0.1] bg-[#09090B] px-4 py-3 text-base text-[#F4F4F5] placeholder:text-[#A1A1AA]/70 transition-colors hover:border-white/[0.18] focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent aria-[invalid=true]:border-red-500/70"
-                />
-              </div>
-
-              <div>
-                <label
-                  for="quote-contact"
-                  class="mb-2 block text-sm font-medium text-[#F4F4F5]/90"
-                >
-                  Phone Number or Email <span class="text-accent" aria-hidden="true">*</span>
-                </label>
-                <input
-                  id="quote-contact"
-                  name="contact"
-                  type="text"
-                  required
-                  placeholder="Phone number or email address"
-                  class="w-full rounded-xl border border-white/[0.1] bg-[#09090B] px-4 py-3 text-base text-[#F4F4F5] placeholder:text-[#A1A1AA]/70 transition-colors hover:border-white/[0.18] focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent aria-[invalid=true]:border-red-500/70"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                for="quote-vehicle"
-                class="mb-2 block text-sm font-medium text-[#F4F4F5]/90"
-              >
-                Vehicle Year, Make &amp; Model <span class="text-accent" aria-hidden="true">*</span>
-              </label>
-              <input
-                id="quote-vehicle"
-                name="vehicle"
-                type="text"
-                required
-                placeholder="e.g., 2024 Porsche 911"
-                class="w-full rounded-xl border border-white/[0.1] bg-[#09090B] px-4 py-3 text-base text-[#F4F4F5] placeholder:text-[#A1A1AA]/70 transition-colors hover:border-white/[0.18] focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent aria-[invalid=true]:border-red-500/70"
-              />
-            </div>
-
-            <div>
-              <label
-                for="quote-service"
-                class="mb-2 block text-sm font-medium text-[#F4F4F5]/90"
-              >
-                Service Interested In <span class="text-accent" aria-hidden="true">*</span>
-              </label>
-              <div class="relative">
-                <select
-                  id="quote-service"
-                  name="service"
-                  data-quote-service
-                  required
-                  class="w-full appearance-none rounded-xl border border-white/[0.1] bg-[#09090B] px-4 py-3 pr-11 text-base text-[#F4F4F5] transition-colors hover:border-white/[0.18] focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent aria-[invalid=true]:border-red-500/70"
-                >
-                  {serviceOptions.map((option) => (
-                    <option value={option} class="bg-[#121215] text-[#F4F4F5]">
-                      {option}
-                    </option>
-                  ))}
-                </select>
-                <svg
-                  class="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#A1A1AA]"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </div>
-            </div>
-
-            <!-- Inline Validation / Submission Error Banner -->
-            <div
-              data-quote-error
-              role="alert"
-              class="hidden rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200"
-            >
-              <div class="flex items-start gap-3">
-                <svg
-                  class="mt-0.5 h-5 w-5 shrink-0 text-red-400"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 8v4" />
-                  <path d="M12 16h.01" />
-                </svg>
-                <div class="space-y-1">
-                  <p data-quote-error-message class="font-medium text-red-100">
-                    Please complete all required fields.
-                  </p>
-                  <p class="text-xs sm:text-sm text-red-200/90">
-                    Prefer an immediate quote? Call or text us directly at
-                    <a
-                      href={clientConfig.phoneHref}
-                      class="font-semibold text-[#F4F4F5] underline decoration-accent underline-offset-4 transition-colors hover:text-accent"
-                    >
-                      {clientConfig.phoneDisplay}
-                    </a>.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              data-quote-submit
-              class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm sm:text-base font-semibold text-accent-text transition-all hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <span data-quote-submit-label>Get My Free Quote</span>
-              <svg
-                class="h-4 w-4 shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
-            </button>
-
-            <div class="mt-5 border-t border-white/10 pt-4">
-              <ul class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-[#A1A1AA] sm:justify-between">
-                <li class="inline-flex items-center gap-1.5">
-                  <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
-                  <span>Same-day response</span>
-                </li>
-                <li class="inline-flex items-center gap-1.5">
-                  <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
-                  <span>Vehicle-specific pricing</span>
-                </li>
-                <li class="inline-flex items-center gap-1.5">
-                  <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
-                  <span>Zero obligation</span>
-                </li>
-              </ul>
-            </div>
-          </form>
-
-          <!-- Inline Success Confirmation -->
-          <div
-            data-quote-success
-            role="status"
-            aria-live="polite"
-            tabindex="-1"
-            class="hidden py-6 sm:py-10 text-center space-y-5 focus:outline-none"
-          >
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/30 bg-accent/15 text-accent">
-              <svg
-                class="h-7 w-7"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-            </div>
-
-            <div class="space-y-2">
-              <h3 class="font-display text-2xl font-bold tracking-tight text-[#F4F4F5]">
-                Quote Request Received
-              </h3>
-              <p class="text-base font-medium text-[#F4F4F5]/90">
-                We&rsquo;ll text or call you shortly.
-              </p>
-              <p class="mx-auto max-w-md text-sm leading-relaxed text-[#A1A1AA]">
-                Our studio team is reviewing your vehicle details and will follow up with itemized package options and available appointment dates.
-              </p>
-            </div>
-
-            <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <button
-                type="button"
-                data-quote-reset
-                class="inline-flex cursor-pointer items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.04] px-5 py-2.5 text-sm font-semibold text-[#F4F4F5] transition-colors hover:border-accent/50 hover:bg-white/[0.08]"
-              >
-                Submit Another Vehicle
-              </button>
-              <a
-                href={clientConfig.phoneHref}
-                class="inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-medium text-[#A1A1AA] transition-colors hover:text-accent"
-              >
-                Or call {clientConfig.phoneDisplay}
-              </a>
-            </div>
-          </div>
+      <div data-quote-success role="status" aria-live="polite" tabindex="-1" class="hidden py-6 sm:py-10 text-center space-y-5 focus:outline-none">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/30 bg-accent/15 text-accent">
+          <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+        </div>
+        <div class="space-y-2">
+          <h3 class="font-display text-2xl font-bold tracking-tight text-[#F4F4F5]">Quote Request Received</h3>
+          <p class="text-base font-medium text-[#F4F4F5]/90">We&rsquo;ll text or call you shortly.</p>
+          <p class="mx-auto max-w-md text-sm leading-relaxed text-[#A1A1AA]">
+            Our studio team is reviewing your vehicle details and will follow up with itemized options and available dates.
+          </p>
+        </div>
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button type="button" data-quote-reset class="cursor-pointer rounded-xl border border-white/[0.14] bg-white/[0.04] px-5 py-2.5 text-sm font-semibold text-[#F4F4F5] transition-colors hover:border-accent/50 hover:bg-white/[0.08]">Submit Another Vehicle</button>
+          <a href={c.phoneHref} class="rounded-xl px-4 py-2.5 text-sm font-medium text-[#A1A1AA] transition-colors hover:text-accent">Or call {c.phoneDisplay}</a>
         </div>
       </div>
     </div>
@@ -356,193 +136,63 @@ const serviceOptions = Array.from(
 </section>
 
 <script>
-  const initQuoteForm = (): void => {
-    const form = document.querySelector<HTMLFormElement>('[data-quote-form]');
-    const successBox = document.querySelector<HTMLElement>('[data-quote-success]');
-    const errorBanner = document.querySelector<HTMLElement>('[data-quote-error]');
-    const errorMessage = document.querySelector<HTMLElement>('[data-quote-error-message]');
-    const submitButton = document.querySelector<HTMLButtonElement>('[data-quote-submit]');
-    const submitLabel = document.querySelector<HTMLElement>('[data-quote-submit-label]');
-    const resetButton = document.querySelector<HTMLButtonElement>('[data-quote-reset]');
+  const q = <T extends HTMLElement>(s: string) => document.querySelector<T>(s);
+  const form = q<HTMLFormElement>('[data-quote-form]');
+  const okBox = q('[data-quote-success]');
+  const errBox = q('[data-quote-error]');
+  const errMsg = q('[data-quote-error-message]');
+  const btn = q<HTMLButtonElement>('[data-quote-submit]');
+  const lbl = q('[data-quote-submit-label]');
 
-    if (!form || !successBox || !errorBanner || !errorMessage || !submitButton || !submitLabel) {
-      return;
-    }
+  if (form && okBox && errBox && errMsg && btn && lbl) {
+    const controls = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[required]')];
+    const fail = (m: string) => { errMsg.textContent = m; errBox.classList.remove('hidden'); };
+    const busy = (b: boolean) => { btn.disabled = b; btn.setAttribute('aria-busy', String(b)); lbl.textContent = b ? 'Sending Request...' : 'Get My Free Quote'; };
+    const done = () => { errBox.classList.add('hidden'); form.classList.add('hidden'); okBox.classList.remove('hidden'); okBox.focus({ preventScroll: true }); };
 
-    const nameInput = form.querySelector<HTMLInputElement>('#quote-name');
-    const contactInput = form.querySelector<HTMLInputElement>('#quote-contact');
-    const vehicleInput = form.querySelector<HTMLInputElement>('#quote-vehicle');
-    const serviceSelect = form.querySelector<HTMLSelectElement>('#quote-service');
-    const accessKeyInput = form.querySelector<HTMLInputElement>('input[name="access_key"]');
-    const subjectInput = form.querySelector<HTMLInputElement>('input[name="subject"]');
-    const botcheckInput = form.querySelector<HTMLInputElement>('input[name="botcheck"]');
+    controls.forEach((el) => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => el.value.trim() && el.removeAttribute('aria-invalid')));
 
-    const requiredControls: Array<HTMLInputElement | HTMLSelectElement> = [
-      nameInput,
-      contactInput,
-      vehicleInput,
-      serviceSelect,
-    ].filter((el): el is HTMLInputElement | HTMLSelectElement => el !== null);
-
-    const showError = (message: string): void => {
-      errorMessage.textContent = message;
-      errorBanner.classList.remove('hidden');
-    };
-
-    const clearError = (): void => {
-      errorBanner.classList.add('hidden');
-    };
-
-    const setSubmitting = (isSubmitting: boolean): void => {
-      submitButton.disabled = isSubmitting;
-      submitButton.setAttribute('aria-busy', String(isSubmitting));
-      submitLabel.textContent = isSubmitting ? 'Sending Request...' : 'Get My Free Quote';
-    };
-
-    const showSuccess = (): void => {
-      clearError();
-      form.classList.add('hidden');
-      successBox.classList.remove('hidden');
-      successBox.focus({ preventScroll: true });
-    };
-
-    const resetToForm = (): void => {
+    q('[data-quote-reset]')?.addEventListener('click', (e) => {
       form.reset();
-      requiredControls.forEach((control) => control.removeAttribute('aria-invalid'));
-      clearError();
-      setSubmitting(false);
-      successBox.classList.add('hidden');
+      controls.forEach((el) => el.removeAttribute('aria-invalid'));
+      errBox.classList.add('hidden');
+      busy(false);
+      okBox.classList.add('hidden');
       form.classList.remove('hidden');
-    };
-
-    requiredControls.forEach((control) => {
-      const eventName = control.tagName === 'SELECT' ? 'change' : 'input';
-      control.addEventListener(eventName, () => {
-        if (control.value.trim().length > 0) {
-          control.removeAttribute('aria-invalid');
-        }
-      });
+      if (e.isTrusted) controls[0]?.focus();
     });
 
-    resetButton?.addEventListener('click', (event: MouseEvent) => {
-      resetToForm();
-      if (event.isTrusted) {
-        nameInput?.focus();
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (btn.disabled) return;
+      errBox.classList.add('hidden');
+
+      let bad: HTMLInputElement | HTMLSelectElement | undefined;
+      for (const el of controls) {
+        if (!el.value.trim()) { el.setAttribute('aria-invalid', 'true'); bad ??= el; }
+        else el.removeAttribute('aria-invalid');
       }
-    });
+      if (bad) return fail(bad.dataset.err || 'Please complete all required fields.'), bad.focus();
+      if (form.querySelector<HTMLInputElement>('input[name="botcheck"]')?.checked) return done();
 
-    form.addEventListener('submit', async (event: SubmitEvent) => {
-      event.preventDefault();
-      if (submitButton.disabled) return;
-      clearError();
+      const data = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v).trim()]));
+      if (!data.access_key) return fail('Quote form is not configured yet. Please call or text us directly.');
 
-      const fields: Array<{
-        el: HTMLInputElement | HTMLSelectElement | null;
-        message: string;
-      }> = [
-        { el: nameInput, message: 'Please enter your full name.' },
-        {
-          el: contactInput,
-          message: 'Please enter a phone number or email address so we can send your quote.',
-        },
-        {
-          el: vehicleInput,
-          message: 'Please enter your vehicle year, make, and model.',
-        },
-        {
-          el: serviceSelect,
-          message: 'Please select the service you are interested in.',
-        },
-      ];
-
-      let firstInvalid: HTMLInputElement | HTMLSelectElement | null = null;
-      let firstMessage = '';
-
-      for (const field of fields) {
-        if (!field.el) continue;
-        const value = field.el.value.trim();
-        if (!value) {
-          field.el.setAttribute('aria-invalid', 'true');
-          if (!firstInvalid) {
-            firstInvalid = field.el;
-            firstMessage = field.message;
-          }
-        } else {
-          field.el.removeAttribute('aria-invalid');
-        }
-      }
-
-      if (firstInvalid) {
-        showError(firstMessage);
-        firstInvalid.focus();
-        return;
-      }
-
-      if (botcheckInput?.checked) {
-        showSuccess();
-        return;
-      }
-
-      setSubmitting(true);
-
-      const accessKey = accessKeyInput?.value.trim() ?? '';
-
-      if (!accessKey) {
-        showError('Quote form is not configured yet. Please call or text us directly for a same-day estimate.');
-        setSubmitting(false);
-        return;
-      }
-
+      busy(true);
       try {
-        if (accessKey === 'DEMO_MODE') {
-          await new Promise<void>((resolve) => {
-            window.setTimeout(resolve, 600);
-          });
-          showSuccess();
-          return;
-        }
-
-        const payload = {
-          access_key: accessKey,
-          subject: subjectInput?.value.trim() || 'New Quote Request',
-          name: nameInput?.value.trim() ?? '',
-          contact: contactInput?.value.trim() ?? '',
-          vehicle: vehicleInput?.value.trim() ?? '',
-          service: serviceSelect?.value.trim() ?? '',
-          botcheck: '',
-        };
-
-        const response = await fetch('https://api.web3forms.com/submit', {
+        if (data.access_key === 'DEMO_MODE') { await new Promise((r) => setTimeout(r, 600)); return done(); }
+        const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify(payload),
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ ...data, botcheck: '' }),
         });
-
-        const result = (await response.json()) as {
-          success?: boolean;
-          message?: string;
-        };
-
-        if (response.ok && result.success) {
-          showSuccess();
-        } else {
-          showError(
-            result.message ||
-              'We could not send your request right now. Please try again or reach us directly by phone.'
-          );
-        }
+        const json = (await res.json()) as { success?: boolean; message?: string };
+        res.ok && json.success ? done() : fail(json.message || 'Could not send request. Please try again or call us directly.');
       } catch {
-        showError(
-          'A network error occurred while sending your request. Please try again or reach us directly by phone.'
-        );
+        fail('Network error while sending request. Please try again or call us directly.');
       } finally {
-        setSubmitting(false);
+        busy(false);
       }
     });
-  };
-
-  initQuoteForm();
+  }
 </script>

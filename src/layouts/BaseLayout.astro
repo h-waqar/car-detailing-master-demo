@@ -12,11 +12,23 @@ const {
   description = clientConfig.seo.description,
 } = Astro.props;
 
-const siteUrl = clientConfig.seo.siteUrl.replace(/\/+$/, '');
-const canonicalUrl = `${siteUrl}/`;
-const ogImageUrl = clientConfig.hero.imageSrc.startsWith('http')
-  ? clientConfig.hero.imageSrc
-  : `${siteUrl}${clientConfig.hero.imageSrc.startsWith('/') ? '' : '/'}${clientConfig.hero.imageSrc}`;
+const safeOrigin = (() => {
+  try {
+    return new URL(clientConfig.seo.siteUrl).origin;
+  } catch {
+    return Astro.url?.origin || '';
+  }
+})();
+
+const canonicalUrl = safeOrigin ? `${safeOrigin}/` : '/';
+const rawOgImage = clientConfig.seo.ogImage || clientConfig.hero.imageSrc;
+const ogImageUrl = (() => {
+  try {
+    return new URL(rawOgImage, safeOrigin || undefined).href;
+  } catch {
+    return rawOgImage;
+  }
+})();
 
 const jsonLd = {
   '@context': 'https://schema.org',

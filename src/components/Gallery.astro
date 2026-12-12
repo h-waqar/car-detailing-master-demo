@@ -1,5 +1,14 @@
 ---
+import { Image } from 'astro:assets';
 import { clientConfig } from '../data/client';
+import { resolveImage } from '../lib/images';
+
+const galleryItems = clientConfig.gallery.map((item) => ({
+  ...item,
+  resolved: resolveImage(item.src),
+}));
+const galleryImgClass =
+  'h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100';
 ---
 
 <section
@@ -25,17 +34,31 @@ import { clientConfig } from '../data/client';
 
     <div class="reveal mt-12 grid grid-cols-2 md:grid-cols-3 gap-4">
       {
-        clientConfig.gallery.map((item) => (
+        galleryItems.map((item) => (
           <figure class="group relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-[#121215]">
-            <img
-              src={item.src}
-              alt={item.alt}
-              loading="lazy"
-              decoding="async"
-              width="1200"
-              height="900"
-              class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-            />
+            {typeof item.resolved === 'string' ? (
+              <Image
+                src={item.resolved}
+                alt={item.alt}
+                width={1200}
+                height={900}
+                loading="lazy"
+                decoding="async"
+                class={galleryImgClass}
+              />
+            ) : (
+              <Image
+                src={item.resolved}
+                alt={item.alt}
+                widths={[400, 640, 960]}
+                sizes="(min-width: 768px) 33vw, 50vw"
+                format="webp"
+                quality={82}
+                loading="lazy"
+                decoding="async"
+                class={galleryImgClass}
+              />
+            )}
             <figcaption class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-3 py-2.5 pt-8 sm:p-4 sm:pt-10">
               <span class="block line-clamp-1 text-[11px] font-medium leading-snug text-zinc-200 sm:text-xs">
                 {item.caption}

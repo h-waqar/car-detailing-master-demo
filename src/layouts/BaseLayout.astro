@@ -1,6 +1,8 @@
 ---
+import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import { clientConfig } from '../data/client';
+import { resolveImage } from '../lib/images';
 
 interface Props {
   title?: string;
@@ -21,7 +23,14 @@ const safeOrigin = (() => {
 })();
 
 const canonicalUrl = safeOrigin ? `${safeOrigin}/` : '/';
-const rawOgImage = clientConfig.seo.ogImage || clientConfig.hero.imageSrc;
+
+const resolvedOg = resolveImage(clientConfig.seo.ogImage || clientConfig.hero.imageSrc);
+const optimizedOg =
+  typeof resolvedOg === 'string'
+    ? null
+    : await getImage({ src: resolvedOg, width: 1200, height: 675, format: 'jpeg', quality: 82 });
+
+const rawOgImage = optimizedOg ? optimizedOg.src : typeof resolvedOg === 'string' ? resolvedOg : clientConfig.hero.imageSrc;
 const ogImageUrl = (() => {
   try {
     return new URL(rawOgImage, safeOrigin || undefined).href;
@@ -29,6 +38,14 @@ const ogImageUrl = (() => {
     return rawOgImage;
   }
 })();
+
+const resolvedHero = resolveImage(clientConfig.hero.imageSrc);
+const optimizedHero =
+  typeof resolvedHero === 'string'
+    ? null
+    : await getImage({ src: resolvedHero, widths: [768, 1280, 1600], format: 'webp', quality: 82 });
+const heroPreloadHref = optimizedHero ? optimizedHero.src : clientConfig.hero.imageSrc;
+const heroPreloadSrcSet = optimizedHero?.srcSet.attribute || undefined;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -100,7 +117,14 @@ const dynamicFaviconHref = `data:image/svg+xml,${encodeURIComponent(dynamicFavic
     <meta name="twitter:image" content={ogImageUrl} />
 
     <!-- Preload LCP Hero Image -->
-    <link rel="preload" as="image" href={clientConfig.hero.imageSrc} fetchpriority="high" />
+    <link
+      rel="preload"
+      as="image"
+      href={heroPreloadHref}
+      imagesrcset={heroPreloadSrcSet}
+      imagesizes={heroPreloadSrcSet ? '100vw' : undefined}
+      fetchpriority="high"
+    />
 
     <!-- Google Fonts (Plus Jakarta Sans + Inter with display=swap) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -1,7 +1,13 @@
 ---
+import { Image } from 'astro:assets';
 import { clientConfig } from '../data/client';
+import { resolveImage } from '../lib/images';
 
 const { beforeAfter } = clientConfig;
+const afterImg = resolveImage(beforeAfter.afterImage);
+const beforeImg = resolveImage(beforeAfter.beforeImage);
+const baImgClass = 'pointer-events-none absolute inset-0 h-full w-full object-cover';
+const baSizes = '(min-width: 1024px) 896px, 100vw';
 ---
 
 <section id="before-after" class="scroll-mt-20 py-16 md:py-24">
@@ -27,29 +33,60 @@ const { beforeAfter } = clientConfig;
         data-ba-slider
       >
         <!-- After Image (Bottom Layer) -->
-        <img
-          src={beforeAfter.afterImage}
-          alt={`${beforeAfter.afterLabel}: ${beforeAfter.caption}`}
-          width="1600"
-          height="1000"
-          loading="lazy"
-          decoding="async"
-          draggable="false"
-          class="pointer-events-none absolute inset-0 h-full w-full object-cover"
-        />
+        {typeof afterImg === 'string' ? (
+          <Image
+            src={afterImg}
+            alt={`${beforeAfter.afterLabel}: ${beforeAfter.caption}`}
+            width={1600}
+            height={1000}
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+            class={baImgClass}
+          />
+        ) : (
+          <Image
+            src={afterImg}
+            alt={`${beforeAfter.afterLabel}: ${beforeAfter.caption}`}
+            widths={[640, 1024, 1600]}
+            sizes={baSizes}
+            format="webp"
+            quality={84}
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+            class={baImgClass}
+          />
+        )}
 
         <!-- Before Image (Top Clipped Layer) -->
-        <img
-          src={beforeAfter.beforeImage}
-          alt={`${beforeAfter.beforeLabel}: ${beforeAfter.caption}`}
-          width="1600"
-          height="1000"
-          loading="lazy"
-          decoding="async"
-          draggable="false"
-          class="pointer-events-none absolute inset-0 h-full w-full object-cover"
-          style="clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);"
-        />
+        {typeof beforeImg === 'string' ? (
+          <Image
+            src={beforeImg}
+            alt={`${beforeAfter.beforeLabel}: ${beforeAfter.caption}`}
+            width={1600}
+            height={1000}
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+            class={baImgClass}
+            style="clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);"
+          />
+        ) : (
+          <Image
+            src={beforeImg}
+            alt={`${beforeAfter.beforeLabel}: ${beforeAfter.caption}`}
+            widths={[640, 1024, 1600]}
+            sizes={baSizes}
+            format="webp"
+            quality={84}
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+            class={baImgClass}
+            style="clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);"
+          />
+        )}
 
         <!-- Corner Pill Labels -->
         <span

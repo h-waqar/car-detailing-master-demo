@@ -1,5 +1,11 @@
 ---
+import { Image } from 'astro:assets';
 import { clientConfig } from '../data/client';
+import { resolveImage } from '../lib/images';
+
+const heroImg = resolveImage(clientConfig.hero.imageSrc);
+const heroImgClass =
+  'absolute inset-0 h-full w-full object-cover object-[72%_center] md:object-right';
 ---
 
 <section
@@ -7,16 +13,31 @@ import { clientConfig } from '../data/client';
   class="relative flex min-h-0 scroll-mt-20 flex-col justify-between overflow-hidden bg-[#09090B] sm:min-h-[78svh] lg:min-h-[84svh]"
 >
   <!-- Full-bleed Hero Photography -->
-  <img
-    src={clientConfig.hero.imageSrc}
-    alt={clientConfig.hero.imageAlt}
-    loading="eager"
-    fetchpriority="high"
-    decoding="sync"
-    width="1600"
-    height="900"
-    class="absolute inset-0 h-full w-full object-cover object-[72%_center] md:object-right"
-  />
+  {typeof heroImg === 'string' ? (
+    <Image
+      src={heroImg}
+      alt={clientConfig.hero.imageAlt}
+      width={1600}
+      height={900}
+      loading="eager"
+      fetchpriority="high"
+      decoding="sync"
+      class={heroImgClass}
+    />
+  ) : (
+    <Image
+      src={heroImg}
+      alt={clientConfig.hero.imageAlt}
+      widths={[768, 1280, 1600]}
+      sizes="100vw"
+      format="webp"
+      quality={82}
+      loading="eager"
+      fetchpriority="high"
+      decoding="sync"
+      class={heroImgClass}
+    />
+  )}
 
   <!-- Directional Dark Architectural Scrims for WCAG AA Text Contrast -->
   <div

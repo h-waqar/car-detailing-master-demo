@@ -1,6 +1,8 @@
 ---
+import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import { clientConfig } from '../data/client';
+import { resolveImage } from '../lib/images';
 
 interface Props {
   title?: string;
@@ -12,11 +14,40 @@ const {
   description = clientConfig.seo.description,
 } = Astro.props;
 
-const siteUrl = clientConfig.seo.siteUrl.replace(/\/+$/, '');
-const canonicalUrl = `${siteUrl}/`;
-const ogImageUrl = clientConfig.hero.imageSrc.startsWith('http')
-  ? clientConfig.hero.imageSrc
-  : `${siteUrl}${clientConfig.hero.imageSrc.startsWith('/') ? '' : '/'}${clientConfig.hero.imageSrc}`;
+const configuredSiteUrl = import.meta.env.PUBLIC_SITE_URL || clientConfig.seo.siteUrl;
+
+const safeOrigin = (() => {
+  try {
+    return new URL(configuredSiteUrl).origin;
+  } catch {
+    return Astro.site?.origin || Astro.url?.origin || '';
+  }
+})();
+
+const canonicalUrl = safeOrigin ? `${safeOrigin}/` : '/';
+
+const resolvedOg = resolveImage(clientConfig.seo.ogImage || clientConfig.hero.imageSrc);
+const optimizedOg =
+  typeof resolvedOg === 'string'
+    ? null
+    : await getImage({ src: resolvedOg, width: 1200, height: 675, format: 'jpeg', quality: 82 });
+
+const rawOgImage = optimizedOg ? optimizedOg.src : typeof resolvedOg === 'string' ? resolvedOg : clientConfig.hero.imageSrc;
+const ogImageUrl = (() => {
+  try {
+    return new URL(rawOgImage, safeOrigin || undefined).href;
+  } catch {
+    return rawOgImage;
+  }
+})();
+
+const resolvedHero = resolveImage(clientConfig.hero.imageSrc);
+const optimizedHero =
+  typeof resolvedHero === 'string'
+    ? null
+    : await getImage({ src: resolvedHero, widths: [768, 1280, 1600], format: 'webp', quality: 82 });
+const heroPreloadHref = optimizedHero ? optimizedHero.src : clientConfig.hero.imageSrc;
+const heroPreloadSrcSet = optimizedHero?.srcSet.attribute || undefined;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -80,6 +111,8 @@ const dynamicFaviconHref = `data:image/svg+xml,${encodeURIComponent(dynamicFavic
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    {optimizedOg && <meta property="og:image:width" content="1200" />}
+    {optimizedOg && <meta property="og:image:height" content="675" />}
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -88,7 +121,14 @@ const dynamicFaviconHref = `data:image/svg+xml,${encodeURIComponent(dynamicFavic
     <meta name="twitter:image" content={ogImageUrl} />
 
     <!-- Preload LCP Hero Image -->
-    <link rel="preload" as="image" href={clientConfig.hero.imageSrc} fetchpriority="high" />
+    <link
+      rel="preload"
+      as="image"
+      href={heroPreloadHref}
+      imagesrcset={heroPreloadSrcSet}
+      imagesizes={heroPreloadSrcSet ? '100vw' : undefined}
+      fetchpriority="high"
+    />
 
     <!-- Google Fonts (Plus Jakarta Sans + Inter with display=swap) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

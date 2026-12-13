@@ -32,7 +32,12 @@ const optimizedOg =
     ? null
     : await getImage({ src: resolvedOg, width: 1200, height: 675, format: 'jpeg', quality: 82 });
 
-const rawOgImage = optimizedOg ? optimizedOg.src : typeof resolvedOg === 'string' ? resolvedOg : clientConfig.hero.imageSrc;
+const rawOgImage = optimizedOg
+  ? optimizedOg.src
+  : typeof resolvedOg === 'string'
+    ? resolvedOg
+    : clientConfig.hero.imageSrc;
+
 const ogImageUrl = (() => {
   try {
     return new URL(rawOgImage, safeOrigin || undefined).href;
@@ -45,9 +50,13 @@ const resolvedHero = resolveImage(clientConfig.hero.imageSrc);
 const optimizedHero =
   typeof resolvedHero === 'string'
     ? null
-    : await getImage({ src: resolvedHero, widths: [768, 1280, 1600], format: 'webp', quality: 82 });
+    : await getImage({ src: resolvedHero, widths: [768, 1280, 1600], format: 'webp', quality: 84 });
 const heroPreloadHref = optimizedHero ? optimizedHero.src : clientConfig.hero.imageSrc;
 const heroPreloadSrcSet = optimizedHero?.srcSet.attribute || undefined;
+
+const telephoneE164 = clientConfig.phoneHref.startsWith('tel:')
+  ? clientConfig.phoneHref.slice(4)
+  : clientConfig.phoneDisplay;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -56,21 +65,26 @@ const jsonLd = {
   description: clientConfig.seo.description,
   url: canonicalUrl,
   image: ogImageUrl,
-  telephone: clientConfig.phoneDisplay,
-  email: clientConfig.email,
+  telephone: telephoneE164,
+  hasMap: clientConfig.googleMapsUrl,
   priceRange: '$$$',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: clientConfig.address,
+    streetAddress: clientConfig.streetAddress,
     addressLocality: clientConfig.city,
     addressRegion: clientConfig.state,
+    postalCode: clientConfig.postalCode,
     addressCountry: 'US',
   },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: clientConfig.latitude,
+    longitude: clientConfig.longitude,
+  },
   areaServed: clientConfig.serviceAreas.map((area) => ({
-    '@type': 'City',
+    '@type': 'AdministrativeArea',
     name: `${area}, ${clientConfig.state}`,
   })),
-  openingHours: clientConfig.hours,
   aggregateRating: {
     '@type': 'AggregateRating',
     ratingValue: clientConfig.googleRating,
@@ -81,28 +95,18 @@ const jsonLd = {
 };
 
 const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
-
-// Dynamic SVG favicon matching clientConfig.accentColor (falls back to /favicon.svg)
-const accentHex = /^#[0-9a-fA-F]{3,8}$/.test(clientConfig.accentColor)
-  ? clientConfig.accentColor
-  : '#EAB308';
-const dynamicFaviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#09090B"/><rect x="2" y="2" width="60" height="60" rx="12" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2"/><rect x="22" y="22" width="20" height="20" rx="2" transform="rotate(45 32 32)" fill="${accentHex}"/></svg>`;
-const dynamicFaviconHref = `data:image/svg+xml,${encodeURIComponent(dynamicFaviconSvg)}`;
 ---
 
 <!doctype html>
-<html
-  lang="en"
-  style={`--accent: ${clientConfig.accentColor}; --accent-text: ${clientConfig.accentTextColor};`}
->
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#09090B" />
+    <meta name="theme-color" content="#111214" />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/svg+xml" href={dynamicFaviconHref} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -111,6 +115,7 @@ const dynamicFaviconHref = `data:image/svg+xml,${encodeURIComponent(dynamicFavic
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={clientConfig.hero.imageAlt} />
     {optimizedOg && <meta property="og:image:width" content="1200" />}
     {optimizedOg && <meta property="og:image:height" content="675" />}
 
@@ -119,6 +124,7 @@ const dynamicFaviconHref = `data:image/svg+xml,${encodeURIComponent(dynamicFavic
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={clientConfig.hero.imageAlt} />
 
     <!-- Preload LCP Hero Image -->
     <link
@@ -130,57 +136,25 @@ const dynamicFaviconHref = `data:image/svg+xml,${encodeURIComponent(dynamicFavic
       fetchpriority="high"
     />
 
-    <!-- Google Fonts (Plus Jakarta Sans + Inter with display=swap) -->
+    <!-- Google Fonts: Barlow Condensed, Space Grotesk, JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500&display=swap"
       rel="stylesheet"
     />
 
     <!-- Local Business / AutoRepair Structured Data -->
     <script type="application/ld+json" set:html={safeJsonLd} />
-
-    <!-- Progressive Enhancement: ensure content remains visible if JS is disabled -->
-    <noscript>
-      <style>
-        .reveal {
-          opacity: 1 !important;
-          transform: none !important;
-        }
-      </style>
-    </noscript>
   </head>
-  <body class="min-h-screen bg-[#09090B] text-[#F4F4F5] antialiased">
+  <body class="min-h-screen bg-[#111214] text-[#F5F6F8] antialiased">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-text"
+      class="focus-on-signal sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-[2px] focus:bg-[#FF4D00] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-medium focus:uppercase focus:tracking-wider focus:text-[#090A0B]"
     >
       Skip to main content
     </a>
 
     <slot />
-
-    <script is:inline>
-      (() => {
-        const els = document.querySelectorAll('.reveal');
-        if (!els.length) return;
-        if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          els.forEach((el) => el.classList.add('is-visible'));
-          return;
-        }
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              entry.target.classList.add('is-visible');
-              observer.unobserve(entry.target);
-            });
-          },
-          { threshold: 0.12 }
-        );
-        els.forEach((el) => observer.observe(el));
-      })();
-    </script>
   </body>
 </html>

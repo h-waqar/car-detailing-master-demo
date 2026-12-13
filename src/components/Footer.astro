@@ -1,162 +1,112 @@
 ---
-import { clientConfig } from '../data/client';
+import { clientConfig as c } from '../data/client';
 
 const currentYear = new Date().getFullYear();
-
-const quickLinks = [
-  { label: 'Services', href: '#services' },
-  { label: 'Before & After', href: '#before-after' },
-  { label: 'Gallery', href: '#gallery' },
-  { label: 'Reviews', href: '#reviews' },
-  { label: 'FAQ', href: '#faq' },
-  { label: 'Free Quote', href: '#quote' },
-];
-
-const formatServiceAreas = (areas: string[]): string => {
-  if (areas.length === 0) return '';
-  if (areas.length === 1) return `Serving ${areas[0]}`;
-  if (areas.length === 2) return `Serving ${areas[0]} & ${areas[1]}`;
-  return `Serving ${areas.slice(0, -1).join(', ')} & ${areas[areas.length - 1]}`;
-};
-
-const areasServedLine = formatServiceAreas(clientConfig.serviceAreas);
 ---
 
-<footer class="border-t border-white/10 bg-[#09090B] pt-14 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-12">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/[0.08]">
-      <!-- Brand Column -->
-      <div class="md:col-span-5 space-y-4">
-        <a
-          href="#top"
-          class="group inline-flex items-center gap-3 font-display text-lg font-bold tracking-tight text-[#F4F4F5] transition-opacity duration-200 hover:opacity-90"
-        >
-          <span
-            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-[#121215] transition-colors duration-200 group-hover:border-white/20"
-            aria-hidden="true"
-          >
-            <span class="h-2.5 w-2.5 rotate-45 rounded-[1px] bg-accent"></span>
+<footer class="border-t border-[#2A2D34] bg-[#0D0E10] pt-14 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-12">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-10 pb-10 md:grid-cols-12">
+      <!-- Column 1: Wordmark & Positioning -->
+      <div class="md:col-span-5">
+        <a href="#top" class="inline-flex items-center gap-2.5">
+          <span class="h-5 w-[3px] bg-[#FF4D00]" aria-hidden="true"></span>
+          <span class="font-display text-2xl font-extrabold uppercase leading-none tracking-[0.04em] text-[#F5F6F8]">
+            {c.businessName}
           </span>
-          <span>{clientConfig.businessName}</span>
         </a>
-
-        <p class="max-w-sm text-sm leading-relaxed text-[#A1A1AA]">
-          {clientConfig.tagline}
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-[#A1A7B3]">
+          {c.positioning}
+        </p>
+        <p class="mt-4 font-mono text-[11px] uppercase tracking-[0.15em] text-[#A1A7B3]">
+          {c.coordinatesLabel} <span class="text-[#FF4D00]" aria-hidden="true">//</span> {c.shortCityTag}
         </p>
       </div>
 
-      <!-- Quick Links Column -->
-      <div class="md:col-span-3">
-        <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-[#F4F4F5]">
-          Navigation
-        </h2>
-        <nav aria-label="Footer navigation" class="mt-4">
-          <ul class="space-y-2.5">
-            {quickLinks.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  class="text-sm text-[#A1A1AA] transition-colors hover:text-[#F4F4F5]"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-
-      <!-- Contact & Hours Column -->
+      <!-- Column 2: Direct Contact & Address (No Email, No Social Handles) -->
       <div class="md:col-span-4">
-        <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-[#F4F4F5]">
-          Contact &amp; Hours
+        <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#FF4D00]">
+          DIRECT BAY CONTACT
         </h2>
-        <ul class="mt-4 space-y-3 text-sm text-[#A1A1AA]">
+        <ul class="mt-4 space-y-3 text-sm">
           <li>
             <a
-              href={clientConfig.phoneHref}
-              class="inline-flex items-center gap-2.5 font-medium text-[#F4F4F5] transition-colors hover:text-accent"
+              href={c.phoneHref}
+              class="inline-flex items-center gap-2 font-mono text-base font-medium text-[#F5F6F8] tabular-nums transition-colors hover:text-[#FF4D00]"
             >
-              <svg
-                class="h-4 w-4 shrink-0 text-accent"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-              </svg>
-              <span>{clientConfig.phoneDisplay}</span>
+              <span class="whitespace-nowrap">{c.phoneDisplay}</span>
+              <span class="text-xs text-[#A1A7B3]">(Call / Text)</span>
             </a>
           </li>
-
+          <li class="text-[#D1D5DE]">{c.address}</li>
           <li>
             <a
-              href={`mailto:${clientConfig.email}`}
-              class="inline-flex items-center gap-2.5 transition-colors hover:text-[#F4F4F5]"
+              href={c.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#FF4D00] transition-colors hover:text-[#F5F6F8]"
             >
-              <svg
-                class="h-4 w-4 shrink-0 text-accent"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <rect width="20" height="16" x="2" y="4" rx="2" />
-                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-              </svg>
-              <span class="break-all">{clientConfig.email}</span>
+              <span>Open in Google Maps</span>
+              <span aria-hidden="true">&#8599;</span>
             </a>
-          </li>
-
-          <li class="flex items-start gap-2.5">
-            <svg
-              class="mt-0.5 h-4 w-4 shrink-0 text-accent"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-            <span>{clientConfig.address}</span>
-          </li>
-
-          <li class="flex items-start gap-2.5">
-            <svg
-              class="mt-0.5 h-4 w-4 shrink-0 text-accent"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7v5l3 2" />
-            </svg>
-            <span>{clientConfig.hours}</span>
           </li>
         </ul>
       </div>
+
+      <!-- Column 3: Hours & Flat Service Areas -->
+      <div class="md:col-span-3">
+        <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#FF4D00]">
+          BAY HOURS &amp; COVERAGE
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-[#D1D5DE]">
+          {c.hoursDisplay}
+        </p>
+        <p class="mt-4 font-mono text-[11px] uppercase leading-relaxed tracking-[0.1em] text-[#A1A7B3]">
+          {c.serviceAreas.join(' · ')}
+        </p>
+      </div>
     </div>
 
-    <div class="pt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-[#A1A1AA]">
-      {areasServedLine && <p>{areasServedLine}</p>}
-      <p>
-        &copy; {currentYear} {clientConfig.businessName}. All rights reserved.
+    <!-- Bottom Industrial Rule -->
+    <div class="flex flex-col justify-between gap-3 border-t border-[#2A2D34] pt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A1A7B3] sm:flex-row sm:items-center">
+      <p>&copy; {currentYear} {c.businessName} &middot; {c.shortCityTag}</p>
+      <p class="text-[#F5F6F8]">
+        <span class="text-[#FF4D00]">{c.googleRating}★</span> GOOGLE RATED &middot; {c.reviewCountDisplay} VERIFIED REVIEWS
       </p>
     </div>
   </div>
 </footer>
+
+<!-- Mobile Sticky Bottom Action Bar -->
+<nav
+  class="fixed inset-x-0 bottom-0 z-40 border-t border-[#2A2D34] bg-[#111214]/95 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
+  aria-label="Quick contact actions"
+>
+  <div class="mx-auto flex max-w-md items-center gap-2.5">
+    <a
+      href={c.phoneHref}
+      class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[2px] border border-[#3B404A] bg-[#191B1F] px-3 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.13em] text-[#F5F6F8] transition-colors hover:border-[#FF4D00]"
+    >
+      <svg
+        class="h-3.5 w-3.5 shrink-0 text-[#FF4D00]"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="square"
+        aria-hidden="true"
+      >
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      </svg>
+      <span>Call Now</span>
+    </a>
+
+    <a
+      href="#quote"
+      class="chamfer-tr inline-flex flex-[1.35] items-center justify-center gap-2 whitespace-nowrap bg-[#FF4D00] px-4 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#090A0B] transition-colors hover:bg-[#E04300]"
+    >
+      <span>Book a Bay</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+  </div>
+</nav>

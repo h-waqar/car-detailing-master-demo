@@ -1,0 +1,113 @@
+---
+import { clientConfig as c } from '../data/client';
+---
+
+<!-- High-Contrast Raw Concrete Mid-Page Break Surface (#F2F1EC) -->
+<section
+  id="why-dgn"
+  aria-labelledby="why-dgn-heading"
+  class="scroll-mt-20 border-y border-[#111214]/15 bg-[#F2F1EC] py-16 text-[#111214] md:py-24"
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Part A: Why DGN Garage — 4 Tight Horizontal Spec Rows -->
+    <div>
+      <div class="grid grid-cols-1 items-end gap-5 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <p class="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#C43A00]">
+            {c.whySection.eyebrow}
+          </p>
+          <h2
+            id="why-dgn-heading"
+            class="mt-2.5 font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.01em] text-[#111214] sm:text-5xl lg:text-6xl"
+          >
+            {c.whySection.heading}
+          </h2>
+        </div>
+        <div class="lg:col-span-5 lg:text-right">
+          <p class="text-sm leading-relaxed text-[#3E424B] sm:text-base lg:ml-auto lg:max-w-md">
+            {c.whySection.subheading}
+          </p>
+        </div>
+      </div>
+
+      <ol class="mt-10 divide-y divide-[#111214]/15 border-y border-[#111214]/25">
+        {c.whyRows.map((row) => (
+          <li class="grid grid-cols-1 items-baseline gap-2 py-5 sm:py-6 md:grid-cols-12 md:gap-6">
+            <div class="flex items-center gap-2 font-mono text-xl font-medium tracking-[0.06em] text-[#C43A00] sm:text-2xl md:col-span-2">
+              <span>{row.number}</span>
+              <span class="text-xs text-[#111214]/35" aria-hidden="true">//</span>
+            </div>
+            <h3 class="font-display text-2xl font-extrabold uppercase leading-none tracking-[0.01em] text-[#111214] sm:text-[1.75rem] md:col-span-4">
+              {row.title}
+            </h3>
+            <p class="text-sm leading-relaxed text-[#3E424B] sm:text-[15px] md:col-span-6">
+              {row.description}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <!-- Part B: Verified Garland Reviews (Anchored inside Concrete Proof Band) -->
+    <div id="reviews" class="mt-16 scroll-mt-24 border-t-2 border-[#111214] pt-12 md:mt-20 md:pt-16">
+      <div class="grid grid-cols-1 items-end gap-6 border-b border-[#111214]/20 pb-8 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <p class="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#C43A00]">
+            {c.reviewsSection.eyebrow}
+          </p>
+          <h2 class="mt-2.5 font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.01em] text-[#111214] sm:text-5xl lg:text-6xl">
+            {c.reviewsSection.heading}
+          </h2>
+        </div>
+
+        <div class="lg:col-span-5 lg:text-right">
+          <div class="inline-block border-l-4 border-[#FF4D00] pl-4 lg:border-r-4 lg:border-l-0 lg:pr-4 lg:pl-0">
+            <p class="font-display text-3xl font-extrabold uppercase leading-none text-[#111214] sm:text-4xl">
+              {c.reviewsSection.statHeadline}
+            </p>
+            <p class="mt-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#4A4E57]">
+              {c.reviewsSection.statSubline}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {c.reviews.map((review) => (
+          <article class="flex flex-col justify-between rounded-[2px] border border-[#111214]/20 border-t-2 border-t-[#111214] bg-[#FFFFFF] p-6 sm:p-7">
+            <div>
+              <!-- Top Service Tag + 5-Star Strip -->
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#111214]/12 pb-4">
+                <span class="bg-[#111214] px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#F2F1EC]">
+                  {review.serviceTag}
+                </span>
+                <div
+                  class="inline-flex items-center gap-0.5 text-[#FF4D00]"
+                  role="img"
+                  aria-label={`${review.rating} out of 5 stars`}
+                >
+                  {Array.from({ length: review.rating }).map(() => (
+                    <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.959a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.959c.3.921-.755 1.688-1.539 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.197-1.539-1.118l1.287-3.959a1 1 0 0 0-.364-1.118L2.063 9.386c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.959Z" />
+                    </svg>
+                  ))}
+                </div>
+              </div>
+
+              <blockquote class="mt-5 text-[15px] leading-relaxed text-[#22252A]">
+                &ldquo;{review.text}&rdquo;
+              </blockquote>
+            </div>
+
+            <footer class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#111214]/15 pt-4 font-mono text-[11px] uppercase tracking-[0.1em]">
+              <span class="font-medium text-[#111214]">
+                {review.author} <span class="text-[#111214]/35" aria-hidden="true">//</span> {review.city}
+              </span>
+              <span class="font-medium text-[#C43A00]">{review.vehicle}</span>
+            </footer>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

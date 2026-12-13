@@ -1,0 +1,270 @@
+---
+import { Image } from 'astro:assets';
+import { clientConfig as c } from '../data/client';
+import { resolveImage } from '../lib/images';
+
+const resolvedDisciplines = c.disciplines.map((item) => ({
+  ...item,
+  resolvedImage: resolveImage(item.imageSrc),
+}));
+---
+
+<section
+  id="disciplines"
+  aria-labelledby="disciplines-heading"
+  class="scroll-mt-20 border-t border-[#2A2D34] bg-[#111214] py-16 md:py-24"
+  data-discipline-switcher
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Section Header -->
+    <div class="mb-10 grid grid-cols-1 items-end gap-5 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <p class="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#FF4D00]">
+          {c.disciplinesSection.eyebrow}
+        </p>
+        <h2
+          id="disciplines-heading"
+          class="mt-2.5 font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.01em] text-[#F5F6F8] sm:text-5xl lg:text-6xl"
+        >
+          {c.disciplinesSection.heading}
+        </h2>
+      </div>
+      <div class="lg:col-span-5 lg:text-right">
+        <p class="text-sm leading-relaxed text-[#A1A7B3] sm:text-base lg:ml-auto lg:max-w-md">
+          {c.disciplinesSection.aside}
+        </p>
+      </div>
+    </div>
+
+    <!-- Horizontal 3-Tab Industrial Selector Bar -->
+    <div
+      role="tablist"
+      aria-label="DGN Garage Studio Disciplines"
+      class="grid grid-cols-1 divide-y divide-[#2A2D34] border border-[#2A2D34] bg-[#191B1F] md:grid-cols-3 md:divide-x md:divide-y-0"
+    >
+      {resolvedDisciplines.map((item, idx) => {
+        const isFirst = idx === 0;
+        return (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${item.id}`}
+            aria-selected={isFirst ? 'true' : 'false'}
+            aria-controls={`panel-${item.id}`}
+            tabindex={isFirst ? '0' : '-1'}
+            data-discipline-tab={item.id}
+            class:list={[
+              'group relative flex cursor-pointer items-center justify-between gap-2.5 px-5 py-4 text-left font-mono text-xs font-medium uppercase tracking-[0.12em] transition-colors duration-150 focus-visible:z-10 md:px-4 md:text-[11px] lg:px-6 lg:py-5 lg:text-xs lg:tracking-[0.14em]',
+              isFirst
+                ? 'focus-on-signal bg-[#FF4D00] text-[#090A0B]'
+                : 'bg-[#191B1F] text-[#A1A7B3] hover:bg-[#202329] hover:text-[#F5F6F8]',
+            ]}
+          >
+            <span>{item.tabLabel}</span>
+            <span
+              data-tab-indicator
+              class:list={[
+                'h-2 w-2 shrink-0 transition-colors',
+                isFirst ? 'bg-[#090A0B]' : 'bg-[#2A2D34] group-hover:bg-[#FF4D00]',
+              ]}
+              aria-hidden="true"
+            ></span>
+          </button>
+        );
+      })}
+    </div>
+
+    <!-- 2-Column Paddock Spec Panels -->
+    <div class="border-x border-b border-[#2A2D34] bg-[#191B1F]">
+      {resolvedDisciplines.map((item, idx) => {
+        const isFirst = idx === 0;
+        return (
+          <div
+            role="tabpanel"
+            id={`panel-${item.id}`}
+            aria-labelledby={`tab-${item.id}`}
+            data-discipline-panel={item.id}
+            class:list={[
+              'grid grid-cols-1 lg:grid-cols-12',
+              !isFirst && 'hidden',
+            ]}
+          >
+            <!-- Left Column: Discipline Details, 4 Specs, Quote Trigger CTA -->
+            <div class="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6 lg:p-10">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#2A2D34] pb-4 font-mono text-[11px] uppercase tracking-[0.16em]">
+                  <span class="text-[#FF4D00]">{item.eyebrow}</span>
+                  <span class="border border-[#2A2D34] bg-[#111214] px-2.5 py-1 text-[10px] text-[#F5F6F8]">
+                    {item.quoteBadge}
+                  </span>
+                </div>
+
+                <h3 class="mt-6 font-display text-3xl font-extrabold uppercase leading-[0.95] text-[#F5F6F8] sm:text-4xl lg:text-[2.75rem]">
+                  {item.title}
+                </h3>
+
+                <p class="mt-4 text-sm leading-relaxed text-[#A1A7B3] sm:text-base">
+                  {item.description}
+                </p>
+
+                <ul class="mt-7 divide-y divide-[#2A2D34] border-y border-[#2A2D34]">
+                  {item.specs.map((spec, sIdx) => (
+                    <li class="flex items-start gap-3.5 py-3.5 text-sm leading-snug text-[#F5F6F8]">
+                      <span class="mt-0.5 shrink-0 font-mono text-[11px] font-medium text-[#FF4D00]" aria-hidden="true">
+                        0{sIdx + 1}
+                      </span>
+                      <span>{spec}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+                <a
+                  href="#quote"
+                  data-quote-trigger
+                  data-quote-services={item.quoteServices.join(',')}
+                  class="chamfer-tr inline-flex items-center justify-center gap-3 bg-[#FF4D00] px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.15em] text-[#090A0B] transition-colors duration-150 hover:bg-[#E04300]"
+                >
+                  <span>{item.ctaLabel}</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+                <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#A1A7B3]">
+                  GARLAND STUDIO · {item.quoteBadge}
+                </span>
+              </div>
+            </div>
+
+            <!-- Right Column: Visual Showcase Frame + Technical Metadata Grid -->
+            <div class="flex flex-col border-t border-[#2A2D34] bg-[#14161A] lg:col-span-6 lg:border-t-0 lg:border-l">
+              <div class="relative aspect-[16/10] w-full flex-1 overflow-hidden bg-[#111214]">
+                {typeof item.resolvedImage === 'string' ? (
+                  <Image
+                    src={item.resolvedImage}
+                    alt={item.imageAlt}
+                    width={1200}
+                    height={750}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Image
+                    src={item.resolvedImage}
+                    alt={item.imageAlt}
+                    widths={[640, 960, 1280]}
+                    sizes="(min-width: 1024px) 50vw, 100vw"
+                    format="webp"
+                    quality={84}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                )}
+                <div
+                  class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-[#111214]/85 to-transparent"
+                  aria-hidden="true"
+                ></div>
+                <span class="pointer-events-none absolute top-3 left-3 border border-[#2A2D34] bg-[#111214]/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F6F8]">
+                  {item.imageCode}
+                </span>
+              </div>
+
+              <!-- 3-Cell Technical Spec Strip -->
+              <dl class="grid grid-cols-1 divide-y divide-[#2A2D34] border-t border-[#2A2D34] bg-[#14161A] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                {item.metadata.map((meta) => (
+                  <div class="px-5 py-4">
+                    <dt class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A7B3]">
+                      {meta.label}
+                    </dt>
+                    <dd class="mt-1.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#F5F6F8]">
+                      {meta.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-discipline-switcher]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-discipline-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-discipline-panel]')];
+    if (!tabs.length || !panels.length) return;
+
+    const activate = (id: string, shouldFocus = false) => {
+      tabs.forEach((tab) => {
+        const active = tab.dataset.disciplineTab === id;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        tab.classList.toggle('focus-on-signal', active);
+        tab.classList.toggle('bg-[#FF4D00]', active);
+        tab.classList.toggle('text-[#090A0B]', active);
+        tab.classList.toggle('bg-[#191B1F]', !active);
+        tab.classList.toggle('text-[#A1A7B3]', !active);
+        tab.classList.toggle('hover:bg-[#202329]', !active);
+        tab.classList.toggle('hover:text-[#F5F6F8]', !active);
+
+        const dot = tab.querySelector<HTMLElement>('[data-tab-indicator]');
+        if (dot) {
+          dot.classList.toggle('bg-[#090A0B]', active);
+          dot.classList.toggle('bg-[#2A2D34]', !active);
+          dot.classList.toggle('group-hover:bg-[#FF4D00]', !active);
+        }
+
+        if (active && shouldFocus) {
+          tab.focus();
+        }
+      });
+
+      panels.forEach((panel) => {
+        panel.classList.toggle('hidden', panel.dataset.disciplinePanel !== id);
+      });
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        const id = tab.dataset.disciplineTab;
+        if (id) activate(id);
+      });
+
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex = index;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          nextIndex = (index + 1) % tabs.length;
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+          nextIndex = (index - 1 + tabs.length) % tabs.length;
+        } else if (event.key === 'Home') {
+          nextIndex = 0;
+        } else if (event.key === 'End') {
+          nextIndex = tabs.length - 1;
+        } else {
+          return;
+        }
+        event.preventDefault();
+        const targetId = tabs[nextIndex]?.dataset.disciplineTab;
+        if (targetId) activate(targetId, true);
+      });
+    });
+
+    root.querySelectorAll<HTMLAnchorElement>('[data-quote-trigger]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const raw = trigger.dataset.quoteServices || '';
+        const services = raw
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (services.length) {
+          window.dispatchEvent(
+            new CustomEvent('dgn:select-services', { detail: { services } })
+          );
+        }
+      });
+    });
+  });
+</script>

@@ -1,7 +1,14 @@
 {
-  "name": "car-detailing-master-demo",
+  "name": "dgn-garage",
   "compatibility_date": "2026-12-12",
+  "workers_dev": false,
   "assets": {
     "directory": "./dist"
-  }
+  },
+  "routes": [
+    {
+      "pattern": "dgn-garage.cardetailing.hwaqar.me",
+      "custom_domain": true
+    }
+  ]
 }

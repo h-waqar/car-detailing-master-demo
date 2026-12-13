@@ -57,16 +57,17 @@ const galleryImgClass =
               <Image
                 src={item.resolved}
                 alt={item.alt}
-                widths={[400, 640, 960]}
-                sizes="(min-width: 768px) 33vw, 50vw"
+                width={800}
+                widths={[400, 640, 800]}
+                sizes="(min-width: 1280px) 395px, (min-width: 768px) 33vw, 50vw"
                 format="webp"
-                quality={82}
+                quality={76}
                 loading="lazy"
                 decoding="async"
                 class={galleryImgClass}
               />
             )}
-            <figcaption class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-3 py-2.5 pt-8 sm:p-4 sm:pt-10">
+            <figcaption class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-3 py-2.5 pt-8 sm:p-4 sm:pt-10">
               <span class="block line-clamp-1 text-[11px] font-medium leading-snug text-zinc-200 sm:text-xs">
                 {item.caption}
               </span>

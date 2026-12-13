@@ -49,6 +49,19 @@ const optimizedHero =
 const heroPreloadHref = optimizedHero ? optimizedHero.src : clientConfig.hero.imageSrc;
 const heroPreloadSrcSet = optimizedHero?.srcSet.attribute || undefined;
 
+const socialLinks = [
+  clientConfig.social?.instagramUrl,
+  clientConfig.social?.tiktokUrl,
+].filter((url): url is string => Boolean(url));
+
+const streetAddress =
+  clientConfig.streetAddress ?? clientConfig.address.split(',')[0]?.trim() ?? clientConfig.address;
+const postalCode =
+  clientConfig.postalCode ?? clientConfig.address.match(/\b(\d{5}(?:-\d{4})?)\b/)?.[1];
+const telephoneE164 = clientConfig.phoneHref.startsWith('tel:')
+  ? clientConfig.phoneHref.slice(4)
+  : clientConfig.phoneDisplay;
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': ['AutoRepair', 'LocalBusiness'],
@@ -56,21 +69,25 @@ const jsonLd = {
   description: clientConfig.seo.description,
   url: canonicalUrl,
   image: ogImageUrl,
-  telephone: clientConfig.phoneDisplay,
+  telephone: telephoneE164,
   email: clientConfig.email,
+  ...(socialLinks.length > 0 ? { sameAs: socialLinks } : {}),
   priceRange: '$$$',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: clientConfig.address,
+    streetAddress,
     addressLocality: clientConfig.city,
     addressRegion: clientConfig.state,
+    ...(postalCode ? { postalCode } : {}),
     addressCountry: 'US',
   },
   areaServed: clientConfig.serviceAreas.map((area) => ({
-    '@type': 'City',
+    '@type': 'AdministrativeArea',
     name: `${area}, ${clientConfig.state}`,
   })),
-  openingHours: clientConfig.hours,
+  ...(clientConfig.openingHoursSchema?.length
+    ? { openingHours: clientConfig.openingHoursSchema }
+    : {}),
   aggregateRating: {
     '@type': 'AggregateRating',
     ratingValue: clientConfig.googleRating,
@@ -85,7 +102,7 @@ const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 // Dynamic SVG favicon matching clientConfig.accentColor (falls back to /favicon.svg)
 const accentHex = /^#[0-9a-fA-F]{3,8}$/.test(clientConfig.accentColor)
   ? clientConfig.accentColor
-  : '#EAB308';
+  : '#EF4444';
 const dynamicFaviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#09090B"/><rect x="2" y="2" width="60" height="60" rx="12" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2"/><rect x="22" y="22" width="20" height="20" rx="2" transform="rotate(45 32 32)" fill="${accentHex}"/></svg>`;
 const dynamicFaviconHref = `data:image/svg+xml,${encodeURIComponent(dynamicFaviconSvg)}`;
 ---
@@ -111,6 +128,7 @@ const dynamicFaviconHref = `data:image/svg+xml,${encodeURIComponent(dynamicFavic
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={clientConfig.hero.imageAlt} />
     {optimizedOg && <meta property="og:image:width" content="1200" />}
     {optimizedOg && <meta property="og:image:height" content="675" />}
 
@@ -119,6 +137,7 @@ const dynamicFaviconHref = `data:image/svg+xml,${encodeURIComponent(dynamicFavic
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={clientConfig.hero.imageAlt} />
 
     <!-- Preload LCP Hero Image -->
     <link

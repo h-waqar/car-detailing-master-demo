@@ -89,7 +89,7 @@ const heroImgClass =
             href="#quote"
             class="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3.5 text-sm font-semibold text-accent-text transition-all duration-200 hover:brightness-110 active:scale-[0.98] sm:text-base"
           >
-            <span>Get a Free Quote</span>
+            <span>{clientConfig.hero.primaryCtaLabel ?? 'Request Custom Quote'}</span>
             <svg
               class="h-4 w-4 shrink-0"
               viewBox="0 0 24 24"
@@ -133,7 +133,7 @@ const heroImgClass =
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <ul class="grid grid-cols-2 gap-x-4 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-white/10">
         {clientConfig.hero.trustItems.map((item) => (
-          <li class="flex items-center gap-2.5 border-t border-white/[0.06] py-3.5 first:border-t-0 [&:nth-child(2)]:border-t-0 sm:py-4 lg:border-t-0 lg:px-6 lg:py-5 lg:whitespace-nowrap lg:first:pl-0 lg:last:pr-0">
+          <li class="flex items-center gap-2.5 border-t border-white/[0.06] py-3.5 first:border-t-0 [&:nth-child(2)]:border-t-0 sm:py-4 lg:border-t-0 lg:px-4 lg:py-5 lg:whitespace-nowrap lg:first:pl-0 lg:last:pr-0 xl:px-6">
             <svg
               class="h-4 w-4 shrink-0 text-[#A1A1AA]"
               viewBox="0 0 24 24"

@@ -29,6 +29,32 @@ export interface GalleryItem {
   caption: string;
 }
 
+export interface SectionHeaderConfig {
+  eyebrow: string;
+  heading: string;
+  subheading?: string;
+}
+
+export interface QuoteFormConfig {
+  eyebrow: string;
+  heading: string;
+  subheading: string;
+  nameLabel: string;
+  namePlaceholder: string;
+  contactLabel: string;
+  contactPlaceholder: string;
+  vehicleLabel: string;
+  vehiclePlaceholder: string;
+  serviceLabel: string;
+  extraServiceOptions: string[];
+  submitLabel: string;
+  submittingLabel: string;
+  trustPoints: string[];
+  successHeading: string;
+  successSubheading: string;
+  successBody: string;
+}
+
 export interface ClientConfig {
   businessName: string;
   tagline: string;
@@ -36,19 +62,29 @@ export interface ClientConfig {
   state: string;
   serviceAreas: string[];
   address: string;
+  streetAddress?: string;
+  postalCode?: string;
   hours: string;
+  openingHoursSchema?: string[];
   phoneDisplay: string;
   phoneHref: string;
   email: string;
+  social?: {
+    handle: string;
+    instagramUrl?: string;
+    tiktokUrl?: string;
+  };
   accentColor: string;
   accentTextColor: string;
   web3formsKey: string;
   googleRating: string;
   reviewCount: number;
+  reviewCountDisplay?: string;
   hero: {
     eyebrow: string;
     headline: string;
     subheadline: string;
+    primaryCtaLabel?: string;
     imageSrc: string;
     imageAlt: string;
     trustItems: string[];
@@ -63,15 +99,20 @@ export interface ClientConfig {
     afterLabel: string;
     caption: string;
   };
+  servicesSection?: SectionHeaderConfig;
   services: ServiceItem[];
+  processSection?: SectionHeaderConfig;
   whyChooseUs: {
     title: string;
     description: string;
     icon: 'shield' | 'sparkles' | 'award' | 'check';
   }[];
+  gallerySection?: SectionHeaderConfig;
   gallery: GalleryItem[];
+  reviewsSection?: SectionHeaderConfig;
   reviews: ReviewItem[];
   faqs: FAQItem[];
+  quoteForm?: QuoteFormConfig;
   seo: {
     title: string;
     description: string;
@@ -81,210 +122,274 @@ export interface ClientConfig {
 }
 
 export const clientConfig: ClientConfig = {
-  businessName: 'Apex Ceramic Studio',
-  tagline: 'Architectural-grade ceramic coating, multi-stage paint correction, and invisible PPF for discerning collectors and daily drivers.',
-  city: 'Austin',
+  businessName: 'G-WERKZ DETAIL',
+  tagline:
+    'Craftsmanship over shortcuts — studio-grade detailing, multi-stage paint correction, and ceramic coating in Carrollton, TX.',
+  city: 'Carrollton',
   state: 'TX',
-  serviceAreas: ['Austin', 'Round Rock', 'Cedar Park', 'Westlake', 'Lakeway'],
-  address: '4812 Burnet Rd, Suite 104, Austin, TX 78756',
-  hours: 'Mon–Fri: 8:00 AM – 6:00 PM · Sat: 9:00 AM – 3:00 PM',
-  phoneDisplay: '(512) 555-0194',
-  phoneHref: 'tel:+15125550194',
-  email: 'concierge@apexceramicstudio.com',
-  accentColor: '#EAB308', // Use a high-luminance accent (>= 4.5:1 against #09090B) for WCAG AA text & icons
-  accentTextColor: '#09090B', // High-contrast button foreground color on top of accentColor
+  serviceAreas: [
+    'Carrollton',
+    'Addison',
+    'Plano',
+    'Farmers Branch',
+    'Lewisville',
+    'North Dallas',
+  ],
+  address: '3221 Skylane Dr, Carrollton, TX 75006',
+  streetAddress: '3221 Skylane Dr',
+  postalCode: '75006',
+  hours: 'Mon–Sat: By Appointment (Call or Request Quote) | Sun: Closed',
+  phoneDisplay: '(469) 237-6096',
+  phoneHref: 'tel:+14692376096',
+  email: 'gwerkzdetail@gmail.com',
+  social: {
+    handle: '@gwerkzdetail',
+    instagramUrl: 'https://www.instagram.com/gwerkzdetail/',
+    tiktokUrl: 'https://www.tiktok.com/@gwerkzdetail',
+  },
+  accentColor: '#EF4444', // Racing Red: 5.29:1 against #09090B, 4.97:1 against #121215, 4.71:1 against #18181B (WCAG AA)
+  accentTextColor: '#09090B', // 5.29:1 WCAG AA contrast on #EF4444 buttons and badges
   web3formsKey: 'DEMO_MODE',
-  googleRating: '4.9',
-  reviewCount: 148,
+  googleRating: '5.0',
+  reviewCount: 55,
+  reviewCountDisplay: '55+',
   hero: {
-    eyebrow: '4.9/5 Rated in Austin • Certified Ceramic & PPF Installers',
-    headline: 'Mirror-Depth Ceramic Coating & Invisible PPF.',
+    eyebrow: '5.0/5 Rated · 55+ Verified Google Reviews · Carrollton, TX',
+    headline: 'Craftsmanship Over Shortcuts. Studio-Grade Detailing.',
     subheadline:
-      'Precision multi-stage paint correction, warrantied 9H ceramic coatings, and self-healing Paint Protection Film—installed inside our climate-controlled Austin studio.',
+      'Precision interior and exterior detailing, multi-stage paint correction, and multi-year ceramic coating—performed by appointment inside our Carrollton, TX studio.',
+    primaryCtaLabel: 'Request Custom Quote',
     imageSrc: '/images/hero.webp',
     imageAlt:
-      'Jet-black Porsche 911 GT3 freshly ceramic coated under architectural linear LED studio lights at Apex Ceramic Studio',
+      'Jet-black sports coupe freshly ceramic coated under linear LED studio lights at G-WERKZ DETAIL in Carrollton, TX',
     trustItems: [
-      'Fully Insured Studio',
-      'Carfax Warranties',
-      '140+ 5-Star Reviews',
-      'Climate-Controlled Bay',
+      '5.0★ · 55+ Google Reviews',
+      'By-Appointment Studio',
+      'Zero-Shortcut Process',
+      'Carrollton & North Dallas',
     ],
   },
   beforeAfter: {
     eyebrow: 'PAINT CORRECTION PROOF',
-    heading: 'From Swirl-Hazed Clearcoat to Liquid Mirror',
+    heading: 'From Swirl-Hazed Clearcoat to True Optical Depth',
     subheading:
-      'Drag the slider to compare uncorrected factory clearcoat against our two-stage machine polish under high-CRI inspection lighting—zero fillers, pure optical depth.',
+      'Drag the slider to compare swirl-marred, oxidized clearcoat against our multi-stage machine correction under high-CRI studio lighting—zero glazes, zero fillers, permanent clarity.',
     beforeImage: '/images/before-paint.webp',
     afterImage: '/images/after-paint.webp',
     beforeLabel: 'BEFORE',
     afterLabel: 'AFTER',
     caption:
-      '2024 Porsche 911 Carrera GTS — Two-Stage Paint Correction + 5-Year Ceramic Coating',
+      'Multi-Stage Machine Compounding & Jeweling Polish — Finished with Multi-Year Ceramic Coating',
+  },
+  servicesSection: {
+    eyebrow: 'STUDIO SERVICES',
+    heading: 'Detailing, Correction & Ceramic Protection',
+    subheading:
+      'Every vehicle is quoted honestly around its size, paint condition, and your exact goals—never rushed assembly-line packages.',
   },
   services: [
     {
-      id: 'paint-correction',
-      name: 'Paint Correction',
-      startingPrice: 'Starting at $599',
+      id: 'full-detail',
+      name: 'Full Interior & Exterior Detail',
+      startingPrice: 'Custom Quote',
       description:
-        'Restore deep metallic clarity by permanently leveling swirl marks, wash marring, and dealership buffer trails.',
+        'Deep decontamination wash, iron removal, steam-sanitized interior, leather conditioning, and sealant protection for daily drivers and weekend cars.',
       features: [
-        'Decontamination wash, iron removal & clay bar prep',
-        'Digital paint depth gauge inspection on every panel',
-        'Single or multi-stage rotary & DA machine refinement',
-        'IPA panel wipe & high-CRI studio lighting sign-off',
+        'Safe foam pre-wash, iron decontamination & clay treatment',
+        'Steam-sanitized carpets, plastics, vents & tight cabin crevices',
+        'pH-balanced leather cleaning & OEM matte conditioning',
+        'Hydrophobic paint sealant, crisp trim dressing & clear glass finish',
       ],
-      ctaText: 'Request Paint Correction Quote',
-      formValue: 'Paint Correction',
+      ctaText: 'Request Detail Quote',
+      formValue: 'Full Interior & Exterior Detail',
     },
     {
       id: 'ceramic-coating',
       name: 'Ceramic Coating',
-      startingPrice: 'Starting at $899',
+      startingPrice: 'Custom Quote',
       badge: 'Most Popular',
       featured: true,
       description:
-        'Lock in extreme gloss, relentless UV defense, and effortless hydrophobic maintenance for 5 to 9 years.',
+        'Multi-year hydrophobic ceramic protection engineered for Texas UV heat, extreme gloss depth, and effortless washing.',
       features: [
-        'Single-stage gloss enhancement polish included',
-        'Certified 9H SiO2 ceramic applied to paint & trim',
-        'Hydrophobic glass & wheel face protection upgrade',
-        'Carfax-registered warranty + annual inspection plan',
+        'Full chemical decontamination & gloss-enhancing machine prep',
+        'Multi-year SiO2 ceramic shield built for harsh North Texas UV',
+        'Deep mirror gloss, slick feel & rapid hydrophobic water beading',
+        'Dedicated trim, glass & wheel-face coating options available',
       ],
-      ctaText: 'Request Ceramic Coating Quote',
+      ctaText: 'Request Ceramic Quote',
       formValue: 'Ceramic Coating',
     },
     {
-      id: 'ppf',
-      name: 'Paint Protection Film (PPF)',
+      id: 'paint-correction',
+      name: 'Multi-Stage Paint Correction',
       startingPrice: 'Custom Quote',
       description:
-        'Defend high-impact panels against rock chips, road rash, and highway debris with virtually invisible self-healing urethane.',
+        'Machine compounding and jeweling polish to eliminate swirl marks, oxidation, and haze before sealing in a mirror finish.',
       features: [
-        '10-mil optically clear gloss or satin stealth finishes',
-        'Precision computer-plotted patterns with wrapped edges',
-        'Heat-activated self-healing topcoat resists light swirls',
-        '10-year manufacturer warranty against yellowing or peeling',
+        'Panel-by-panel paint inspection under high-CRI studio lighting',
+        'Multi-stage machine compounding to level swirls and oxidation',
+        'Refining jeweling polish for crisp, haze-free optical clarity',
+        'Panel wipe verification & sealant or ceramic coating readiness',
       ],
-      ctaText: 'Request PPF Quote',
-      formValue: 'Paint Protection Film (PPF)',
+      ctaText: 'Request Correction Quote',
+      formValue: 'Multi-Stage Paint Correction',
     },
   ],
+  processSection: {
+    eyebrow: 'THE G-WERKZ STANDARD',
+    heading: 'Craftsmanship Over Shortcuts, Every Time',
+    subheading:
+      'One vehicle, undivided focus. Every detail, paint correction, and ceramic coating follows a disciplined process inside our Carrollton studio.',
+  },
   whyChooseUs: [
     {
-      title: 'Certified Installers',
+      title: 'Craftsmanship First',
       description:
-        'Factory-trained paint correction and film specialists dedicated exclusively to high-end protection.',
+        'No assembly-line rush jobs or temporary filler glazes. We invest the hours needed to deliver permanent paint clarity and spotless cabins.',
       icon: 'award',
     },
     {
-      title: 'Meticulous Prep',
+      title: 'Surgical Surface Prep',
       description:
-        'Every finish undergoes chemical decontamination, ultrasonic depth measurement, and surgical edge prep.',
+        'Every finish goes through iron decontamination, clay prep, and high-CRI lighting checks before a pad or coating touches clearcoat.',
       icon: 'sparkles',
     },
     {
-      title: 'Warranty-Backed',
+      title: 'Built for Texas Heat',
       description:
-        'Backed by documented manufacturer warranties and Carfax service reporting to protect resale value.',
+        'Professional SiO2 ceramic systems and UV-safe interior care selected to defend against relentless North Texas sun, dust, and road film.',
       icon: 'shield',
     },
     {
-      title: 'Transparent Pricing',
+      title: 'Honest, Custom Quotes',
       description:
-        'Clear, itemized vehicle quotes delivered the same day—never surprise add-ons at pickup.',
+        'Quotes are built around your vehicle’s actual condition and goals—clear recommendations upfront with zero surprise add-ons at pickup.',
       icon: 'check',
     },
   ],
+  gallerySection: {
+    eyebrow: 'STUDIO PORTFOLIO',
+    heading: 'Recent Detailing & Ceramic Work',
+    subheading:
+      'Selected paint corrections, deep-gloss ceramic coatings, and studio detailing finishes delivered in our Carrollton bay.',
+  },
   gallery: [
     {
       src: '/images/gallery-1.webp',
-      alt: 'Basalt-black Porsche 911 GT3 RS cured under linear LED studio lights after ceramic coating',
-      caption: '2024 Porsche 911 GT3 RS — Full Ceramic Coating',
+      alt: 'Jet-black Porsche 911 GT3 RS cured under linear LED studio lights after ceramic coating',
+      caption: 'Porsche 911 GT3 RS — Multi-Year Ceramic Coating',
     },
     {
       src: '/images/gallery-2.webp',
-      alt: 'Installer applying clear Paint Protection Film to the front fender of a graphite Mercedes-AMG GT',
-      caption: '2024 Mercedes-AMG GT — Front-End Clear PPF',
+      alt: 'Detailer hand-finishing protective surface prep on the dark metallic fender of a Mercedes-AMG GT',
+      caption: 'Mercedes-AMG GT — Surface Prep & Gloss Protection',
     },
     {
       src: '/images/gallery-3.webp',
-      alt: 'Multi-stage rotary paint correction revealing mirror gloss on an obsidian Ferrari 296 GTB hood',
-      caption: '2023 Ferrari 296 GTB — Two-Stage Paint Correction',
+      alt: 'Multi-stage machine paint correction revealing mirror gloss on a dark Ferrari 296 GTB hood',
+      caption: 'Ferrari 296 GTB — Multi-Stage Paint Correction',
     },
     {
       src: '/images/gallery-4.webp',
-      alt: 'Jet-black Porsche Taycan Turbo GT reflecting linear LED bay lights after 9H ceramic coating cure',
-      caption: '2024 Porsche Taycan Turbo GT — 9H Ceramic Coating',
+      alt: 'Jet-black Porsche Taycan reflecting linear LED bay lighting after ceramic coating cure',
+      caption: 'Porsche Taycan Turbo GT — Deep-Gloss Ceramic Finish',
     },
     {
       src: '/images/gallery-5.webp',
-      alt: '2024 BMW M3 Competition wrapped in velvety satin Stealth Paint Protection Film inside dark studio',
-      caption: '2024 BMW M3 Competition — Full Stealth Satin PPF',
+      alt: 'Satin-black BMW M3 Competition finished with matte-safe ceramic coating inside dark studio',
+      caption: 'BMW M3 Competition — Matte-Safe Ceramic Coating',
     },
     {
       src: '/images/gallery-6.webp',
-      alt: 'Forged satin-black sports car wheel and gold carbon-ceramic brake caliper coated inside detailing bay',
-      caption: 'Wheel-Off Caliper & Barrel Ceramic Package',
+      alt: 'Satin-black forged sports car wheel and brake caliper sealed with ceramic coating inside studio bay',
+      caption: 'Wheel-Off Barrel, Face & Caliper Ceramic Detail',
     },
   ],
+  reviewsSection: {
+    eyebrow: 'CLIENT REVIEWS',
+    heading: '5.0★ Rated Across Carrollton & North Dallas',
+  },
   reviews: [
     {
-      author: 'Marcus T.',
-      vehicle: '2024 Porsche Macan GTS',
+      author: 'Brandon M.',
+      vehicle: '2023 BMW M340i · Carrollton, TX',
       rating: 5,
-      text: 'Brought my Macan straight from delivery for full-front PPF and a 5-year ceramic coat. Every film edge is tucked completely out of sight, and the jet-black paint looks deeper than the day it left Stuttgart.',
+      text: 'Dropped my M340i off at the Skylane studio for multi-stage paint correction and ceramic coating. The black paint looks wetter than delivery day—zero swirls under direct Texas sun and maintenance washes take half the time.',
       dateLabel: '2 weeks ago',
     },
     {
-      author: 'Elena R.',
-      vehicle: '2023 BMW M3 Competition',
+      author: 'Rachel S.',
+      vehicle: '2024 Lexus GX 550 · Plano, TX',
       rating: 5,
-      text: 'The two-stage paint correction erased years of dealer wash swirls I thought were permanent. Their studio looks like an operating room, and communication from drop-off to pickup was spotless.',
-      dateLabel: '1 month ago',
+      text: 'Booked a full interior and exterior detail after months of family road trips. Every seam, leather bolster, and vent came back factory-fresh without any greasy shine. Real attention to detail from start to finish.',
+      dateLabel: '3 weeks ago',
     },
     {
-      author: 'David K.',
-      vehicle: '2024 Rivian R1S',
+      author: 'Carlos H.',
+      vehicle: '2022 Ford F-150 Tremor · Addison, TX',
       rating: 5,
-      text: 'Same-day quote, zero upsell pressure, and flawless Stealth PPF installation across every body line. Washing bugs off after Hill Country highway runs now takes five minutes flat.',
-      dateLabel: '3 weeks ago',
+      text: 'I thought the brush-wash swirls and hard water spots on my truck were permanent. G-WERKZ inspected the paint with me, gave a straightforward custom quote, and delivered a true mirror finish.',
+      dateLabel: '1 month ago',
     },
   ],
   faqs: [
     {
-      question: 'How long does a professional ceramic coating last?',
+      question: 'How do you price detailing, paint correction, and ceramic coating?',
       answer:
-        'Depending on the package you select, our studio-grade 9H SiO2 ceramic coatings are warrantied for 5 to 9 years. Unlike retail sprays or waxes that wash away in months, a professionally cured coating forms a semi-permanent chemical bond with your clearcoat when maintained with pH-neutral hand washes.',
+        'Because vehicle size, paint hardness, swirl severity, and interior condition vary significantly, we build a custom quote around your specific vehicle instead of generic menu pricing. Submit your vehicle details below or call/text (469) 237-6096 for a clear estimate.',
     },
     {
-      question: 'Do I need paint correction before ceramic coating?',
+      question: 'How does studio drop-off work in Carrollton?',
       answer:
-        'Yes—even brand-new vehicles arrive from dealerships with transport haze and fine wash swirls. Because ceramic coating locks in the exact condition of the paint beneath it, we include a single-stage gloss enhancement polish with every coating package and offer multi-stage correction for heavier defects.',
+        'All services are performed by appointment at our Carrollton studio (3221 Skylane Dr, Carrollton, TX 75006), convenient to Addison, Plano, Farmers Branch, Lewisville, and North Dallas. At drop-off, we do a quick walkaround together so every detail and expectation is locked in.',
     },
     {
-      question: 'How long do you need to keep my vehicle in the studio?',
+      question: 'How long will you need to keep my vehicle?',
       answer:
-        'Single-stage paint correction and ceramic coating typically require 2 to 3 business days to allow full decontamination, refinement, application, and controlled indoor curing. Full-front or full-body PPF installations generally take 3 to 5 days so wrapped edges can settle cleanly before final inspection.',
+        'A Full Interior & Exterior Detail typically takes a full day, while Multi-Stage Paint Correction and Ceramic Coating generally require 1 to 3 days depending on correction depth and indoor curing time. We schedule by appointment so your vehicle gets unhurried, focused work.',
     },
     {
-      question: 'Is ceramic coating scratch-proof, or do I need PPF instead?',
+      question: 'Do I need paint correction before getting a ceramic coating?',
       answer:
-        'Ceramic coating adds chemical resistance, UV protection, extreme gloss, and effortless cleaning, but it does not stop physical rock chips at highway speed. Paint Protection Film (PPF) is an impact-absorbing 10-mil urethane barrier designed to stop stone chips and road rash. Many clients combine front-end PPF with full-body ceramic coating for complete defense.',
+        'Because ceramic coating locks in the exact finish underneath, prep matters. Even newer vehicles often carry dealership swirls and light haze. We inspect your paint under studio lighting at drop-off and recommend either single-stage gloss prep or multi-stage correction based on what your clearcoat truly needs.',
     },
     {
-      question: 'How should I maintain my vehicle after coating or PPF?',
+      question: 'How does ceramic coating hold up in North Texas heat, and how should I wash it?',
       answer:
-        'Wait 7 days after pickup before your first wash so the protection fully cures. Going forward, avoid automatic brush car washes and stick to touchless or two-bucket pH-neutral hand washes. At delivery, we walk you through simple care guidelines and offer optional annual maintenance refreshes.',
+        'Our multi-year SiO2 ceramic coatings are formulated to resist brutal Texas UV rays, bug splatter, tree sap, and road grime while making routine washing effortless. After pickup, wait 7 days before your first wash, avoid automatic brush tunnels, and stick to gentle pH-neutral hand washes.',
     },
   ],
+  quoteForm: {
+    eyebrow: 'CUSTOM QUOTE',
+    heading: 'Request Your G-WERKZ Vehicle Quote',
+    subheading:
+      'Share your vehicle and detailing or protection goals for an honest, condition-based estimate—zero upsell pressure and zero obligation.',
+    nameLabel: 'Full Name',
+    namePlaceholder: 'Jordan Alvarez',
+    contactLabel: 'Phone Number or Email',
+    contactPlaceholder: '(469) 555-0148 or you@email.com',
+    vehicleLabel: 'Vehicle Year, Make & Model',
+    vehiclePlaceholder: 'e.g., 2023 BMW M340i or 2024 Lexus GX',
+    serviceLabel: 'Service Interested In',
+    extraServiceOptions: ['Not Sure — Recommend Best Option'],
+    submitLabel: 'Request Custom Quote',
+    submittingLabel: 'Sending Request...',
+    trustPoints: [
+      'By-appointment Carrollton studio',
+      'Condition-based custom quotes',
+      'Zero obligation',
+    ],
+    successHeading: 'Quote Request Received',
+    successSubheading: 'We’ll call or text you shortly.',
+    successBody:
+      'G-WERKZ DETAIL is reviewing your vehicle details and will follow up with custom recommendations and upcoming Carrollton studio availability.',
+  },
   seo: {
-    title: 'Apex Ceramic Studio | Ceramic Coating, Paint Correction & PPF in Austin, TX',
+    title: 'G-WERKZ DETAIL | Detailing & Ceramic Coating, Carrollton TX',
     description:
-      'Certified ceramic coating, multi-stage paint correction, and self-healing Paint Protection Film (PPF) in Austin, TX. Climate-controlled studio, Carfax-registered warranties, and 4.9/5 rated craftsmanship.',
-    siteUrl: 'https://cardetailing.hwaqar.me',
+      'Craftsmanship over shortcuts. Studio-grade detailing, paint correction & ceramic coating in Carrollton, TX. 5.0★ (55+ Google reviews) serving North Dallas.',
+    siteUrl: 'https://g-werkz.cardetailing.hwaqar.me',
     ogImage: '/images/hero.webp',
   },
 };

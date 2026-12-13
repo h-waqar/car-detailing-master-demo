@@ -2,6 +2,11 @@
 import { clientConfig } from '../data/client';
 
 const aggregateStars = Array.from({ length: 5 });
+const sectionHeader = {
+  eyebrow: clientConfig.reviewsSection?.eyebrow ?? 'CLIENT REVIEWS',
+  heading: clientConfig.reviewsSection?.heading ?? 'Trusted by Local Drivers',
+};
+const reviewCountLabel = clientConfig.reviewCountDisplay ?? String(clientConfig.reviewCount);
 ---
 
 <section
@@ -13,13 +18,13 @@ const aggregateStars = Array.from({ length: 5 });
     <div class="reveal flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
       <div class="max-w-2xl">
         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          CLIENT REVIEWS
+          {sectionHeader.eyebrow}
         </p>
         <h2
           id="reviews-heading"
           class="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F4F5]"
         >
-          Trusted by Local Enthusiasts
+          {sectionHeader.heading}
         </h2>
       </div>
 
@@ -48,7 +53,7 @@ const aggregateStars = Array.from({ length: 5 });
         <span class="h-6 w-px bg-white/[0.08]" aria-hidden="true"></span>
 
         <p class="text-xs sm:text-sm text-[#A1A1AA]">
-          Based on <span class="font-semibold text-[#F4F4F5]">{clientConfig.reviewCount}</span> Google Reviews
+          <span class="font-semibold text-[#F4F4F5]">{reviewCountLabel}</span> Verified Google Reviews
         </p>
       </div>
     </div>
@@ -88,7 +93,7 @@ const aggregateStars = Array.from({ length: 5 });
               </blockquote>
             </div>
 
-            <div class="pt-4 mt-auto border-t border-white/10 flex items-center justify-between gap-3">
+            <div class="pt-4 mt-auto border-t border-white/10 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
               <div class="min-w-0">
                 <p class="font-display text-sm font-semibold text-[#F4F4F5]">
                   {review.author}

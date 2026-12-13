@@ -7,6 +7,13 @@ const galleryItems = clientConfig.gallery.map((item) => ({
   ...item,
   resolved: resolveImage(item.src),
 }));
+const sectionHeader = {
+  eyebrow: clientConfig.gallerySection?.eyebrow ?? 'STUDIO PORTFOLIO',
+  heading: clientConfig.gallerySection?.heading ?? 'Recent Detailing & Ceramic Work',
+  subheading:
+    clientConfig.gallerySection?.subheading ??
+    'Selected paint corrections, ceramic coatings, and studio finishes delivered in our bay.',
+};
 const galleryImgClass =
   'h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100';
 ---
@@ -19,16 +26,16 @@ const galleryImgClass =
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="reveal max-w-2xl">
       <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-        STUDIO PORTFOLIO
+        {sectionHeader.eyebrow}
       </p>
       <h2
         id="gallery-heading"
         class="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F4F5]"
       >
-        Recent Protection &amp; Correction Work
+        {sectionHeader.heading}
       </h2>
       <p class="mt-4 text-base sm:text-lg leading-relaxed text-[#A1A1AA]">
-        Selected ceramic coatings, multi-stage paint corrections, and wrapped-edge PPF installations finished in our bay.
+        {sectionHeader.subheading}
       </p>
     </div>
 

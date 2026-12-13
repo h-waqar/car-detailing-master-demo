@@ -1,7 +1,14 @@
 {
-  "name": "car-detailing-master-demo",
+  "name": "g-werkz-detail",
   "compatibility_date": "2026-12-12",
+  "workers_dev": false,
   "assets": {
     "directory": "./dist"
-  }
+  },
+  "routes": [
+    {
+      "pattern": "g-werkz.cardetailing.hwaqar.me",
+      "custom_domain": true
+    }
+  ]
 }

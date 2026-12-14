@@ -6,10 +6,16 @@ const localImages = import.meta.glob<{ default: ImageMetadata }>(
 );
 
 /**
- * Resolves config image paths like "/images/hero.webp" to static Astro
- * ImageMetadata from src/assets/images/ so <Image /> optimizes and generates
- * responsive srcset variants. Falls back cleanly to remote URLs or strings.
+ * Shared LCP hero transform options so BaseLayout preload and Hero <Image />
+ * emit identical optimized WebP URLs capped to the max-w-7xl layout width.
  */
+export const HERO_IMAGE_OPTS = {
+  widths: [640, 800, 1024, 1200] as number[],
+  format: 'webp' as const,
+  quality: 84,
+  sizes: '(min-width: 1280px) 710px, (min-width: 1024px) 55vw, calc(100vw - 32px)',
+};
+
 export function resolveImage(src: string): ImageMetadata | string {
   if (/^https?:\/\//i.test(src)) return src;
   const fileName = src.replace(/^\/?(?:src\/assets\/)?images\//, '');

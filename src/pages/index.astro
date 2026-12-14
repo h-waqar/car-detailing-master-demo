@@ -2,27 +2,23 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
-import BeforeAfter from '../components/BeforeAfter.astro';
-import Services from '../components/Services.astro';
-import Process from '../components/Process.astro';
-import Gallery from '../components/Gallery.astro';
-import Reviews from '../components/Reviews.astro';
-import FAQ from '../components/FAQ.astro';
-import QuoteForm from '../components/QuoteForm.astro';
+import StandardsStrip from '../components/StandardsStrip.astro';
+import CapabilitiesAndMicronGuide from '../components/CapabilitiesAndMicronGuide.astro';
+import ShopProofAndReviews from '../components/ShopProofAndReviews.astro';
+import WorkshopFaq from '../components/WorkshopFaq.astro';
+import WalkaroundBooking from '../components/WalkaroundBooking.astro';
 import Footer from '../components/Footer.astro';
 ---
 
 <BaseLayout>
   <Navbar />
-  <main id="main-content">
+  <main id="main-content" tabindex="-1" class="focus:outline-none">
     <Hero />
-    <BeforeAfter />
-    <Services />
-    <Process />
-    <Gallery />
-    <Reviews />
-    <FAQ />
-    <QuoteForm />
+    <StandardsStrip />
+    <CapabilitiesAndMicronGuide />
+    <ShopProofAndReviews />
+    <WorkshopFaq />
+    <WalkaroundBooking />
   </main>
   <Footer />
 </BaseLayout>

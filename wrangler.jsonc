@@ -1,5 +1,5 @@
 {
-  "name": "g-werkz-detail",
+  "name": "g-werkz-detail-v2",
   "compatibility_date": "2026-12-12",
   "workers_dev": false,
   "assets": {
@@ -7,7 +7,7 @@
   },
   "routes": [
     {
-      "pattern": "g-werkz.cardetailing.hwaqar.me",
+      "pattern": "g-werkz.v2.cardetailing.hwaqar.me",
       "custom_domain": true
     }
   ]

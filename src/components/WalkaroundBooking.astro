@@ -1,0 +1,870 @@
+---
+import { clientConfig as c } from '../data/client';
+
+const bk = c.booking;
+const isPreviewMode = c.demoMode || !c.web3formsKey || c.web3formsKey === 'DEMO_MODE';
+
+const bookingDataJson = JSON.stringify({
+  phoneDisplay: c.phoneDisplay,
+  defaultService: bk.serviceOptions[0],
+  isPreviewMode,
+  symptoms: bk.symptoms,
+}).replace(/</g, '\\u003c');
+
+const inputCls =
+  'w-full rounded-[2px] border border-control-edge bg-slate-bay px-3.5 py-3 text-sm sm:text-[15px] text-ink placeholder:text-muted transition-colors hover:border-muted focus:border-ink focus:outline-2 focus:outline-transparent focus:ring-2 focus:ring-ink aria-[invalid=true]:border-guards-text aria-[invalid=true]:focus:border-guards-text aria-[invalid=true]:focus:ring-guards-text';
+const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em] text-ink';
+---
+
+<!-- Reversed 65/35 Split: Interactive Walkaround Form Left (8 cols), Sticky Erik & Carrollton Shop Card Right (4 cols) -->
+<section id="walkaround" aria-labelledby="walkaround-heading" class="scroll-mt-28 bg-bay-card py-16 md:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl">
+      <p class="text-xs font-semibold uppercase tracking-[0.08em] text-guards-text">
+        {bk.eyebrow}
+      </p>
+      <h2
+        id="walkaround-heading"
+        class="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl"
+      >
+        {bk.heading}
+      </h2>
+      <p class="mt-3 text-base leading-relaxed text-muted">
+        {bk.subheading}
+      </p>
+    </div>
+
+    <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+      <!-- LEFT ~65% (8 of 12): Symptom Diagnostic + Walkaround Assessment Form -->
+      <div class="rounded-[4px] border border-steel-rule bg-slate-bay p-5 sm:p-8 lg:col-span-8">
+        <form
+          id="gw-walkaround-form"
+          data-gw-form
+          data-preview-mode={String(isPreviewMode)}
+          data-submit-label={bk.submitLabel}
+          data-submitting-label={bk.submittingLabel}
+          novalidate
+          class="space-y-6"
+        >
+          <input type="hidden" name="access_key" value={c.web3formsKey} />
+          <input type="hidden" name="subject" value={`New Walkaround Request — ${c.businessName}`} />
+          <input type="hidden" name="paint_symptom" value="" data-gw-symptom-input />
+          <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <!-- "Not Sure What Your Paint Needs?" Quick-Diagnostic Picker -->
+          <div class="rounded-[4px] border border-steel-rule bg-bay-card p-4">
+            <p id="gw-symptom-heading" class="font-display text-sm font-bold text-ink">
+              {bk.symptomHeading}
+            </p>
+            <div
+              role="group"
+              aria-labelledby="gw-symptom-heading"
+              class="mt-3 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap"
+            >
+              {bk.symptoms.map((sym) => (
+                <button
+                  type="button"
+                  data-gw-symptom-btn={sym.id}
+                  aria-pressed="false"
+                  class="min-h-[44px] cursor-pointer rounded-[2px] border border-control-edge bg-slate-bay px-3.5 py-2 text-left text-xs font-medium text-ink transition-colors hover:border-ink"
+                >
+                  {sym.label}
+                </button>
+              ))}
+            </div>
+            <!-- Permanently mounted aria-live region (takes zero height when empty) -->
+            <p
+              data-gw-symptom-tip-box
+              aria-live="polite"
+              class="text-xs leading-relaxed text-ink"
+            ></p>
+          </div>
+
+          <!-- Permanently mounted inline error alert region -->
+          <div
+            id="gw-form-error"
+            data-gw-error
+            role="alert"
+            aria-atomic="true"
+            class="text-sm font-medium text-ink"
+          ></div>
+
+          <!-- Contact & Vehicle Fields -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="gw-name" class={labelCls}>
+                Full Name <span class="text-guards-text" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="gw-name"
+                name="name"
+                type="text"
+                required
+                autocomplete="name"
+                placeholder={bk.namePlaceholder}
+                data-err="Please enter your full name."
+                class={inputCls}
+              />
+            </div>
+
+            <div>
+              <label for="gw-contact" class={labelCls}>
+                Phone (Text Preferred) or Email <span class="text-guards-text" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="gw-contact"
+                name="contact"
+                type="text"
+                required
+                autocomplete="tel"
+                placeholder={bk.contactPlaceholder}
+                data-err="Please enter a phone number or email address."
+                class={inputCls}
+              />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="gw-vehicle" class={labelCls}>
+                Vehicle Year, Make &amp; Model <span class="text-guards-text" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="gw-vehicle"
+                name="vehicle"
+                type="text"
+                required
+                placeholder={bk.vehiclePlaceholder}
+                data-err="Please enter your vehicle year, make, and model."
+                class={inputCls}
+              />
+            </div>
+          </div>
+
+          <!-- Service Selection -->
+          <div>
+            <label for="gw-service" class={labelCls}>
+              Primary Service Interest <span class="text-guards-text" aria-hidden="true">*</span>
+            </label>
+            <div class="relative">
+              <select
+                id="gw-service"
+                name="service"
+                data-gw-service-select
+                required
+                data-err="Please select a service."
+                class={`${inputCls} appearance-none pr-10`}
+              >
+                {bk.serviceOptions.map((opt) => (
+                  <option value={opt} class="bg-slate-bay text-ink">
+                    {opt}
+                  </option>
+                ))}
+              </select>
+              <svg
+                class="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-muted"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Optional Photo Preview Upload (Tap or Real Drag-and-Drop, Local preview in DEMO_MODE) -->
+          <div>
+            <span class={labelCls}>Attach Optional Paint / Defect Photos (Up to 4)</span>
+            <label
+              for="gw-photos"
+              data-gw-dropzone
+              class="flex cursor-pointer flex-col items-center justify-center rounded-[2px] border border-dashed border-control-edge bg-bay-card/70 px-4 py-5 text-center transition-colors hover:border-ink focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink"
+            >
+              <svg class="h-5 w-5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span data-gw-photo-cta class="mt-2 text-sm font-medium text-ink">
+                Tap or drop photos of swirls, water spots, or your car
+              </span>
+              <span class="mt-0.5 font-mono text-[11px] text-muted">
+                Local preview for quote sheet · Or text photos directly to {c.phoneDisplay}
+              </span>
+              <input id="gw-photos" type="file" accept="image/*" multiple data-gw-photo-input class="sr-only" />
+            </label>
+            <p data-gw-photo-status aria-live="polite" class="font-mono text-[11px] text-muted"></p>
+            <div data-gw-photo-grid class="mt-3 hidden grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
+          </div>
+
+          <!-- Notes -->
+          <div>
+            <label for="gw-notes" class={labelCls}>Paint Condition or Timing Notes (Optional)</label>
+            <textarea
+              id="gw-notes"
+              name="notes"
+              rows="3"
+              placeholder={bk.notesPlaceholder}
+              class={inputCls}
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            data-gw-submit
+            class="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-guards px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-guards-hover disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <span data-gw-submit-label>{bk.submitLabel}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </form>
+
+        <!-- Permanently mounted SR announcement for receipt -->
+        <div class="sr-only" aria-live="polite" data-gw-submit-live></div>
+
+        <!-- Instant Walkaround Receipt -->
+        <div
+          data-gw-success
+          tabindex="-1"
+          class="hidden space-y-5 py-2 focus:outline-none"
+        >
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-[2px] border border-guards-stroke bg-bay-card px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink">
+              Walkaround Logged
+            </span>
+            {isPreviewMode && (
+              <span class="rounded-[2px] border border-steel-rule bg-bay-card px-2.5 py-1 font-mono text-[11px] text-muted">
+                Interactive Preview Mode
+              </span>
+            )}
+          </div>
+
+          <div>
+            <h3 class="font-display text-2xl font-extrabold text-ink">
+              {bk.successTitle}
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              {bk.successBody}
+            </p>
+          </div>
+
+          <dl class="divide-y divide-steel-rule rounded-[2px] border border-steel-rule bg-bay-card font-mono text-xs">
+            <div class="flex items-center justify-between gap-4 px-4 py-3">
+              <dt class="uppercase tracking-[0.08em] text-muted">Vehicle</dt>
+              <dd data-gw-rec-vehicle class="text-right font-medium text-ink">—</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 px-4 py-3">
+              <dt class="uppercase tracking-[0.08em] text-muted">Service</dt>
+              <dd data-gw-rec-service class="text-right font-medium text-guards-text">—</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 px-4 py-3">
+              <dt class="uppercase tracking-[0.08em] text-muted">Diagnostic Tag</dt>
+              <dd data-gw-rec-symptom class="text-right font-medium text-ink">Walkaround Inspection</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 px-4 py-3">
+              <dt class="uppercase tracking-[0.08em] text-muted">Photos Previewed</dt>
+              <dd data-gw-rec-photos class="text-right font-medium text-ink tabular-nums">0</dd>
+            </div>
+          </dl>
+
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <button
+              type="button"
+              data-gw-reset
+              class="min-h-[44px] cursor-pointer rounded-[2px] border border-control-edge bg-bay-card px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink"
+            >
+              Submit Another Vehicle
+            </button>
+            <a
+              href={c.phoneHref}
+              class="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[2px] px-4 py-2.5 text-sm font-semibold text-ink underline decoration-control-edge underline-offset-4 hover:decoration-ink"
+            >
+              <span>Call / Text</span>
+              <span class="font-mono font-medium tabular-nums">{c.phoneDisplay}</span>
+              <span class="text-guards-text" aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT ~35% (4 of 12): Sticky Erik Founder & Carrollton Bay Directory Card -->
+      <aside aria-labelledby="founder-card-heading" class="space-y-5 lg:sticky lg:top-28 lg:col-span-4">
+        <div class="rounded-[4px] border border-steel-rule bg-slate-bay p-6">
+          <div class="flex items-start justify-between gap-3 border-b border-steel-rule pb-4">
+            <div>
+              <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                Owner &amp; Lead Detailer
+              </p>
+              <h3 id="founder-card-heading" class="mt-1 font-display text-xl font-extrabold text-ink">
+                {bk.founderPromiseHeading}
+              </h3>
+            </div>
+            <span class="shrink-0 rounded-[2px] border border-brass/50 bg-bay-card px-2.5 py-1 font-mono text-xs font-medium text-brass tabular-nums">
+              {c.googleRating}<span aria-hidden="true">★</span><span class="sr-only"> out of 5 stars</span> ({c.reviewCountDisplay})
+            </span>
+          </div>
+
+          <p class="mt-4 text-sm leading-relaxed text-muted">
+            {bk.founderPromiseBody}
+          </p>
+
+          <!-- Direct Phone CTA (All 3 text layers turn crisp white on Guards Red hover) -->
+          <a
+            href={c.phoneHref}
+            class="group mt-5 flex min-h-[56px] w-full items-center justify-between gap-3 rounded-[2px] border border-guards-stroke bg-bay-card px-4 py-3.5 transition-colors hover:border-guards hover:bg-guards"
+          >
+            <div>
+              <span class="block font-mono text-[10px] uppercase tracking-[0.1em] text-guards-text transition-colors group-hover:text-white">
+                Carrollton Bay Line
+              </span>
+              <span class="mt-0.5 block font-mono text-base font-medium text-ink tabular-nums transition-colors group-hover:text-white sm:text-lg">
+                {c.phoneDisplay}
+              </span>
+            </div>
+            <span class="shrink-0 font-sans text-xs font-semibold uppercase tracking-wider text-ink transition-colors group-hover:text-white">
+              Call / Text <span aria-hidden="true">&rarr;</span>
+            </span>
+          </a>
+
+          <!-- Shop Directory -->
+          <dl class="mt-6 divide-y divide-steel-rule border-y border-steel-rule text-sm">
+            <div class="py-3.5">
+              <dt class="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                Carrollton Bay Address
+              </dt>
+              <dd class="mt-1 text-ink">
+                <span>{c.address}</span>
+                <a
+                  href={c.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-1 inline-flex min-h-[36px] items-center gap-1 font-mono text-xs text-ink underline decoration-control-edge underline-offset-4 transition-colors hover:decoration-ink"
+                >
+                  <span>Open Google Maps</span>
+                  <span aria-hidden="true">&#8599;</span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </dd>
+            </div>
+
+            <div class="py-3.5">
+              <dt class="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                Shop Drop-Off Hours
+              </dt>
+              <dd class="mt-1 text-ink">{c.hoursDisplay}</dd>
+            </div>
+
+            <div class="py-3.5">
+              <dt class="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                Email
+              </dt>
+              <dd class="mt-1">
+                <a
+                  href={c.emailHref}
+                  class="inline-flex min-h-[36px] items-center text-ink underline decoration-control-edge underline-offset-4 transition-colors hover:decoration-ink"
+                >
+                  {c.email}
+                </a>
+              </dd>
+            </div>
+
+            <div class="py-3.5">
+              <dt class="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                Verified Shop Socials
+              </dt>
+              <dd class="mt-2 flex flex-wrap gap-2">
+                <a
+                  href={c.social.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-control-edge bg-bay-card px-3 py-2 font-mono text-xs font-medium text-ink transition-colors hover:border-ink"
+                >
+                  <span>Instagram {c.social.handle}</span>
+                  <span aria-hidden="true">&#8599;</span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+                <a
+                  href={c.social.tiktokUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-control-edge bg-bay-card px-3 py-2 font-mono text-xs font-medium text-ink transition-colors hover:border-ink"
+                >
+                  <span>TikTok {c.social.handle}</span>
+                  <span aria-hidden="true">&#8599;</span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </dd>
+            </div>
+          </dl>
+
+          <p class="mt-4 font-mono text-[11px] leading-relaxed text-muted">
+            Serving {c.serviceAreas.join(' · ')}
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script id="gw-booking-data" type="application/json" set:html={bookingDataJson} />
+
+<script>
+  import type { SymptomPrompt } from '../data/client';
+
+  interface BookingMeta {
+    phoneDisplay: string;
+    defaultService: string;
+    isPreviewMode: boolean;
+    symptoms: SymptomPrompt[];
+  }
+
+  const bookingDataNode = document.getElementById('gw-booking-data');
+  const bookingMeta: BookingMeta = bookingDataNode?.textContent
+    ? JSON.parse(bookingDataNode.textContent)
+    : { phoneDisplay: '(469) 237-6096', defaultService: 'Ceramic Coating', isPreviewMode: true, symptoms: [] };
+
+  const symptomById = new Map(bookingMeta.symptoms.map((s) => [s.id, s]));
+
+  const sectionEl = document.getElementById('walkaround');
+  const form = document.querySelector<HTMLFormElement>('[data-gw-form]');
+  const successBox = document.querySelector<HTMLElement>('[data-gw-success]');
+  const submitLive = document.querySelector<HTMLElement>('[data-gw-submit-live]');
+  const errBox = document.querySelector<HTMLElement>('[data-gw-error]');
+  const serviceSelect = document.querySelector<HTMLSelectElement>('[data-gw-service-select]');
+  const symptomInput = document.querySelector<HTMLInputElement>('[data-gw-symptom-input]');
+  const symptomBtns = document.querySelectorAll<HTMLButtonElement>('[data-gw-symptom-btn]');
+  const symptomTipBox = document.querySelector<HTMLElement>('[data-gw-symptom-tip-box]');
+
+  const photoInput = document.querySelector<HTMLInputElement>('[data-gw-photo-input]');
+  const photoDropzone = document.querySelector<HTMLElement>('[data-gw-dropzone]');
+  const photoCta = document.querySelector<HTMLElement>('[data-gw-photo-cta]');
+  const photoStatus = document.querySelector<HTMLElement>('[data-gw-photo-status]');
+  const photoGrid = document.querySelector<HTMLElement>('[data-gw-photo-grid]');
+  const submitBtn = document.querySelector<HTMLButtonElement>('[data-gw-submit]');
+  const submitLabel = document.querySelector<HTMLElement>('[data-gw-submit-label]');
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const PHONE_CHARS_RE = /^[+\d\s().-]+$/;
+  const ERROR_BOX_CLASSES = ['rounded-[2px]', 'border', 'border-guards-text', 'bg-guards/20', 'p-3.5'];
+  const TIP_BOX_CLASSES = ['mt-3', 'border-t', 'border-steel-rule', 'pt-2.5'];
+  const DRAG_ACTIVE_CLASSES = ['border-ink', 'bg-bay-elevated'];
+
+  let activeSymptomId = '';
+  let previousServiceBeforeSymptom = '';
+  let erroredField: HTMLInputElement | HTMLSelectElement | null = null;
+  let focusTimer: number | null = null;
+  let attachedPhotos: { name: string; url: string }[] = [];
+
+  const isValidContact = (raw: string): boolean => {
+    const val = raw.trim();
+    if (!val) return false;
+    if (EMAIL_RE.test(val)) return true;
+    const digits = val.replace(/\D/g, '');
+    return PHONE_CHARS_RE.test(val) && digits.length >= 7 && digits.length <= 15;
+  };
+
+  const cancelPendingFocus = () => {
+    if (focusTimer !== null) {
+      window.clearTimeout(focusTimer);
+      focusTimer = null;
+    }
+  };
+
+  sectionEl?.addEventListener('pointerdown', cancelPendingFocus);
+  sectionEl?.addEventListener('focusin', cancelPendingFocus);
+
+  const clearError = () => {
+    erroredField = null;
+    if (errBox) {
+      errBox.textContent = '';
+      errBox.classList.remove(...ERROR_BOX_CLASSES);
+    }
+    form?.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[aria-describedby="gw-form-error"]').forEach((el) => {
+      el.removeAttribute('aria-describedby');
+    });
+  };
+
+  const showError = (message: string, target?: HTMLInputElement | HTMLSelectElement | null) => {
+    erroredField = target || null;
+    if (errBox) {
+      errBox.textContent = message;
+      errBox.classList.add(...ERROR_BOX_CLASSES);
+    }
+    if (target) {
+      target.setAttribute('aria-invalid', 'true');
+      target.setAttribute('aria-describedby', 'gw-form-error');
+      target.focus();
+    } else if (errBox) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      errBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+    }
+  };
+
+  const selectServiceValue = (value: string) => {
+    if (!serviceSelect || !value) return;
+    const match = Array.from(serviceSelect.options).find((o) => o.value === value);
+    if (match) {
+      serviceSelect.value = value;
+      serviceSelect.removeAttribute('aria-invalid');
+      if (erroredField === serviceSelect) clearError();
+    }
+  };
+
+  const updateSymptomUI = (
+    nextId: string,
+    options: { applyService?: boolean; restorePrevious?: boolean } = {}
+  ) => {
+    const { applyService = true, restorePrevious = false } = options;
+    const prevId = activeSymptomId;
+    const nextSymptom = nextId ? symptomById.get(nextId) : undefined;
+
+    if (!prevId && nextSymptom && serviceSelect) {
+      previousServiceBeforeSymptom = serviceSelect.value;
+    }
+
+    activeSymptomId = nextSymptom ? nextSymptom.id : '';
+
+    symptomBtns.forEach((btn) => {
+      const active = btn.dataset.gwSymptomBtn === activeSymptomId;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('border-guards-stroke', active);
+      btn.classList.toggle('bg-bay-elevated', active);
+      btn.classList.toggle('border-control-edge', !active);
+      btn.classList.toggle('bg-slate-bay', !active);
+      btn.classList.toggle('hover:border-ink', !active);
+    });
+
+    if (nextSymptom && applyService) {
+      selectServiceValue(nextSymptom.recommendedService);
+    } else if (!nextSymptom && restorePrevious && previousServiceBeforeSymptom) {
+      selectServiceValue(previousServiceBeforeSymptom);
+      previousServiceBeforeSymptom = '';
+    } else if (!nextSymptom) {
+      previousServiceBeforeSymptom = '';
+    }
+
+    if (symptomInput) symptomInput.value = nextSymptom?.label || '';
+    if (symptomTipBox) {
+      const tip = nextSymptom?.erikTip || '';
+      symptomTipBox.textContent = tip;
+      if (tip) {
+        symptomTipBox.classList.add(...TIP_BOX_CLASSES);
+      } else {
+        symptomTipBox.classList.remove(...TIP_BOX_CLASSES);
+      }
+    }
+  };
+
+  const reconcileSymptomForService = (selectedService: string) => {
+    if (!activeSymptomId) return;
+    const activeSym = symptomById.get(activeSymptomId);
+    if (activeSym && !activeSym.compatibleServices.includes(selectedService)) {
+      updateSymptomUI('', { applyService: false, restorePrevious: false });
+    }
+  };
+
+  symptomBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.gwSymptomBtn || '';
+      if (activeSymptomId === id) {
+        updateSymptomUI('', { applyService: false, restorePrevious: true });
+      } else {
+        updateSymptomUI(id, { applyService: true });
+      }
+    });
+  });
+
+  serviceSelect?.addEventListener('change', () => {
+    reconcileSymptomForService(serviceSelect.value);
+  });
+
+  const revokeAllPhotos = () => {
+    attachedPhotos.forEach((p) => URL.revokeObjectURL(p.url));
+    attachedPhotos = [];
+  };
+
+  const setPhotoStatus = (msg: string) => {
+    if (!photoStatus) return;
+    photoStatus.textContent = msg;
+    photoStatus.classList.toggle('mt-2', Boolean(msg));
+  };
+
+  const renderPhotos = (focusIdx?: number, statusNote?: string) => {
+    if (!photoGrid) return;
+    photoGrid.innerHTML = '';
+    photoGrid.classList.toggle('hidden', attachedPhotos.length === 0);
+    photoGrid.classList.toggle('grid', attachedPhotos.length > 0);
+
+    const atLimit = attachedPhotos.length >= 4;
+    if (photoInput) photoInput.disabled = atLimit;
+    photoDropzone?.classList.toggle('opacity-60', atLimit);
+    photoDropzone?.classList.toggle('cursor-not-allowed', atLimit);
+    photoDropzone?.classList.toggle('cursor-pointer', !atLimit);
+    photoDropzone?.classList.toggle('hover:border-ink', !atLimit);
+    if (photoCta) {
+      photoCta.textContent = atLimit
+        ? 'Maximum 4 preview photos attached'
+        : 'Tap or drop photos of swirls, water spots, or your car';
+    }
+
+    const rmButtons: HTMLButtonElement[] = [];
+    attachedPhotos.forEach((item, index) => {
+      const fig = document.createElement('figure');
+      fig.className = 'relative overflow-hidden rounded-[2px] border border-steel-rule bg-bay-card';
+
+      const img = document.createElement('img');
+      img.src = item.url;
+      img.alt = `Uploaded vehicle preview ${index + 1}`;
+      img.className = 'aspect-[4/3] h-full w-full object-cover';
+      img.addEventListener('error', () => {
+        const fallback = document.createElement('div');
+        fallback.className =
+          'flex aspect-[4/3] w-full items-center justify-center bg-slate-bay p-2 text-center font-mono text-[11px] text-muted break-all';
+        fallback.textContent = item.name || `Image ${index + 1}`;
+        img.replaceWith(fallback);
+      });
+
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.textContent = '×';
+      rmBtn.setAttribute('aria-label', `Remove photo ${item.name}`);
+      rmBtn.className =
+        'absolute top-1.5 right-1.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-[2px] border border-control-edge bg-slate-bay/95 font-mono text-sm text-white transition-colors hover:border-guards hover:bg-guards';
+      rmBtn.addEventListener('click', () => {
+        URL.revokeObjectURL(item.url);
+        attachedPhotos = attachedPhotos.filter((_, i) => i !== index);
+        const countMsg =
+          attachedPhotos.length > 0
+            ? `${attachedPhotos.length} of 4 preview photo${attachedPhotos.length === 1 ? '' : 's'} attached.`
+            : 'All preview photos removed.';
+        renderPhotos(index, countMsg);
+      });
+
+      rmButtons.push(rmBtn);
+      fig.appendChild(img);
+      fig.appendChild(rmBtn);
+      photoGrid.appendChild(fig);
+    });
+
+    if (typeof statusNote === 'string') {
+      setPhotoStatus(statusNote);
+    }
+
+    if (typeof focusIdx === 'number') {
+      if (rmButtons.length > 0) {
+        rmButtons[Math.min(focusIdx, rmButtons.length - 1)]?.focus();
+      } else {
+        photoInput?.focus();
+      }
+    }
+  };
+
+  const addPhotoFiles = (fileList: FileList | File[] | null | undefined) => {
+    const incoming = Array.from(fileList || []);
+    if (incoming.length === 0) return;
+
+    const remaining = Math.max(0, 4 - attachedPhotos.length);
+    if (remaining === 0) {
+      setPhotoStatus('Maximum 4 preview photos already attached.');
+      return;
+    }
+
+    const imageFiles = incoming.filter((f) => f.type.startsWith('image/'));
+    const skippedNonImage = incoming.length - imageFiles.length;
+    const accepted = imageFiles.slice(0, remaining);
+    const skippedOverLimit = Math.max(0, imageFiles.length - accepted.length);
+
+    accepted.forEach((f) => {
+      attachedPhotos.push({ name: f.name, url: URL.createObjectURL(f) });
+    });
+
+    const parts: string[] = [];
+    if (accepted.length > 0) {
+      parts.push(`${attachedPhotos.length} of 4 preview photo${attachedPhotos.length === 1 ? '' : 's'} attached.`);
+    }
+    if (skippedNonImage > 0) {
+      parts.push(`Skipped ${skippedNonImage} non-image file${skippedNonImage === 1 ? '' : 's'}.`);
+    }
+    if (skippedOverLimit > 0) {
+      parts.push('4-photo preview cap reached.');
+    }
+
+    renderPhotos(undefined, parts.join(' '));
+  };
+
+  photoInput?.addEventListener('change', () => {
+    addPhotoFiles(photoInput.files);
+    photoInput.value = '';
+  });
+
+  if (photoDropzone) {
+    photoDropzone.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      if (attachedPhotos.length < 4) photoDropzone.classList.add(...DRAG_ACTIVE_CLASSES);
+    });
+    photoDropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (attachedPhotos.length < 4) photoDropzone.classList.add(...DRAG_ACTIVE_CLASSES);
+    });
+    photoDropzone.addEventListener('dragleave', (e) => {
+      if (!photoDropzone.contains(e.relatedTarget as Node | null)) {
+        photoDropzone.classList.remove(...DRAG_ACTIVE_CLASSES);
+      }
+    });
+    photoDropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      photoDropzone.classList.remove(...DRAG_ACTIVE_CLASSES);
+      addPhotoFiles(e.dataTransfer?.files);
+    });
+  }
+
+  window.addEventListener('pagehide', revokeAllPhotos);
+
+  const resetFormState = (preserveService?: string) => {
+    cancelPendingFocus();
+    form?.reset();
+    form?.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[aria-invalid]').forEach((el) => {
+      el.removeAttribute('aria-invalid');
+    });
+    clearError();
+    updateSymptomUI('', { applyService: false, restorePrevious: false });
+    revokeAllPhotos();
+    renderPhotos(undefined, '');
+    selectServiceValue(preserveService || bookingMeta.defaultService);
+    if (submitLive) submitLive.textContent = '';
+    successBox?.classList.add('hidden');
+    form?.classList.remove('hidden');
+  };
+
+  window.addEventListener('gw:select-service', (e) => {
+    const svc = (e as CustomEvent<{ service?: string }>).detail?.service;
+    if (!svc) return;
+    cancelPendingFocus();
+    if (form?.classList.contains('hidden')) {
+      resetFormState(svc);
+    } else {
+      selectServiceValue(svc);
+      reconcileSymptomForService(svc);
+    }
+    focusTimer = window.setTimeout(() => {
+      focusTimer = null;
+      document.getElementById('gw-name')?.focus({ preventScroll: true });
+    }, 300);
+  });
+
+  if (form && successBox && errBox && submitBtn && submitLabel) {
+    const defaultLabel = form.dataset.submitLabel || 'Send Walkaround Request to Erik';
+    const loadingLabel = form.dataset.submittingLabel || 'Sending to Erik...';
+    const isPreview = form.dataset.previewMode === 'true' || bookingMeta.isPreviewMode;
+    const requiredFields = Array.from(
+      form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[required]')
+    );
+    const contactInput = document.getElementById('gw-contact') as HTMLInputElement | null;
+
+    requiredFields.forEach((field) => {
+      field.addEventListener(field.tagName === 'SELECT' ? 'change' : 'input', () => {
+        const isNowValid =
+          field === contactInput ? isValidContact(field.value) : Boolean(field.value.trim());
+        if (isNowValid) {
+          field.removeAttribute('aria-invalid');
+          if (erroredField === field) {
+            clearError();
+          }
+        }
+      });
+    });
+
+    const showReceipt = (payload: Record<string, string>) => {
+      const setTxt = (sel: string, val: string) => {
+        const el = successBox.querySelector<HTMLElement>(sel);
+        if (el) el.textContent = val || '—';
+      };
+      setTxt('[data-gw-rec-vehicle]', payload.vehicle || '—');
+      setTxt('[data-gw-rec-service]', payload.service || '—');
+      setTxt('[data-gw-rec-symptom]', payload.paint_symptom || 'Walkaround Inspection');
+      setTxt('[data-gw-rec-photos]', attachedPhotos.length ? `${attachedPhotos.length} previewed` : '0');
+
+      clearError();
+      form.classList.add('hidden');
+      successBox.classList.remove('hidden');
+      if (submitLive) {
+        submitLive.textContent = `Walkaround request logged for ${payload.vehicle || 'your vehicle'} (${payload.service || 'custom quote'}).`;
+      }
+      successBox.focus({ preventScroll: true });
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submitBtn.disabled) return;
+      clearError();
+
+      for (const field of requiredFields) {
+        const trimmed = field.value.trim();
+        if (!trimmed) {
+          showError(field.dataset.err || 'Please complete all required fields.', field);
+          return;
+        }
+        if (field === contactInput && !isValidContact(trimmed)) {
+          showError(
+            'Please enter a valid phone number (7–15 digits) or email address.',
+            field
+          );
+          return;
+        }
+      }
+
+      const payload = Object.fromEntries(
+        Array.from(new FormData(form)).map(([k, v]) => [k, String(v).trim()])
+      );
+
+      if (form.querySelector<HTMLInputElement>('input[name="botcheck"]')?.checked) {
+        showReceipt(payload);
+        return;
+      }
+
+      if (isPreview || !payload.access_key || payload.access_key === 'DEMO_MODE') {
+        showReceipt(payload);
+        return;
+      }
+
+      const bodyPayload: Record<string, string> = {
+        ...payload,
+        botcheck: '',
+        photos_previewed_count: String(attachedPhotos.length),
+      };
+      if (payload.contact && EMAIL_RE.test(payload.contact)) {
+        bodyPayload.replyto = payload.contact;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.setAttribute('aria-busy', 'true');
+      submitLabel.textContent = loadingLabel;
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(bodyPayload),
+        });
+        const json = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
+        if (res.ok && json.success) {
+          showReceipt(payload);
+        } else {
+          showError(json.message || `Unable to submit right now. Please call or text ${bookingMeta.phoneDisplay}.`);
+        }
+      } catch {
+        showError(`Network error while sending request. Please call or text ${bookingMeta.phoneDisplay}.`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.removeAttribute('aria-busy');
+        submitLabel.textContent = defaultLabel;
+      }
+    });
+
+    document.querySelector<HTMLButtonElement>('[data-gw-reset]')?.addEventListener('click', () => {
+      resetFormState();
+      document.getElementById('gw-name')?.focus({ preventScroll: true });
+    });
+  }
+</script>

@@ -1,0 +1,195 @@
+---
+import { Image } from 'astro:assets';
+import { clientConfig as c } from '../data/client';
+import { resolveImage } from '../lib/images';
+
+const resolvedDisciplines = c.disciplines.map((d) => ({
+  ...d,
+  resolvedImg: resolveImage(d.imageSrc),
+}));
+---
+
+<section id="disciplines" aria-labelledby="disciplines-heading" class="scroll-mt-16 border-b border-[#D7E0DD] bg-white py-16 md:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-2xl">
+        <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#0F766E]">
+          {c.disciplinesSection.label}
+        </p>
+        <h2
+          id="disciplines-heading"
+          class="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#0E1A18] sm:text-4xl"
+        >
+          {c.disciplinesSection.heading}
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-[#4D605C]">
+          {c.disciplinesSection.subheading}
+        </p>
+      </div>
+
+      <!-- Accessible 2-Tab Discipline Switcher (Crisp single-line on 375px & desktop) -->
+      <div
+        role="tablist"
+        aria-label="Detail Doctor core disciplines"
+        class="grid w-full shrink-0 grid-cols-2 gap-1 rounded-[6px] border border-[#738882]/60 bg-[#F2F5F4] p-1 sm:inline-flex sm:w-auto"
+      >
+        {resolvedDisciplines.map((d, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${d.id}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-controls={`panel-${d.id}`}
+            tabindex={idx === 0 ? 0 : -1}
+            data-discipline-tab={d.id}
+            class:list={[
+              'inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] px-3.5 py-2.5 font-display text-sm font-semibold transition-colors sm:px-5',
+              idx === 0
+                ? 'bg-[#0F766E] text-white'
+                : 'bg-transparent text-[#4D605C] hover:text-[#0E1A18]',
+            ]}
+          >
+            <span class="font-mono text-xs font-medium opacity-85">{d.code}</span>
+            <span>{d.tabLabel}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Discipline Panels -->
+    <div class="mt-10">
+      {resolvedDisciplines.map((d, idx) => (
+        <div
+          id={`panel-${d.id}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${d.id}`}
+          tabindex="0"
+          data-discipline-panel={d.id}
+          class:list={[
+            'grid grid-cols-1 gap-8 focus-visible:rounded-[6px] lg:grid-cols-12 lg:items-start lg:gap-12',
+            idx !== 0 && 'hidden',
+          ]}
+        >
+          <!-- Left Photo + Studio Standard Callout -->
+          <div class="lg:col-span-5">
+            <figure class="overflow-hidden rounded-[6px] border border-[#D7E0DD] bg-[#F2F5F4]">
+              <div class="aspect-[4/3] w-full overflow-hidden bg-[#E6ECEA]">
+                {typeof d.resolvedImg === 'string' ? (
+                  <Image
+                    src={d.resolvedImg}
+                    alt={d.imageAlt}
+                    width={1200}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Image
+                    src={d.resolvedImg}
+                    alt={d.imageAlt}
+                    widths={[640, 1024]}
+                    sizes="(min-width: 1024px) 40vw, 100vw"
+                    format="webp"
+                    quality={84}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                )}
+              </div>
+              <figcaption class="border-t border-[#D7E0DD] bg-white px-4 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.07em] text-[#4D605C]">
+                {d.imageCaption}
+              </figcaption>
+            </figure>
+
+            <div class="mt-4 rounded-[6px] border border-[#0F766E]/25 bg-[#E6F4F1]/55 p-4 sm:p-5">
+              <p class="font-display text-sm font-bold text-[#0F766E]">
+                {d.calloutTitle}
+              </p>
+              <p class="mt-1.5 text-sm leading-relaxed text-[#0E1A18]">
+                {d.calloutBody}
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Technical Breakdown -->
+          <div class="lg:col-span-7">
+            <h3 class="font-display text-2xl font-bold tracking-[-0.025em] text-[#0E1A18] sm:text-3xl">
+              {d.heading}
+            </h3>
+            <p class="mt-3 text-base leading-relaxed text-[#4D605C]">
+              {d.intro}
+            </p>
+
+            <ol class="mt-7 divide-y divide-[#D7E0DD] border-y border-[#D7E0DD]">
+              {d.steps.map((step, sIdx) => (
+                <li class="grid grid-cols-1 gap-2 py-4 sm:grid-cols-12 sm:gap-4 sm:py-5">
+                  <span class="font-mono text-xs font-medium text-[#0F766E] tabular-nums sm:col-span-1">
+                    0{sIdx + 1}
+                  </span>
+                  <div class="sm:col-span-11">
+                    <h4 class="font-display text-base font-semibold text-[#0E1A18] sm:text-[17px]">
+                      {step.title}
+                    </h4>
+                    <p class="mt-1 text-sm leading-relaxed text-[#4D605C]">
+                      {step.detail}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-discipline-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-discipline-panel]'));
+
+  const activateTab = (id: string, shouldFocus = false) => {
+    tabs.forEach((tab) => {
+      const isSelected = tab.dataset.disciplineTab === id;
+      tab.setAttribute('aria-selected', String(isSelected));
+      tab.tabIndex = isSelected ? 0 : -1;
+      tab.classList.toggle('bg-[#0F766E]', isSelected);
+      tab.classList.toggle('text-white', isSelected);
+      tab.classList.toggle('bg-transparent', !isSelected);
+      tab.classList.toggle('text-[#4D605C]', !isSelected);
+      tab.classList.toggle('hover:text-[#0E1A18]', !isSelected);
+      if (isSelected && shouldFocus) tab.focus();
+    });
+
+    panels.forEach((panel) => {
+      panel.classList.toggle('hidden', panel.dataset.disciplinePanel !== id);
+    });
+  };
+
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.disciplineTab) activateTab(tab.dataset.disciplineTab);
+    });
+
+    tab.addEventListener('keydown', (e) => {
+      let nextIdx: number | null = null;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+
+      if (nextIdx !== null) {
+        e.preventDefault();
+        const nextId = tabs[nextIdx]?.dataset.disciplineTab;
+        if (nextId) activateTab(nextId, true);
+      }
+    });
+  });
+
+  window.addEventListener('dd:focus-discipline', (event) => {
+    const detail = (event as CustomEvent<{ disciplineId?: string }>).detail;
+    if (detail?.disciplineId) activateTab(detail.disciplineId);
+  });
+</script>

@@ -1,0 +1,1036 @@
+---
+import { clientConfig as c } from '../data/client';
+
+const w = c.wizard;
+const allPackages = [
+  ...c.services.map((s) => ({
+    id: s.id,
+    name: s.name,
+    formValue: s.formValue,
+    turnaround: s.turnaround,
+    basePrice: s.basePrice,
+  })),
+  {
+    id: w.extraPackageOption.id,
+    name: w.extraPackageOption.name,
+    formValue: w.extraPackageOption.formValue,
+    turnaround: 'Confirmed at walkaround',
+    basePrice: { sedan: null, midsize: null, fullsize: null, exotic: null },
+  },
+];
+
+const wizardDataJson = JSON.stringify({
+  classes: c.vehicleClasses,
+  packages: allPackages,
+  modifiers: c.conditionModifiers,
+  defaultWindow: w.dropOffWindows[0],
+  phoneDisplay: c.phoneDisplay,
+}).replace(/</g, '\\u003c');
+
+const inputCls =
+  'w-full rounded-[4px] border border-[#738882] bg-[#F2F5F4]/60 px-3.5 py-3 text-sm sm:text-[15px] text-[#0E1A18] placeholder:text-[#4D605C] transition-colors hover:border-[#0E1A18] focus:border-[#0F766E] focus:bg-white focus:outline-2 focus:outline-transparent focus:ring-2 focus:ring-[#0F766E] aria-[invalid=true]:border-red-600 aria-[invalid=true]:focus:border-red-600 aria-[invalid=true]:focus:ring-red-600';
+const labelCls =
+  'mb-1.5 block font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#4D605C]';
+---
+
+<section id="estimate" aria-labelledby="estimate-heading" class="scroll-mt-16 bg-[#F2F5F4] py-16 md:py-24">
+  <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+    <!-- Section Intro (Centered Full-Width Wizard — Distinct From 5/7 Split) -->
+    <div class="text-center">
+      <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#0F766E]">
+        {w.label}
+      </p>
+      <h2
+        id="estimate-heading"
+        class="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#0E1A18] sm:text-4xl"
+      >
+        {w.heading}
+      </h2>
+      <p class="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-[#4D605C]">
+        {w.subheading}
+      </p>
+    </div>
+
+    <!-- Framed 3-Step Progressive Wizard Card -->
+    <div class="mt-8 overflow-hidden rounded-[6px] border border-[#D7E0DD] bg-white">
+      <!-- Top Wizard Stepper & Live Estimate Bar (Hidden cleanly while Receipt is open) -->
+      <div
+        data-wizard-header
+        class="flex flex-col gap-3.5 border-b border-[#D7E0DD] bg-[#F2F5F4]/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
+          <ol class="flex items-center gap-2 sm:gap-2.5" aria-label="Estimate wizard steps">
+            {[
+              { num: 1, title: 'Class & Scope' },
+              { num: 2, title: 'Vehicle & Photos' },
+              { num: 3, title: 'Schedule' },
+            ].map((st) => (
+              <li class="flex items-center">
+                <button
+                  type="button"
+                  data-step-jump={String(st.num)}
+                  data-step-title={st.title}
+                  aria-current={st.num === 1 ? 'step' : undefined}
+                  class:list={[
+                    'inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[4px] border px-3 py-1.5 font-sans text-xs font-semibold transition-colors',
+                    st.num === 1
+                      ? 'border-[#0F766E] bg-[#0F766E] text-white'
+                      : 'border-[#738882]/60 bg-white text-[#4D605C] hover:border-[#0F766E]',
+                  ]}
+                >
+                  <span class="sr-only">Step </span>
+                  <span class="font-mono font-medium">0{st.num}</span>
+                  <span class="sr-only sm:not-sr-only">{st.title}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+
+          <span
+            data-mobile-step-title
+            class="font-display text-xs font-semibold text-[#0E1A18] sm:hidden"
+          >
+            Class &amp; Scope
+          </span>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 sm:justify-end">
+          <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#4D605C]">
+            Est. Ballpark
+          </span>
+          <span
+            data-wizard-ballpark
+            class="rounded-[4px] border border-[#0F766E]/25 bg-[#E6F4F1] px-3 py-1 font-mono text-sm font-medium text-[#0F766E] tabular-nums"
+          >
+            Est. $240
+          </span>
+        </div>
+      </div>
+
+      <!-- Wizard Form Body -->
+      <form
+        id="dd-estimate-form"
+        data-wizard-form
+        data-demo-mode={String(c.demoMode)}
+        data-submit-label={w.submitLabel}
+        data-submitting-label={w.submittingLabel}
+        novalidate
+        class="p-5 sm:p-8"
+      >
+        <input type="hidden" name="access_key" value={c.web3formsKey} />
+        <input type="hidden" name="subject" value={`New 3-Step Estimate Request — ${c.businessName}`} />
+        <input type="hidden" name="vehicle_class" value="Coupe / Sedan" data-wiz-class-input />
+        <input type="hidden" name="service" value="Full Clinical Restoration" data-wiz-pkg-input />
+        <input type="hidden" name="modifiers" value="None" data-wiz-mods-input />
+        <input type="hidden" name="estimated_range" value="Est. $240" data-wiz-est-input />
+        <input type="hidden" name="dropoff_window" value={w.dropOffWindows[0]} data-wiz-window-input />
+        <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <!-- Shared Multi-Step Inline Error Banner (Visible on Step 1, 2, or 3) -->
+        <div
+          id="wiz-error-banner"
+          data-wiz-error
+          role="alert"
+          class="mb-5 hidden rounded-[4px] border border-red-300 bg-red-50 p-3.5 text-sm text-red-900"
+        >
+          <p data-wiz-error-msg class="font-medium"></p>
+        </div>
+
+        <!-- STEP 1: Class, Package & Modifiers -->
+        <div data-wizard-step="1" class="space-y-6">
+          <div>
+            <p id="wiz-footprint-lbl" class={labelCls}>1. Vehicle Footprint</p>
+            <div role="group" aria-labelledby="wiz-footprint-lbl" class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {c.vehicleClasses.map((vc, idx) => (
+                <button
+                  type="button"
+                  data-wiz-class-btn={vc.id}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  class:list={[
+                    'cursor-pointer rounded-[4px] border px-3 py-2.5 text-left font-display text-[13px] font-semibold transition-colors sm:text-sm',
+                    idx === 0
+                      ? 'border-[#0F766E] bg-[#E6F4F1] text-[#0F766E]'
+                      : 'border-[#738882]/60 bg-white text-[#0E1A18] hover:border-[#0F766E]',
+                  ]}
+                >
+                  <span class="sm:hidden">{vc.shortLabel}</span>
+                  <span class="hidden sm:inline">{vc.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p id="wiz-pkg-lbl" class={labelCls}>2. Service Tier (Or Let Us Recommend)</p>
+            <div role="group" aria-labelledby="wiz-pkg-lbl" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {allPackages.map((pkg) => {
+                const isDefault = pkg.id === 'full-clinical-restoration';
+                return (
+                  <button
+                    type="button"
+                    data-wiz-pkg-btn={pkg.id}
+                    aria-pressed={isDefault ? 'true' : 'false'}
+                    class:list={[
+                      'flex cursor-pointer flex-col items-start rounded-[4px] border p-3.5 text-left transition-colors',
+                      isDefault
+                        ? 'border-[#0F766E] bg-[#E6F4F1]/60'
+                        : 'border-[#738882]/60 bg-white hover:border-[#0F766E]',
+                    ]}
+                  >
+                    <span class="font-display text-sm font-semibold text-[#0E1A18]">
+                      {pkg.name}
+                    </span>
+                    <span class="mt-1 font-mono text-[11px] text-[#4D605C]">
+                      {pkg.turnaround}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <p id="wiz-mods-lbl" class={labelCls}>3. Cabin / Paint Condition Modifiers (Optional)</p>
+            <div role="group" aria-labelledby="wiz-mods-lbl" class="flex flex-wrap gap-2">
+              {c.conditionModifiers.map((mod) => (
+                <button
+                  type="button"
+                  data-wiz-mod-btn={mod.id}
+                  aria-pressed="false"
+                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#738882]/60 bg-[#F2F5F4]/60 px-3 py-2 text-xs font-medium text-[#0E1A18] transition-colors hover:border-[#0F766E]"
+                >
+                  <span>+ {mod.label}</span>
+                  <span class="font-mono text-[11px] text-[#0F766E] tabular-nums">
+                    ({mod.minAdd === mod.maxAdd ? `+$${mod.minAdd}` : `+$${mod.minAdd}–$${mod.maxAdd}`})
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="flex justify-end border-t border-[#D7E0DD] pt-5">
+            <button
+              type="button"
+              data-step-next="2"
+              class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-[#0F766E] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] sm:w-auto"
+            >
+              <span>Continue to Vehicle &amp; Photos</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: Vehicle Details & Optional Photo Attachment Preview -->
+        <div data-wizard-step="2" class="hidden space-y-5">
+          <div>
+            <label for="wiz-vehicle" class={labelCls}>
+              Vehicle Year, Make &amp; Model <span class="text-[#0F766E]" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="wiz-vehicle"
+              name="vehicle"
+              type="text"
+              required
+              placeholder={w.vehiclePlaceholder}
+              data-err="Please enter your vehicle year, make, and model."
+              class={inputCls}
+            />
+          </div>
+
+          <div>
+            <label for="wiz-notes" class={labelCls}>
+              Paint or Cabin Notes (Optional)
+            </label>
+            <textarea
+              id="wiz-notes"
+              name="notes"
+              rows="3"
+              placeholder={w.notesPlaceholder}
+              class={inputCls}
+            ></textarea>
+          </div>
+
+          <!-- Client-Side Photo Attachment Dropzone (Keyboard focus-within ring + local preview) -->
+          <div>
+            <span class={labelCls}>Attach Optional Stain / Swirl Photos (Up to 4)</span>
+            <label
+              for="wiz-photos"
+              data-photo-dropzone
+              class="flex cursor-pointer flex-col items-center justify-center rounded-[6px] border border-dashed border-[#738882] bg-[#F2F5F4]/60 px-4 py-6 text-center transition-colors hover:border-[#0F766E] hover:bg-[#E6F4F1]/35 focus-within:border-[#0F766E] focus-within:bg-[#E6F4F1]/35 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#0F766E]"
+            >
+              <svg class="h-6 w-6 text-[#0F766E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span data-photo-cta class="mt-2 text-sm font-medium text-[#0E1A18]">
+                Tap or drop photos of stains, pet hair, or swirls
+              </span>
+              <span class="mt-0.5 font-mono text-[11px] text-[#4D605C]">
+                JPG / PNG / WebP · Local estimate preview (or text photos to {c.phoneDisplay})
+              </span>
+              <input
+                id="wiz-photos"
+                type="file"
+                accept="image/*"
+                multiple
+                data-photo-input
+                class="sr-only"
+              />
+            </label>
+
+            <div data-photo-grid class="mt-3 hidden grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
+          </div>
+
+          <div class="flex flex-col-reverse gap-3 border-t border-[#D7E0DD] pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <button
+              type="button"
+              data-step-prev="1"
+              class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border border-[#738882] bg-white px-4 py-3 text-sm font-semibold text-[#0E1A18] hover:border-[#0E1A18] sm:w-auto"
+            >
+              <span aria-hidden="true">&larr;</span>
+              <span>Back</span>
+            </button>
+            <button
+              type="button"
+              data-step-next="3"
+              class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-[#0F766E] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] sm:w-auto"
+            >
+              <span>Continue to Schedule</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Contact & Preferred Drop-Off Window -->
+        <div data-wizard-step="3" class="hidden space-y-5">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="wiz-name" class={labelCls}>
+                Full Name <span class="text-[#0F766E]" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="wiz-name"
+                name="name"
+                type="text"
+                required
+                autocomplete="name"
+                placeholder={w.namePlaceholder}
+                data-err="Please enter your full name."
+                class={inputCls}
+              />
+            </div>
+
+            <div>
+              <label for="wiz-contact" class={labelCls}>
+                Phone (Text Preferred) or Email <span class="text-[#0F766E]" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="wiz-contact"
+                name="contact"
+                type="text"
+                required
+                placeholder={w.contactPlaceholder}
+                data-err="Please enter a phone number or email address."
+                class={inputCls}
+              />
+            </div>
+          </div>
+
+          <div>
+            <p id="wiz-window-lbl" class={labelCls}>Preferred Downtown Plano Drop-Off Window</p>
+            <div role="group" aria-labelledby="wiz-window-lbl" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {w.dropOffWindows.map((win, idx) => (
+                <button
+                  type="button"
+                  data-window-btn={win}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  class:list={[
+                    'cursor-pointer rounded-[4px] border px-3.5 py-2.5 text-left text-sm transition-colors',
+                    idx === 0
+                      ? 'border-[#0F766E] bg-[#E6F4F1] font-semibold text-[#0F766E]'
+                      : 'border-[#738882]/60 bg-white font-medium text-[#0E1A18] hover:border-[#0F766E]',
+                  ]}
+                >
+                  {win}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="flex flex-col-reverse gap-3 border-t border-[#D7E0DD] pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <button
+              type="button"
+              data-step-prev="2"
+              class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border border-[#738882] bg-white px-4 py-3 text-sm font-semibold text-[#0E1A18] hover:border-[#0E1A18] sm:w-auto"
+            >
+              <span aria-hidden="true">&larr;</span>
+              <span>Back</span>
+            </button>
+            <button
+              type="submit"
+              data-wiz-submit
+              class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-[#0F766E] px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            >
+              <span data-wiz-submit-label>{w.submitLabel}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Instant Itemized Clinical Estimate Receipt (DEMO_MODE) -->
+      <div
+        data-wiz-success
+        role="status"
+        aria-live="polite"
+        tabindex="-1"
+        class="hidden space-y-5 p-6 focus:outline-none sm:p-8"
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center rounded-[4px] border border-[#0F766E]/25 bg-[#E6F4F1] px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#0F766E]">
+            Estimate Sheet Ready
+          </span>
+          {c.demoMode && (
+            <span class="inline-flex items-center rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4] px-2.5 py-1 font-mono text-[11px] text-[#4D605C]">
+              Interactive Preview Mode
+            </span>
+          )}
+        </div>
+
+        <div>
+          <h3 class="font-display text-2xl font-bold tracking-[-0.025em] text-[#0E1A18]">
+            {w.successTitle}
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-[#4D605C]">
+            {w.successBody}
+          </p>
+        </div>
+
+        <dl class="divide-y divide-[#D7E0DD] rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4]/60 font-mono text-xs">
+          <div class="flex items-center justify-between gap-4 px-4 py-3">
+            <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Vehicle</dt>
+            <dd data-rec-vehicle class="text-right font-medium text-[#0E1A18]">—</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 px-4 py-3">
+            <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Footprint</dt>
+            <dd data-rec-class class="text-right font-medium text-[#0E1A18]">—</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 px-4 py-3">
+            <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Package</dt>
+            <dd data-rec-pkg class="text-right font-medium text-[#0F766E]">—</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 px-4 py-3">
+            <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Condition Modifiers</dt>
+            <dd data-rec-mods class="text-right font-medium text-[#0E1A18]">None</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 px-4 py-3">
+            <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Photos Previewed</dt>
+            <dd data-rec-photos class="text-right font-medium text-[#0E1A18] tabular-nums">0</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 px-4 py-3">
+            <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Preferred Window</dt>
+            <dd data-rec-window class="text-right font-medium text-[#0E1A18]">—</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 bg-[#E6F4F1]/60 px-4 py-3">
+            <dt class="uppercase tracking-[0.08em] text-[#0F766E]">Estimated Ballpark</dt>
+            <dd data-rec-est class="text-right font-medium text-[#0F766E] tabular-nums">—</dd>
+          </div>
+        </dl>
+
+        <div class="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
+          <button
+            type="button"
+            data-wiz-reset
+            class="cursor-pointer rounded-[4px] border border-[#738882] bg-white px-5 py-2.5 text-sm font-semibold text-[#0E1A18] hover:border-[#0E1A18]"
+          >
+            Start Another Vehicle
+          </button>
+          <a
+            href={c.phoneHref}
+            class="inline-flex items-center justify-center rounded-[4px] px-4 py-2.5 text-sm font-semibold text-[#0F766E] hover:underline"
+          >
+            Call / Text <span class="ml-1 font-mono font-medium tabular-nums">{c.phoneDisplay}</span> &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Horizontal 4-Column Downtown Plano Drop-Off Bar (Zero Social Clutter) -->
+    <dl class="mt-6 grid grid-cols-1 divide-y divide-[#D7E0DD] overflow-hidden rounded-[6px] border border-[#D7E0DD] bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      <div class="p-4 sm:border-b sm:border-r sm:border-[#D7E0DD] lg:border-b-0 lg:border-r-0">
+        <dt class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4D605C]">
+          Downtown Plano Bay
+        </dt>
+        <dd class="mt-1.5 text-sm font-medium text-[#0E1A18]">
+          <span>{c.address}</span>
+          <a
+            href={c.googleMapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-1 block font-mono text-xs text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
+          >
+            Open Google Maps <span aria-hidden="true">&#8599;</span>
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </dd>
+      </div>
+
+      <div class="p-4 sm:border-b sm:border-[#D7E0DD] lg:border-b-0">
+        <dt class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4D605C]">
+          Appointment Hours
+        </dt>
+        <dd class="mt-1.5 text-sm font-medium text-[#0E1A18]">
+          {c.hoursCompact}
+          <span class="mt-1 block text-xs font-normal text-[#4D605C]">{c.hoursNote}</span>
+        </dd>
+      </div>
+
+      <div class="p-4 sm:border-r sm:border-[#D7E0DD] lg:border-r-0">
+        <dt class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4D605C]">
+          Direct Call / Text
+        </dt>
+        <dd class="mt-1.5">
+          <a
+            href={c.phoneHref}
+            class="font-mono text-sm font-medium text-[#0E1A18] tabular-nums hover:text-[#0F766E]"
+          >
+            {c.phoneDisplay}
+          </a>
+          <span class="mt-1 block text-xs text-[#4D605C]">Fastest for drop-off times</span>
+        </dd>
+      </div>
+
+      <div class="p-4">
+        <dt class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4D605C]">
+          Direct Email
+        </dt>
+        <dd class="mt-1.5">
+          <a
+            href={c.emailHref}
+            class="break-all text-sm font-medium text-[#0E1A18] underline decoration-[#D7E0DD] underline-offset-4 hover:decoration-[#0F766E]"
+          >
+            {c.email}
+          </a>
+          <span class="mt-1 block text-xs text-[#4D605C]">Plano &amp; North Dallas</span>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<script id="dd-wizard-data" type="application/json" set:html={wizardDataJson} />
+
+<script>
+  type ClassId = 'sedan' | 'midsize' | 'fullsize' | 'exotic';
+
+  interface PricingBundle {
+    classes: { id: ClassId; label: string }[];
+    packages: { id: string; name: string; formValue: string; basePrice: Record<ClassId, number | null> }[];
+    modifiers: { id: string; label: string; minAdd: number; maxAdd: number }[];
+    defaultWindow: string;
+    phoneDisplay: string;
+  }
+
+  const dataNode = document.getElementById('dd-wizard-data');
+  const bundle: PricingBundle = dataNode?.textContent
+    ? JSON.parse(dataNode.textContent)
+    : { classes: [], packages: [], modifiers: [], defaultWindow: '', phoneDisplay: '' };
+
+  const wizardHeader = document.querySelector<HTMLElement>('[data-wizard-header]');
+  const form = document.querySelector<HTMLFormElement>('[data-wizard-form]');
+  const successBox = document.querySelector<HTMLElement>('[data-wiz-success]');
+  const errBox = document.querySelector<HTMLElement>('[data-wiz-error]');
+  const errMsg = document.querySelector<HTMLElement>('[data-wiz-error-msg]');
+  const ballparkEl = document.querySelector<HTMLElement>('[data-wizard-ballpark]');
+  const mobileStepTitle = document.querySelector<HTMLElement>('[data-mobile-step-title]');
+
+  const classInput = document.querySelector<HTMLInputElement>('[data-wiz-class-input]');
+  const pkgInput = document.querySelector<HTMLInputElement>('[data-wiz-pkg-input]');
+  const modsInput = document.querySelector<HTMLInputElement>('[data-wiz-mods-input]');
+  const estInput = document.querySelector<HTMLInputElement>('[data-wiz-est-input]');
+  const winInput = document.querySelector<HTMLInputElement>('[data-wiz-window-input]');
+
+  const stepPanels = document.querySelectorAll<HTMLElement>('[data-wizard-step]');
+  const stepJumpBtns = document.querySelectorAll<HTMLButtonElement>('[data-step-jump]');
+  const classBtns = document.querySelectorAll<HTMLButtonElement>('[data-wiz-class-btn]');
+  const pkgBtns = document.querySelectorAll<HTMLButtonElement>('[data-wiz-pkg-btn]');
+  const modBtns = document.querySelectorAll<HTMLButtonElement>('[data-wiz-mod-btn]');
+  const winBtns = document.querySelectorAll<HTMLButtonElement>('[data-window-btn]');
+
+  const photoInput = document.querySelector<HTMLInputElement>('[data-photo-input]');
+  const photoDropzone = document.querySelector<HTMLElement>('[data-photo-dropzone]');
+  const photoCta = document.querySelector<HTMLElement>('[data-photo-cta]');
+  const photoGrid = document.querySelector<HTMLElement>('[data-photo-grid]');
+  const submitBtn = document.querySelector<HTMLButtonElement>('[data-wiz-submit]');
+  const submitLabel = document.querySelector<HTMLElement>('[data-wiz-submit-label]');
+
+  const DEFAULT_CLASS: ClassId = 'sedan';
+  const DEFAULT_PKG = 'full-clinical-restoration';
+  const DEFAULT_WINDOW = bundle.defaultWindow || 'Weekday Morning (8:00 – 11:00 AM)';
+
+  let currentStep = 1;
+  let activeClass: ClassId = DEFAULT_CLASS;
+  let activePkgId = DEFAULT_PKG;
+  const activeMods = new Set<string>();
+  let activeWindow = DEFAULT_WINDOW;
+  let attachedPhotos: { name: string; url: string }[] = [];
+
+  const clearError = () => {
+    errBox?.classList.add('hidden');
+    form?.querySelectorAll<HTMLInputElement>('[aria-describedby="wiz-error-banner"]').forEach((el) => {
+      el.removeAttribute('aria-describedby');
+    });
+  };
+
+  const showError = (message: string, targetInput?: HTMLInputElement | null) => {
+    if (errMsg) errMsg.textContent = message;
+    errBox?.classList.remove('hidden');
+    if (targetInput) {
+      targetInput.setAttribute('aria-invalid', 'true');
+      targetInput.setAttribute('aria-describedby', 'wiz-error-banner');
+      targetInput.focus();
+    }
+  };
+
+  const computeEstimateText = () => {
+    const pkg = bundle.packages.find((p) => p.id === activePkgId);
+    const base = pkg ? pkg.basePrice[activeClass] : null;
+    let modMin = 0;
+    let modMax = 0;
+    activeMods.forEach((id) => {
+      const m = bundle.modifiers.find((x) => x.id === id);
+      if (m) {
+        modMin += m.minAdd;
+        modMax += m.maxAdd;
+      }
+    });
+
+    if (base == null || Number.isNaN(base)) {
+      if (activeMods.size === 0) return 'Custom Quote';
+      return `Custom Quote (+${activeMods.size} add-on${activeMods.size > 1 ? 's' : ''})`;
+    }
+    if (modMin === 0 && modMax === 0) return `Est. $${base}`;
+    if (modMin === modMax) return `Est. $${base + modMin}`;
+    return `Est. $${base + modMin}–$${base + modMax}`;
+  };
+
+  const syncHiddenAndUI = (emitToLedger = false) => {
+    const cls = bundle.classes.find((c) => c.id === activeClass);
+    const pkg = bundle.packages.find((p) => p.id === activePkgId);
+    const modLabels = Array.from(activeMods)
+      .map((id) => bundle.modifiers.find((m) => m.id === id)?.label)
+      .filter(Boolean);
+    const estText = computeEstimateText();
+
+    if (classInput) classInput.value = cls?.label || 'Coupe / Sedan';
+    if (pkgInput) pkgInput.value = pkg?.formValue || 'Full Clinical Restoration';
+    if (modsInput) modsInput.value = modLabels.length ? modLabels.join(', ') : 'None';
+    if (estInput) estInput.value = estText;
+    if (winInput) winInput.value = activeWindow;
+    if (ballparkEl) ballparkEl.textContent = estText;
+
+    classBtns.forEach((b) => {
+      const active = b.dataset.wizClassBtn === activeClass;
+      b.setAttribute('aria-pressed', String(active));
+      b.classList.toggle('border-[#0F766E]', active);
+      b.classList.toggle('bg-[#E6F4F1]', active);
+      b.classList.toggle('text-[#0F766E]', active);
+      b.classList.toggle('border-[#738882]/60', !active);
+      b.classList.toggle('bg-white', !active);
+      b.classList.toggle('text-[#0E1A18]', !active);
+    });
+
+    pkgBtns.forEach((b) => {
+      const active = b.dataset.wizPkgBtn === activePkgId;
+      b.setAttribute('aria-pressed', String(active));
+      b.classList.toggle('border-[#0F766E]', active);
+      b.classList.toggle('bg-[#E6F4F1]/60', active);
+      b.classList.toggle('border-[#738882]/60', !active);
+      b.classList.toggle('bg-white', !active);
+    });
+
+    modBtns.forEach((b) => {
+      const active = activeMods.has(b.dataset.wizModBtn || '');
+      b.setAttribute('aria-pressed', String(active));
+      b.classList.toggle('border-[#0F766E]', active);
+      b.classList.toggle('bg-[#E6F4F1]', active);
+      b.classList.toggle('text-[#0F766E]', active);
+      b.classList.toggle('border-[#738882]/60', !active);
+      b.classList.toggle('bg-[#F2F5F4]/60', !active);
+      b.classList.toggle('text-[#0E1A18]', !active);
+    });
+
+    winBtns.forEach((x) => {
+      const active = x.dataset.windowBtn === activeWindow;
+      x.setAttribute('aria-pressed', String(active));
+      x.classList.toggle('border-[#0F766E]', active);
+      x.classList.toggle('bg-[#E6F4F1]', active);
+      x.classList.toggle('font-semibold', active);
+      x.classList.toggle('text-[#0F766E]', active);
+      x.classList.toggle('border-[#738882]/60', !active);
+      x.classList.toggle('bg-white', !active);
+      x.classList.toggle('font-medium', !active);
+      x.classList.toggle('text-[#0E1A18]', !active);
+    });
+
+    if (emitToLedger) {
+      window.dispatchEvent(
+        new CustomEvent('dd:sync-state', {
+          detail: {
+            source: 'wizard',
+            vehicleClass: activeClass,
+            modifiers: Array.from(activeMods),
+          },
+        })
+      );
+    }
+  };
+
+  const goToStep = (next: number) => {
+    currentStep = Math.max(1, Math.min(3, next));
+    clearError();
+    stepPanels.forEach((p) => {
+      p.classList.toggle('hidden', Number(p.dataset.wizardStep) !== currentStep);
+    });
+    stepJumpBtns.forEach((btn) => {
+      const stepNum = Number(btn.dataset.stepJump);
+      const isCurrent = stepNum === currentStep;
+      const isDone = stepNum < currentStep;
+      if (isCurrent) {
+        btn.setAttribute('aria-current', 'step');
+        if (mobileStepTitle && btn.dataset.stepTitle) {
+          mobileStepTitle.textContent = btn.dataset.stepTitle;
+        }
+      } else {
+        btn.removeAttribute('aria-current');
+      }
+
+      btn.classList.toggle('border-[#0F766E]', isCurrent || isDone);
+      btn.classList.toggle('bg-[#0F766E]', isCurrent);
+      btn.classList.toggle('text-white', isCurrent);
+      btn.classList.toggle('bg-[#E6F4F1]', isDone);
+      btn.classList.toggle('text-[#0F766E]', isDone);
+      btn.classList.toggle('border-[#738882]/60', !isCurrent && !isDone);
+      btn.classList.toggle('bg-white', !isCurrent && !isDone);
+      btn.classList.toggle('text-[#4D605C]', !isCurrent && !isDone);
+    });
+  };
+
+  const validateStep2 = (): boolean => {
+    const veh = document.getElementById('wiz-vehicle') as HTMLInputElement | null;
+    if (veh && !veh.value.trim()) {
+      goToStep(2);
+      showError(veh.dataset.err || 'Please enter your vehicle year, make, and model.', veh);
+      return false;
+    }
+    return true;
+  };
+
+  classBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      activeClass = (b.dataset.wizClassBtn || DEFAULT_CLASS) as ClassId;
+      syncHiddenAndUI(true);
+    })
+  );
+
+  pkgBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      activePkgId = b.dataset.wizPkgBtn || DEFAULT_PKG;
+      syncHiddenAndUI(false);
+    })
+  );
+
+  modBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      const id = b.dataset.wizModBtn || '';
+      if (!id) return;
+      if (activeMods.has(id)) activeMods.delete(id);
+      else activeMods.add(id);
+      syncHiddenAndUI(true);
+    })
+  );
+
+  winBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      activeWindow = b.dataset.windowBtn || DEFAULT_WINDOW;
+      syncHiddenAndUI(false);
+    })
+  );
+
+  document.querySelectorAll<HTMLButtonElement>('[data-step-next]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const target = Number(b.dataset.stepNext);
+      if (currentStep === 2 && !validateStep2()) return;
+      goToStep(target);
+      if (target === 2) document.getElementById('wiz-vehicle')?.focus({ preventScroll: true });
+      if (target === 3) document.getElementById('wiz-name')?.focus({ preventScroll: true });
+    })
+  );
+
+  document.querySelectorAll<HTMLButtonElement>('[data-step-prev]').forEach((b) =>
+    b.addEventListener('click', () => goToStep(Number(b.dataset.stepPrev)))
+  );
+
+  stepJumpBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      if (form?.classList.contains('hidden')) return;
+      const target = Number(b.dataset.stepJump);
+      if (target === 3 && !validateStep2()) return;
+      goToStep(target);
+    })
+  );
+
+  // Client-side photo attachment thumbnails (strictly local object URLs, filtered before slicing)
+  const revokeAllPhotos = () => {
+    attachedPhotos.forEach((p) => URL.revokeObjectURL(p.url));
+    attachedPhotos = [];
+  };
+
+  const renderPhotoThumbs = (focusNextIdx?: number) => {
+    if (!photoGrid) return;
+    photoGrid.innerHTML = '';
+    photoGrid.classList.toggle('hidden', attachedPhotos.length === 0);
+    photoGrid.classList.toggle('grid', attachedPhotos.length > 0);
+
+    const atLimit = attachedPhotos.length >= 4;
+    if (photoInput) photoInput.disabled = atLimit;
+    photoDropzone?.classList.toggle('opacity-60', atLimit);
+    photoDropzone?.classList.toggle('cursor-not-allowed', atLimit);
+    if (photoCta) {
+      photoCta.textContent = atLimit
+        ? 'Maximum 4 preview photos attached'
+        : 'Tap or drop photos of stains, pet hair, or swirls';
+    }
+
+    const rmButtons: HTMLButtonElement[] = [];
+    attachedPhotos.forEach((item, index) => {
+      const fig = document.createElement('figure');
+      fig.className = 'relative overflow-hidden rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4]';
+
+      const img = document.createElement('img');
+      img.src = item.url;
+      img.alt = `Uploaded vehicle preview ${index + 1}`;
+      img.className = 'aspect-[4/3] h-full w-full object-cover';
+
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.textContent = '×';
+      rmBtn.setAttribute('aria-label', `Remove photo ${item.name}`);
+      rmBtn.className =
+        'absolute top-1.5 right-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-[4px] bg-[#0E1A18]/85 font-mono text-xs text-white hover:bg-red-700';
+      rmBtn.addEventListener('click', () => {
+        URL.revokeObjectURL(item.url);
+        attachedPhotos = attachedPhotos.filter((_, i) => i !== index);
+        renderPhotoThumbs(index);
+      });
+
+      rmButtons.push(rmBtn);
+      fig.appendChild(img);
+      fig.appendChild(rmBtn);
+      photoGrid.appendChild(fig);
+    });
+
+    if (typeof focusNextIdx === 'number') {
+      if (rmButtons.length > 0) {
+        rmButtons[Math.min(focusNextIdx, rmButtons.length - 1)]?.focus();
+      } else {
+        photoInput?.focus();
+      }
+    }
+  };
+
+  photoInput?.addEventListener('change', () => {
+    const remaining = Math.max(0, 4 - attachedPhotos.length);
+    const validImages = Array.from(photoInput.files || [])
+      .filter((file) => file.type.startsWith('image/'))
+      .slice(0, remaining);
+
+    validImages.forEach((file) => {
+      attachedPhotos.push({ name: file.name, url: URL.createObjectURL(file) });
+    });
+    photoInput.value = '';
+    renderPhotoThumbs();
+  });
+
+  window.addEventListener('pagehide', revokeAllPhotos);
+
+  const resetWizardState = (preserveSelection = false) => {
+    form?.reset();
+    form?.querySelectorAll<HTMLInputElement>('[aria-invalid]').forEach((el) => {
+      el.removeAttribute('aria-invalid');
+    });
+    clearError();
+    revokeAllPhotos();
+    renderPhotoThumbs();
+
+    if (!preserveSelection) {
+      activeClass = DEFAULT_CLASS;
+      activePkgId = DEFAULT_PKG;
+      activeMods.clear();
+      activeWindow = DEFAULT_WINDOW;
+      syncHiddenAndUI(true);
+    } else {
+      syncHiddenAndUI(false);
+    }
+
+    wizardHeader?.classList.remove('hidden');
+    successBox?.classList.add('hidden');
+    form?.classList.remove('hidden');
+    goToStep(1);
+  };
+
+  // Bidirectional sync: update Wizard when PricingLedger changes class or modifiers
+  window.addEventListener('dd:sync-state', (e) => {
+    const d = (e as CustomEvent<{ source: string; vehicleClass: ClassId; modifiers: string[] }>).detail;
+    if (!d || d.source === 'wizard') return;
+    activeClass = d.vehicleClass;
+    activeMods.clear();
+    d.modifiers.forEach((m) => activeMods.add(m));
+    syncHiddenAndUI(false);
+  });
+
+  // Select Package from PricingLedger -> clean re-entry if already submitted, jump to Step 2
+  window.addEventListener('dd:select-estimate', (e) => {
+    const d = (e as CustomEvent<{ vehicleClass: ClassId; packageId: string; modifiers: string[] }>).detail;
+    if (!d) return;
+
+    const wasSubmitted = form?.classList.contains('hidden') ?? false;
+    activeClass = d.vehicleClass;
+    activePkgId = d.packageId;
+    activeMods.clear();
+    d.modifiers.forEach((m) => activeMods.add(m));
+
+    if (wasSubmitted) {
+      resetWizardState(true);
+    } else {
+      syncHiddenAndUI(false);
+    }
+
+    goToStep(2);
+    window.setTimeout(() => document.getElementById('wiz-vehicle')?.focus({ preventScroll: true }), 300);
+  });
+
+  // Form Submission (Enter-key safe on Steps 1–2, DEMO_MODE + Web3Forms safe)
+  if (form && successBox && errBox && errMsg && submitBtn && submitLabel) {
+    const defaultLabel = form.dataset.submitLabel || 'Request Downtown Plano Estimate';
+    const loadingLabel = form.dataset.submittingLabel || 'Confirming Estimate...';
+    const isDemo = form.dataset.demoMode === 'true';
+
+    const showReceipt = (payload: Record<string, string>) => {
+      const setTxt = (sel: string, val: string) => {
+        const el = successBox.querySelector<HTMLElement>(sel);
+        if (el) el.textContent = val || '—';
+      };
+      setTxt('[data-rec-vehicle]', payload.vehicle || '—');
+      setTxt('[data-rec-class]', payload.vehicle_class || 'Coupe / Sedan');
+      setTxt('[data-rec-pkg]', payload.service || '—');
+      setTxt('[data-rec-mods]', payload.modifiers || 'None');
+      setTxt('[data-rec-photos]', attachedPhotos.length ? `${attachedPhotos.length} previewed` : '0');
+      setTxt('[data-rec-window]', payload.dropoff_window || activeWindow);
+      setTxt('[data-rec-est]', payload.estimated_range || computeEstimateText());
+
+      clearError();
+      wizardHeader?.classList.add('hidden');
+      form.classList.add('hidden');
+      successBox.classList.remove('hidden');
+      successBox.focus({ preventScroll: true });
+    };
+
+    form.querySelectorAll<HTMLInputElement>('[required]').forEach((input) => {
+      input.addEventListener('input', () => {
+        if (input.value.trim()) {
+          input.removeAttribute('aria-invalid');
+          clearError();
+        }
+      });
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submitBtn.disabled) return;
+
+      // Prevent Enter key on Step 1 or Step 2 from validating hidden Step 3 fields
+      if (currentStep === 1) {
+        goToStep(2);
+        document.getElementById('wiz-vehicle')?.focus({ preventScroll: true });
+        return;
+      }
+      if (currentStep === 2) {
+        if (!validateStep2()) return;
+        goToStep(3);
+        document.getElementById('wiz-name')?.focus({ preventScroll: true });
+        return;
+      }
+
+      clearError();
+      if (!validateStep2()) return;
+
+      const nameEl = document.getElementById('wiz-name') as HTMLInputElement | null;
+      const contactEl = document.getElementById('wiz-contact') as HTMLInputElement | null;
+
+      for (const field of [nameEl, contactEl]) {
+        if (field && !field.value.trim()) {
+          showError(field.dataset.err || 'Please complete all required fields.', field);
+          return;
+        }
+      }
+
+      syncHiddenAndUI(false);
+      const payload = Object.fromEntries(
+        Array.from(new FormData(form)).map(([k, v]) => [k, String(v).trim()])
+      );
+
+      if (form.querySelector<HTMLInputElement>('input[name="botcheck"]')?.checked) {
+        showReceipt(payload);
+        return;
+      }
+
+      if (isDemo || !payload.access_key || payload.access_key === 'DEMO_MODE') {
+        showReceipt(payload);
+        return;
+      }
+
+      const bodyPayload: Record<string, string> = {
+        ...payload,
+        botcheck: '',
+        photos_previewed_count: String(attachedPhotos.length),
+      };
+      if (payload.contact?.includes('@')) {
+        bodyPayload.replyto = payload.contact;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.setAttribute('aria-busy', 'true');
+      submitLabel.textContent = loadingLabel;
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(bodyPayload),
+        });
+        const json = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
+        if (res.ok && json.success) {
+          showReceipt(payload);
+        } else {
+          showError(
+            json.message || `Unable to submit right now. Please call or text ${bundle.phoneDisplay}.`
+          );
+        }
+      } catch {
+        showError(`Network error while sending request. Please call or text ${bundle.phoneDisplay}.`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.removeAttribute('aria-busy');
+        submitLabel.textContent = defaultLabel;
+      }
+    });
+
+    document.querySelector<HTMLButtonElement>('[data-wiz-reset]')?.addEventListener('click', () => {
+      resetWizardState(false);
+      classBtns[0]?.focus({ preventScroll: true });
+    });
+  }
+
+  syncHiddenAndUI(false);
+</script>

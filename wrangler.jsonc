@@ -1,7 +1,14 @@
 {
-  "name": "car-detailing-master-demo",
+  "name": "detail-doctor-v2",
   "compatibility_date": "2026-12-12",
+  "workers_dev": false,
   "assets": {
     "directory": "./dist"
-  }
+  },
+  "routes": [
+    {
+      "pattern": "detail-doctor.v2.cardetailing.hwaqar.me",
+      "custom_domain": true
+    }
+  ]
 }

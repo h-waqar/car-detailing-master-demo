@@ -1,0 +1,499 @@
+---
+import { clientConfig as c } from '../data/client';
+---
+
+<section id="pricing" aria-labelledby="pricing-heading" class="scroll-mt-16 border-b border-[#D7E0DD] bg-[#F2F5F4] py-16 md:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="max-w-2xl">
+      <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#0F766E]">
+        {c.pricingSection.label}
+      </p>
+      <h2
+        id="pricing-heading"
+        class="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#0E1A18] sm:text-4xl"
+      >
+        {c.pricingSection.heading}
+      </h2>
+      <p class="mt-3 text-base leading-relaxed text-[#4D605C]">
+        {c.pricingSection.subheading}
+      </p>
+    </div>
+
+    <!-- 4-Segment Vehicle Class Selector -->
+    <div
+      role="group"
+      aria-label="Vehicle footprint pricing selector"
+      class="mt-7 grid grid-cols-2 gap-1.5 rounded-[6px] border border-[#738882]/60 bg-white p-1.5 md:grid-cols-4"
+    >
+      {c.vehicleClasses.map((vc, idx) => (
+        <button
+          type="button"
+          data-class-btn={vc.id}
+          data-class-label={vc.label}
+          data-class-examples-text={vc.examples}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+          class:list={[
+            'cursor-pointer rounded-[4px] border px-3 py-2.5 text-left transition-colors sm:px-4',
+            idx === 0
+              ? 'border-[#0F766E] bg-[#0F766E] text-white'
+              : 'border-transparent bg-transparent text-[#0E1A18] hover:bg-[#F2F5F4]',
+          ]}
+        >
+          <span class="block font-display text-[13px] font-semibold leading-tight sm:text-sm">
+            <span class="sm:hidden">{vc.shortLabel}</span>
+            <span class="hidden sm:inline">{vc.label}</span>
+          </span>
+          <span
+            data-class-sub
+            class:list={[
+              'mt-0.5 hidden truncate text-[11px] lg:block',
+              idx === 0 ? 'text-[#E6F4F1]' : 'text-[#4D605C]',
+            ]}
+          >
+            {vc.examples}
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <!-- Active Class Examples Micro-Line directly below selector -->
+    <p class="mt-2.5 text-xs text-[#4D605C] lg:hidden">
+      <span class="font-mono uppercase tracking-[0.06em] text-[#0F766E]">Examples:</span>{' '}
+      <span data-class-examples class="font-medium text-[#0E1A18]">{c.vehicleClasses[0].examples}</span>
+    </p>
+
+    <!-- Clinical 3-Row Tabular Pricing Ledger -->
+    <div class="mt-5 overflow-hidden rounded-[6px] border border-[#D7E0DD] bg-white lg:mt-6">
+      <div
+        class="hidden grid-cols-12 border-b border-[#D7E0DD] bg-[#F2F5F4]/80 px-6 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#4D605C] lg:grid"
+        aria-hidden="true"
+      >
+        <div class="col-span-2">Tier &amp; Bay Time</div>
+        <div class="col-span-6">Package &amp; Included Work</div>
+        <div class="col-span-4 text-right">Baseline Estimate</div>
+      </div>
+
+      <div class="divide-y divide-[#D7E0DD]">
+        {c.services.map((pkg) => {
+          const initialPrice = pkg.basePrice.sedan;
+          return (
+            <article
+              data-package-row={pkg.id}
+              class:list={[
+                'scroll-mt-24 grid grid-cols-1 gap-5 p-5 transition-colors sm:p-7 lg:grid-cols-12 lg:items-start lg:gap-8',
+                pkg.recommended && 'border-l-[3px] border-l-[#0F766E] bg-[#E6F4F1]/25 pl-[17px] sm:pl-[25px]',
+              ]}
+            >
+              <!-- Code & Bay Turnaround -->
+              <div class="flex items-center justify-between gap-3 lg:col-span-2 lg:flex-col lg:items-start lg:justify-start lg:gap-1.5">
+                <span class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-[#4D605C]">
+                  {pkg.code}
+                </span>
+                <span class="inline-flex items-center rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4] px-2 py-0.5 font-mono text-[11px] text-[#0E1A18] tabular-nums">
+                  {pkg.turnaround}
+                </span>
+              </div>
+
+              <!-- Package Details & Checklist -->
+              <div class="lg:col-span-6">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h3 class="font-display text-xl font-bold tracking-[-0.02em] text-[#0E1A18] sm:text-2xl">
+                    {pkg.name}
+                  </h3>
+                  {pkg.recommended && pkg.recommendedLabel && (
+                    <span class="rounded-[4px] border border-[#0F766E]/30 bg-[#E6F4F1] px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#0F766E]">
+                      {pkg.recommendedLabel}
+                    </span>
+                  )}
+                </div>
+
+                <p class="mt-2 text-sm leading-relaxed text-[#4D605C] sm:text-[15px]">
+                  {pkg.summary}
+                </p>
+
+                <ul class="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2" aria-label={`${pkg.name} included work`}>
+                  {pkg.includedSteps.map((step) => (
+                    <li class="flex items-start gap-2 text-[13px] leading-snug text-[#0E1A18]">
+                      <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F766E]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path d="M4.5 10.5 8 14l7.5-8" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <!-- Live Price + Modifiers Readout + Action -->
+              <div class="flex flex-col gap-4 border-t border-[#D7E0DD] pt-4 sm:flex-row sm:items-center sm:justify-between lg:col-span-4 lg:flex-col lg:items-end lg:justify-start lg:border-t-0 lg:pt-0 lg:text-right">
+                <div>
+                  <p
+                    data-pkg-price
+                    data-pkg-id={pkg.id}
+                    data-price-sedan={pkg.basePrice.sedan === null ? 'custom' : String(pkg.basePrice.sedan)}
+                    data-price-midsize={pkg.basePrice.midsize === null ? 'custom' : String(pkg.basePrice.midsize)}
+                    data-price-fullsize={pkg.basePrice.fullsize === null ? 'custom' : String(pkg.basePrice.fullsize)}
+                    data-price-exotic={pkg.basePrice.exotic === null ? 'custom' : String(pkg.basePrice.exotic)}
+                    class="price-fade font-mono text-2xl font-medium tracking-tight text-[#0E1A18] tabular-nums sm:text-[28px]"
+                  >
+                    {initialPrice === null ? 'Custom Quote' : `Est. $${initialPrice}`}
+                  </p>
+                  <p
+                    data-pkg-sub={pkg.id}
+                    data-custom-note={pkg.customNote || 'Quoted after walkaround'}
+                    class="mt-1 font-mono text-[11px] text-[#4D605C]"
+                  >
+                    {initialPrice === null ? pkg.customNote : 'Coupe / Sedan · Base Rate'}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  data-select-pkg-id={pkg.id}
+                  data-select-pkg-value={pkg.formValue}
+                  class:list={[
+                    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[4px] px-5 py-2.5 text-sm font-semibold transition-colors',
+                    pkg.recommended
+                      ? 'bg-[#0F766E] text-white hover:bg-[#115E59]'
+                      : 'border border-[#738882] bg-white text-[#0E1A18] hover:border-[#0F766E] hover:bg-[#0F766E] hover:text-white',
+                  ]}
+                >
+                  <span>{pkg.ctaLabel}</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+
+    <!-- Interactive Cabin & Exterior Condition Modifier Bar -->
+    <div class="mt-6 rounded-[6px] border border-[#D7E0DD] bg-white p-5 sm:p-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h3 id="condition-modifiers-heading" class="font-display text-base font-bold text-[#0E1A18]">
+            {c.pricingSection.modifierHeading}
+          </h3>
+          <p class="mt-1 text-sm text-[#4D605C]">
+            {c.pricingSection.modifierSubheading}
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span
+            data-modifier-summary
+            class="rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4] px-3 py-1.5 font-mono text-xs font-medium text-[#0E1A18] tabular-nums"
+          >
+            Add-ons: $0 selected
+          </span>
+          <button
+            type="button"
+            data-clear-modifiers
+            class="hidden cursor-pointer font-sans text-xs font-semibold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div
+        role="group"
+        aria-labelledby="condition-modifiers-heading"
+        class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {c.conditionModifiers.map((mod) => (
+          <button
+            type="button"
+            data-modifier-btn={mod.id}
+            data-modifier-label={mod.label}
+            data-min-add={String(mod.minAdd)}
+            data-max-add={String(mod.maxAdd)}
+            aria-pressed="false"
+            class="group flex cursor-pointer flex-col items-start rounded-[4px] border border-[#738882]/60 bg-[#F2F5F4]/60 p-3.5 text-left transition-colors hover:border-[#0F766E]"
+          >
+            <div class="flex w-full items-start justify-between gap-2">
+              <span class="font-display text-sm font-semibold text-[#0E1A18]">
+                {mod.label}
+              </span>
+              <span
+                data-mod-check
+                class="flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border border-[#738882] bg-white text-white"
+                aria-hidden="true"
+              >
+                <svg class="hidden h-3 w-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M4.5 10.5 8 14l7.5-8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </div>
+            <p class="mt-1 text-xs leading-snug text-[#4D605C]">
+              {mod.note}
+            </p>
+            <span class="mt-2.5 font-mono text-[11px] font-medium text-[#0F766E] tabular-nums">
+              {mod.minAdd === mod.maxAdd ? `+$${mod.minAdd}` : `+$${mod.minAdd}–$${mod.maxAdd}`}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Bottom Disclaimer & Live A11y Region -->
+    <div class="mt-4 flex flex-col justify-between gap-2 font-mono text-[11px] text-[#4D605C] sm:flex-row sm:items-center">
+      <p>{c.pricingSection.disclaimer}</p>
+      <p class="sr-only" aria-live="polite" data-pricing-live>
+        Showing baseline estimates for Coupe / Sedan with no add-ons selected.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  type ClassId = 'sedan' | 'midsize' | 'fullsize' | 'exotic';
+
+  const classButtons = document.querySelectorAll<HTMLButtonElement>('[data-class-btn]');
+  const priceNodes = document.querySelectorAll<HTMLElement>('[data-pkg-price]');
+  const modButtons = document.querySelectorAll<HTMLButtonElement>('[data-modifier-btn]');
+  const examplesEl = document.querySelector<HTMLElement>('[data-class-examples]');
+  const modSummaryEl = document.querySelector<HTMLElement>('[data-modifier-summary]');
+  const clearModBtn = document.querySelector<HTMLButtonElement>('[data-clear-modifiers]');
+  const liveRegion = document.querySelector<HTMLElement>('[data-pricing-live]');
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const classLabels: Record<ClassId, string> = {
+    sedan: 'Coupe / Sedan',
+    midsize: 'Midsize SUV',
+    fullsize: '3-Row SUV / Truck',
+    exotic: 'Exotic / Oversized',
+  };
+
+  let activeClass: ClassId = 'sedan';
+  const selectedModifiers = new Map<string, { label: string; min: number; max: number }>();
+  let fadeTimer: number | undefined;
+  const highlightTimers = new Map<string, number>();
+
+  const getModifierTotals = () => {
+    let min = 0;
+    let max = 0;
+    selectedModifiers.forEach((v) => {
+      min += v.min;
+      max += v.max;
+    });
+    return { min, max };
+  };
+
+  const setClassUI = (next: ClassId) => {
+    classButtons.forEach((b) => {
+      const isSelected = b.dataset.classBtn === next;
+      b.setAttribute('aria-pressed', String(isSelected));
+      b.classList.toggle('border-[#0F766E]', isSelected);
+      b.classList.toggle('bg-[#0F766E]', isSelected);
+      b.classList.toggle('text-white', isSelected);
+      b.classList.toggle('border-transparent', !isSelected);
+      b.classList.toggle('bg-transparent', !isSelected);
+      b.classList.toggle('text-[#0E1A18]', !isSelected);
+      b.classList.toggle('hover:bg-[#F2F5F4]', !isSelected);
+      const sub = b.querySelector<HTMLElement>('[data-class-sub]');
+      sub?.classList.toggle('text-[#E6F4F1]', isSelected);
+      sub?.classList.toggle('text-[#4D605C]', !isSelected);
+      if (isSelected && examplesEl && b.dataset.classExamplesText) {
+        examplesEl.textContent = b.dataset.classExamplesText;
+      }
+    });
+  };
+
+  const setModifierUI = (btn: HTMLButtonElement, isActive: boolean) => {
+    btn.setAttribute('aria-pressed', String(isActive));
+    btn.classList.toggle('border-[#0F766E]', isActive);
+    btn.classList.toggle('bg-[#E6F4F1]/60', isActive);
+    btn.classList.toggle('border-[#738882]/60', !isActive);
+    btn.classList.toggle('bg-[#F2F5F4]/60', !isActive);
+
+    const box = btn.querySelector<HTMLElement>('[data-mod-check]');
+    const svg = box?.querySelector<SVGElement>('svg');
+    box?.classList.toggle('border-[#0F766E]', isActive);
+    box?.classList.toggle('bg-[#0F766E]', isActive);
+    box?.classList.toggle('border-[#738882]', !isActive);
+    box?.classList.toggle('bg-white', !isActive);
+    svg?.classList.toggle('hidden', !isActive);
+  };
+
+  const renderPrices = (animate = false, emitSync = true) => {
+    // Always cancel any pending fade timer to prevent stale closure overwrites
+    window.clearTimeout(fadeTimer);
+    const { min: modMin, max: modMax } = getModifierTotals();
+    const hasMods = selectedModifiers.size > 0;
+
+    if (modSummaryEl) {
+      if (!hasMods) {
+        modSummaryEl.textContent = 'Add-ons: $0 selected';
+      } else if (modMin === modMax) {
+        modSummaryEl.textContent = `Add-ons: +$${modMin} (${selectedModifiers.size})`;
+      } else {
+        modSummaryEl.textContent = `Add-ons: +$${modMin}–$${modMax} (${selectedModifiers.size})`;
+      }
+    }
+    clearModBtn?.classList.toggle('hidden', !hasMods);
+
+    const applyUpdate = () => {
+      priceNodes.forEach((node) => {
+        const pkgId = node.dataset.pkgId || '';
+        const raw =
+          activeClass === 'sedan'
+            ? node.dataset.priceSedan
+            : activeClass === 'midsize'
+              ? node.dataset.priceMidsize
+              : activeClass === 'fullsize'
+                ? node.dataset.priceFullsize
+                : node.dataset.priceExotic;
+        const subEl = document.querySelector<HTMLElement>(`[data-pkg-sub="${pkgId}"]`);
+        const customNote = subEl?.dataset.customNote || 'Quoted after walkaround';
+
+        if (!raw || raw === 'custom') {
+          node.textContent = 'Custom Quote';
+          if (subEl) {
+            subEl.textContent = hasMods
+              ? `${customNote} · +${selectedModifiers.size} add-on${selectedModifiers.size > 1 ? 's' : ''}`
+              : customNote;
+          }
+        } else {
+          const base = Number(raw);
+          if (!hasMods) {
+            node.textContent = `Est. $${base}`;
+            if (subEl) subEl.textContent = `${classLabels[activeClass]} · Base Rate`;
+          } else if (modMin === modMax) {
+            node.textContent = `Est. $${base + modMin}`;
+            if (subEl) subEl.textContent = `${classLabels[activeClass]} · Includes +$${modMin} add-on`;
+          } else {
+            node.textContent = `Est. $${base + modMin}–$${base + modMax}`;
+            if (subEl) subEl.textContent = `${classLabels[activeClass]} · Includes +$${modMin}–$${modMax} modifiers`;
+          }
+        }
+        node.classList.remove('is-updating');
+      });
+    };
+
+    if (animate && !prefersReducedMotion) {
+      priceNodes.forEach((n) => n.classList.add('is-updating'));
+      fadeTimer = window.setTimeout(applyUpdate, 100);
+    } else {
+      applyUpdate();
+    }
+
+    if (liveRegion) {
+      liveRegion.textContent = `Showing estimates for ${classLabels[activeClass]} with ${selectedModifiers.size} condition modifiers.`;
+    }
+
+    if (emitSync) {
+      window.dispatchEvent(
+        new CustomEvent('dd:sync-state', {
+          detail: {
+            source: 'ledger',
+            vehicleClass: activeClass,
+            modifiers: Array.from(selectedModifiers.keys()),
+          },
+        })
+      );
+    }
+  };
+
+  classButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = (btn.dataset.classBtn || 'sedan') as ClassId;
+      if (next === activeClass) return;
+      activeClass = next;
+      setClassUI(next);
+      renderPrices(true, true);
+    });
+  });
+
+  modButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.modifierBtn || '';
+      if (!id) return;
+      if (selectedModifiers.has(id)) {
+        selectedModifiers.delete(id);
+        setModifierUI(btn, false);
+      } else {
+        selectedModifiers.set(id, {
+          label: btn.dataset.modifierLabel || id,
+          min: Number(btn.dataset.minAdd || 0),
+          max: Number(btn.dataset.maxAdd || 0),
+        });
+        setModifierUI(btn, true);
+      }
+      renderPrices(false, true);
+    });
+  });
+
+  clearModBtn?.addEventListener('click', () => {
+    selectedModifiers.clear();
+    modButtons.forEach((btn) => setModifierUI(btn, false));
+    renderPrices(false, true);
+  });
+
+  // Bidirectional sync: update PricingLedger whenever EstimateWizard changes class or modifiers
+  window.addEventListener('dd:sync-state', (e) => {
+    const d = (e as CustomEvent<{ source: string; vehicleClass: ClassId; modifiers: string[] }>).detail;
+    if (!d || d.source === 'ledger') return;
+    activeClass = d.vehicleClass;
+    setClassUI(activeClass);
+    selectedModifiers.clear();
+    const modSet = new Set(d.modifiers);
+    modButtons.forEach((btn) => {
+      const id = btn.dataset.modifierBtn || '';
+      const active = modSet.has(id);
+      if (active) {
+        selectedModifiers.set(id, {
+          label: btn.dataset.modifierLabel || id,
+          min: Number(btn.dataset.minAdd || 0),
+          max: Number(btn.dataset.maxAdd || 0),
+        });
+      }
+      setModifierUI(btn, active);
+    });
+    renderPrices(false, false);
+  });
+
+  // Select Package -> syncs class, package, and active modifiers directly into Step 2 of EstimateWizard
+  document.querySelectorAll<HTMLButtonElement>('[data-select-pkg-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const packageId = btn.dataset.selectPkgId || '';
+      const packageValue = btn.dataset.selectPkgValue || '';
+
+      window.dispatchEvent(
+        new CustomEvent('dd:select-estimate', {
+          detail: {
+            vehicleClass: activeClass,
+            packageId,
+            packageValue,
+            modifiers: Array.from(selectedModifiers.keys()),
+          },
+        })
+      );
+
+      document.getElementById('estimate')?.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    });
+  });
+
+  // Highlight package row when triggered from Hero triage pills (with tracked timer cleanup)
+  window.addEventListener('dd:highlight-package', (event) => {
+    const detail = (event as CustomEvent<{ packageId?: string }>).detail;
+    if (!detail?.packageId) return;
+    const id = detail.packageId;
+    const row = document.querySelector<HTMLElement>(`[data-package-row="${id}"]`);
+    if (!row) return;
+    const prev = highlightTimers.get(id);
+    if (prev) window.clearTimeout(prev);
+    row.classList.add('ring-2', 'ring-inset', 'ring-[#0F766E]');
+    highlightTimers.set(
+      id,
+      window.setTimeout(() => {
+        row.classList.remove('ring-2', 'ring-inset', 'ring-[#0F766E]');
+        highlightTimers.delete(id);
+      }, 1600)
+    );
+  });
+</script>

@@ -1,72 +1,97 @@
 ---
 import { Image } from 'astro:assets';
-import { clientConfig } from '../data/client';
+import { clientConfig as c } from '../data/client';
 import { resolveImage } from '../lib/images';
 
-const galleryItems = clientConfig.gallery.map((item) => ({
+const resolvedGallery = c.gallery.map((item) => ({
   ...item,
-  resolved: resolveImage(item.src),
+  resolvedSrc: resolveImage(item.src),
 }));
-const galleryImgClass =
-  'h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100';
 ---
 
 <section
   id="gallery"
   aria-labelledby="gallery-heading"
-  class="py-16 md:py-24 border-t border-white/[0.06] scroll-mt-20"
+  class="scroll-mt-20 border-y border-[#E2E4E8] bg-white py-20 md:py-28"
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="reveal max-w-2xl">
-      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-        STUDIO PORTFOLIO
-      </p>
-      <h2
-        id="gallery-heading"
-        class="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F4F5]"
-      >
-        Recent Protection &amp; Correction Work
-      </h2>
-      <p class="mt-4 text-base sm:text-lg leading-relaxed text-[#A1A1AA]">
-        Selected ceramic coatings, multi-stage paint corrections, and wrapped-edge PPF installations finished in our bay.
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Section Header -->
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-2xl">
+        <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#0369A1]">
+          {c.gallerySection.eyebrow}
+        </p>
+        <h2
+          id="gallery-heading"
+          class="mt-3 font-display text-3xl font-bold tracking-[-0.03em] text-[#111315] sm:text-4xl"
+        >
+          {c.gallerySection.heading}
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-[#525866] sm:text-base">
+          {c.gallerySection.subheading}
+        </p>
+      </div>
+
+      <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#525866]">
+        {c.gallerySection.archiveNote}
       </p>
     </div>
 
-    <div class="reveal mt-12 grid grid-cols-2 md:grid-cols-3 gap-4">
-      {
-        galleryItems.map((item) => (
-          <figure class="group relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-[#121215]">
-            {typeof item.resolved === 'string' ? (
+    <!-- Asymmetric Bento Work Gallery: 1 Large 2x2 Tile Left + 4 Tiles Right (Desktop), 2-Col Grid (Mobile) -->
+    <div class="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:grid-rows-2">
+      {resolvedGallery.map((item, idx) => {
+        const isFeatured = idx === 0;
+        const imgSizes = isFeatured
+          ? '(min-width: 1024px) 48vw, 100vw'
+          : '(min-width: 1024px) 24vw, 50vw';
+
+        return (
+          <figure
+            class:list={[
+              'group relative overflow-hidden rounded-[6px] border border-[#E2E4E8] bg-[#111315]',
+              isFeatured
+                ? 'col-span-2 aspect-[4/3] lg:col-span-2 lg:row-span-2 lg:aspect-auto lg:h-full'
+                : 'col-span-1 aspect-[4/3]',
+            ]}
+          >
+            {typeof item.resolvedSrc === 'string' ? (
               <Image
-                src={item.resolved}
+                src={item.resolvedSrc}
                 alt={item.alt}
                 width={1200}
                 height={900}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
-                class={galleryImgClass}
+                class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
             ) : (
               <Image
-                src={item.resolved}
+                src={item.resolvedSrc}
                 alt={item.alt}
-                widths={[400, 640, 960]}
-                sizes="(min-width: 768px) 33vw, 50vw"
+                widths={isFeatured ? [640, 960, 1200] : [400, 720]}
+                sizes={imgSizes}
                 format="webp"
-                quality={82}
-                loading="lazy"
+                quality={84}
+                loading="eager"
                 decoding="async"
-                class={galleryImgClass}
+                class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
             )}
-            <figcaption class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-3 py-2.5 pt-8 sm:p-4 sm:pt-10">
-              <span class="block line-clamp-1 text-[11px] font-medium leading-snug text-zinc-200 sm:text-xs">
-                {item.caption}
-              </span>
+
+            <!-- Crisp Bottom-Left Monospace Caption Bar -->
+            <figcaption class="absolute right-2.5 bottom-2.5 left-2.5 sm:right-auto sm:bottom-3 sm:left-3">
+              <div class="inline-flex max-w-full flex-col rounded-[3px] border border-[#E2E4E8] bg-white/95 px-2.5 py-1.5 backdrop-blur-xs sm:px-3 sm:py-2">
+                <span class="truncate font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[#111315] sm:text-[11px]">
+                  {item.vehicle}
+                </span>
+                <span class="truncate font-mono text-[9px] uppercase tracking-[0.06em] text-[#525866] sm:text-[10px]">
+                  {item.service}
+                </span>
+              </div>
             </figcaption>
           </figure>
-        ))
-      }
+        );
+      })}
     </div>
   </div>
 </section>

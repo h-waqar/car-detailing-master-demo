@@ -1,125 +1,61 @@
 ---
-import { clientConfig } from '../data/client';
-
-const aggregateStars = Array.from({ length: 5 });
+import { clientConfig as c } from '../data/client';
 ---
 
-<section
-  id="reviews"
-  aria-labelledby="reviews-heading"
-  class="scroll-mt-20 py-16 md:py-24 border-t border-white/[0.06]"
->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="reveal flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
+<section id="reviews" aria-labelledby="reviews-heading" class="scroll-mt-20 bg-[#F6F6F4] py-20 md:py-28">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Section Header -->
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div class="max-w-2xl">
-        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          CLIENT REVIEWS
+        <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#0369A1]">
+          {c.reviewsSection.eyebrow}
         </p>
         <h2
           id="reviews-heading"
-          class="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F4F5]"
+          class="mt-3 font-display text-3xl font-bold tracking-[-0.03em] text-[#111315] sm:text-4xl"
         >
-          Trusted by Local Enthusiasts
+          {c.reviewsSection.heading}
         </h2>
       </div>
 
-      <div class="inline-flex items-center gap-4 self-start md:self-auto rounded-2xl border border-white/[0.08] bg-[#121215] px-5 py-3.5">
-        <div class="flex items-center gap-2.5">
-          <div
-            class="flex items-center gap-0.5 text-accent"
-            role="img"
-            aria-label={`${clientConfig.googleRating} out of 5 stars`}
-          >
-            {aggregateStars.map(() => (
-              <svg
-                class="h-4 w-4 fill-current"
-                viewBox="0 0 20 20"
-                aria-hidden="true"
-              >
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.959a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.959c.3.921-.755 1.688-1.539 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.197-1.539-1.118l1.287-3.959a1 1 0 0 0-.364-1.118L2.063 9.386c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.959Z" />
-              </svg>
-            ))}
-          </div>
-          <span class="font-display text-lg font-bold text-[#F4F4F5] tabular-nums">
-            {clientConfig.googleRating}/5
-          </span>
-        </div>
-
-        <span class="h-6 w-px bg-white/[0.08]" aria-hidden="true"></span>
-
-        <p class="text-xs sm:text-sm text-[#A1A1AA]">
-          Based on <span class="font-semibold text-[#F4F4F5]">{clientConfig.reviewCount}</span> Google Reviews
-        </p>
+      <div class="inline-flex self-start items-center gap-2 rounded-[4px] border border-[#E2E4E8] bg-white px-3.5 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#111315] lg:self-auto">
+        <span class="h-1.5 w-1.5 rounded-[1px] bg-[#0284C7]" aria-hidden="true"></span>
+        <span>{c.reviewsSection.summaryBadge}</span>
       </div>
     </div>
 
-    <div class="reveal grid grid-cols-1 md:grid-cols-3 gap-6">
-      {clientConfig.reviews.map((review) => {
-        const starCount = Math.max(1, Math.min(5, Math.round(review.rating)));
-        const stars = Array.from({ length: starCount });
-
-        return (
-          <article class="bg-[#121215] border border-white/[0.08] hover:bg-[#18181B] hover:border-white/[0.16] transition-colors rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6">
-            <div class="space-y-5">
-              <div class="flex items-center justify-between gap-3">
-                <div
-                  class="flex items-center gap-1 text-accent"
-                  role="img"
-                  aria-label={`${review.rating} out of 5 stars`}
-                >
-                  {stars.map(() => (
-                    <svg
-                      class="h-4 w-4 fill-current"
-                      viewBox="0 0 20 20"
-                      aria-hidden="true"
-                    >
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.959a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.959c.3.921-.755 1.688-1.539 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.197-1.539-1.118l1.287-3.959a1 1 0 0 0-.364-1.118L2.063 9.386c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.959Z" />
-                    </svg>
-                  ))}
-                </div>
-
-                <span class="text-xs font-medium text-[#A1A1AA]">
-                  {review.dateLabel}
+    <!-- 3 Crisp Hairline Review Cards -->
+    <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+      {c.reviews.map((review) => (
+        <article class="flex flex-col justify-between rounded-[6px] border border-[#E2E4E8] bg-white p-6 sm:p-7">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2" aria-label={`${review.rating} out of 5 stars`}>
+                <span class="text-sm tracking-[0.12em] text-[#111315]" aria-hidden="true">
+                  {'★'.repeat(review.rating)}
+                </span>
+                <span class="font-mono text-xs font-medium text-[#0369A1] tabular-nums">
+                  {review.rating}.0
                 </span>
               </div>
-
-              <blockquote class="text-sm sm:text-[15px] leading-relaxed text-[#F4F4F5]/90">
-                &ldquo;{review.text}&rdquo;
-              </blockquote>
+              <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-[#525866]">
+                {review.location}
+              </span>
             </div>
 
-            <div class="pt-4 mt-auto border-t border-white/10 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <p class="font-display text-sm font-semibold text-[#F4F4F5]">
-                  {review.author}
-                </p>
-                <p class="mt-0.5 text-[11px] text-zinc-400 sm:text-xs">
-                  {review.vehicle}
-                </p>
-              </div>
+            <blockquote class="mt-5 text-sm leading-[1.7] text-[#111315] sm:text-[15px]">
+              &ldquo;{review.text}&rdquo;
+            </blockquote>
+          </div>
 
-              <div class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[#A1A1AA]">
-                <svg
-                  class="h-3.5 w-3.5 shrink-0 text-accent"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  aria-hidden="true"
-                >
-                  <circle cx="10" cy="10" r="8" stroke-opacity="0.4" />
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="m6.75 10.25 2.15 2.15 4.35-4.65"
-                  />
-                </svg>
-                <span>Verified Google Review</span>
-              </div>
-            </div>
-          </article>
-        );
-      })}
+          <footer class="mt-6 border-t border-[#E2E4E8] pt-4">
+            <p class="font-display text-sm font-semibold text-[#111315]">{review.author}</p>
+            <p class="mt-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#525866]">
+              {review.vehicle}
+            </p>
+          </footer>
+        </article>
+      ))}
     </div>
   </div>
 </section>

@@ -1,52 +1,125 @@
 ---
-import { clientConfig } from '../data/client';
+import { clientConfig as c } from '../data/client';
 ---
 
 <section
   id="faq"
   aria-labelledby="faq-heading"
-  class="scroll-mt-20 py-16 md:py-24 border-t border-white/[0.06]"
+  class="scroll-mt-20 border-y border-[#E2E4E8] bg-white py-20 md:py-28"
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="max-w-3xl mx-auto">
-      <div class="reveal text-center mb-12">
-        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          FREQUENTLY ASKED QUESTIONS
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+      <!-- Left Editorial Column -->
+      <div class="lg:col-span-4">
+        <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#0369A1]">
+          {c.faqSection.eyebrow}
         </p>
         <h2
           id="faq-heading"
-          class="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F4F5]"
+          class="mt-3 font-display text-3xl font-bold tracking-[-0.03em] text-[#111315] sm:text-4xl"
         >
-          Straight Answers Before You Book
+          {c.faqSection.heading}
         </h2>
+        <p class="mt-3 text-sm leading-relaxed text-[#525866] sm:text-[15px]">
+          {c.faqSection.subheading}
+        </p>
+
+        <div class="mt-6 border-t border-[#E2E4E8] pt-5">
+          <p class="font-mono text-[11px] uppercase tracking-[0.1em] text-[#525866]">
+            Direct Question?
+          </p>
+          <a
+            href={c.phoneHref}
+            class="mt-1.5 inline-flex items-center gap-2 font-mono text-sm font-medium text-[#111315] tabular-nums transition-colors hover:text-[#0369A1]"
+          >
+            <span>Call {c.phoneDisplay}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
       </div>
 
-      <div class="reveal space-y-3">
-        {clientConfig.faqs.map((faq) => (
-          <details class="group rounded-xl border border-white/[0.08] bg-[#121215] transition-colors open:border-white/[0.16] open:bg-[#18181B]">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl p-5 sm:p-6 text-left font-display text-base sm:text-lg font-semibold text-[#F4F4F5] hover:text-[#F4F4F5]">
-              <span>{faq.question}</span>
-              <svg
-                class="h-5 w-5 shrink-0 text-accent transition-transform duration-200 group-open:rotate-45"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 5v14" />
-                <path d="M5 12h14" />
-              </svg>
-            </summary>
+      <!-- Right 5-Item Minimalist Hairline Accordion -->
+      <div class="lg:col-span-8">
+        <div class="divide-y divide-[#E2E4E8] border-y border-[#E2E4E8]" data-faq-accordion>
+          {c.faqs.map((item, idx) => {
+            const panelId = `faq-panel-${idx + 1}`;
+            const triggerId = `faq-trigger-${idx + 1}`;
+            return (
+              <div data-faq-item>
+                <h3>
+                  <button
+                    id={triggerId}
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls={panelId}
+                    data-faq-trigger
+                    class="group flex w-full cursor-pointer items-center justify-between gap-6 py-5 text-left transition-colors"
+                  >
+                    <span class="flex items-baseline gap-4">
+                      <span class="font-mono text-xs font-medium text-[#525866] tabular-nums">
+                        0{idx + 1}
+                      </span>
+                      <span class="font-display text-base font-bold tracking-[-0.02em] text-[#111315] transition-colors group-hover:text-[#0369A1] sm:text-[17px]">
+                        {item.question}
+                      </span>
+                    </span>
 
-            <div class="px-5 sm:px-6 pb-5 sm:pb-6 text-sm sm:text-base leading-relaxed text-[#A1A1AA]">
-              <p>{faq.answer}</p>
-            </div>
-          </details>
-        ))}
+                    <span
+                      data-faq-plus
+                      aria-hidden="true"
+                      class="relative flex h-6 w-6 shrink-0 items-center justify-center text-[#525866] transition-transform duration-200 ease-out group-hover:text-[#111315] motion-reduce:transition-none"
+                    >
+                      <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square">
+                        <path d="M8 2.5v11M2.5 8h11" />
+                      </svg>
+                    </span>
+                  </button>
+                </h3>
+
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={triggerId}
+                  data-faq-panel
+                  class="hidden pb-5 pl-8 sm:pl-9"
+                >
+                  <p class="max-w-2xl text-sm leading-[1.7] text-[#525866] sm:text-[15px]">
+                    {item.answer}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  const accordion = document.querySelector<HTMLElement>('[data-faq-accordion]');
+  if (accordion) {
+    const triggers = Array.from(accordion.querySelectorAll<HTMLButtonElement>('[data-faq-trigger]'));
+
+    const setExpanded = (trigger: HTMLButtonElement, expanded: boolean) => {
+      const panelId = trigger.getAttribute('aria-controls');
+      const panel = panelId ? document.getElementById(panelId) : null;
+      const plus = trigger.querySelector<HTMLElement>('[data-faq-plus]');
+
+      trigger.setAttribute('aria-expanded', String(expanded));
+      panel?.classList.toggle('hidden', !expanded);
+      plus?.classList.toggle('rotate-45', expanded);
+      plus?.classList.toggle('text-[#0284C7]', expanded);
+    };
+
+    triggers.forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const isCurrentlyOpen = trigger.getAttribute('aria-expanded') === 'true';
+        triggers.forEach((other) => {
+          if (other !== trigger) setExpanded(other, false);
+        });
+        setExpanded(trigger, !isCurrentlyOpen);
+      });
+    });
+  }
+</script>

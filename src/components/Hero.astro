@@ -1,157 +1,110 @@
 ---
 import { Image } from 'astro:assets';
-import { clientConfig } from '../data/client';
+import { clientConfig as c } from '../data/client';
 import { resolveImage } from '../lib/images';
 
-const heroImg = resolveImage(clientConfig.hero.imageSrc);
-const heroImgClass =
-  'absolute inset-0 h-full w-full object-cover object-[72%_center] md:object-right';
+const heroImg = resolveImage(c.hero.imageSrc);
+const heroSizes = '(min-width: 1024px) 48vw, 100vw';
 ---
 
-<section
-  id="top"
-  class="relative flex min-h-0 scroll-mt-20 flex-col justify-between overflow-hidden bg-[#09090B] sm:min-h-[78svh] lg:min-h-[84svh]"
->
-  <!-- Full-bleed Hero Photography -->
-  {typeof heroImg === 'string' ? (
-    <Image
-      src={heroImg}
-      alt={clientConfig.hero.imageAlt}
-      width={1600}
-      height={900}
-      loading="eager"
-      fetchpriority="high"
-      decoding="sync"
-      class={heroImgClass}
-    />
-  ) : (
-    <Image
-      src={heroImg}
-      alt={clientConfig.hero.imageAlt}
-      widths={[768, 1280, 1600]}
-      sizes="100vw"
-      format="webp"
-      quality={82}
-      loading="eager"
-      fetchpriority="high"
-      decoding="sync"
-      class={heroImgClass}
-    />
-  )}
+<section aria-labelledby="hero-heading" class="border-b border-[#E2E4E8] bg-[#F6F6F4]">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-12">
+      <!-- Left Editorial Column (50%) -->
+      <div class="flex flex-col justify-between gap-10 lg:col-span-6 lg:py-2">
+        <div>
+          <p class="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#0369A1] sm:text-xs">
+            <span class="h-1.5 w-1.5 shrink-0 rounded-[1px] bg-[#0284C7]" aria-hidden="true"></span>
+            <span>{c.hero.eyebrow}</span>
+          </p>
 
-  <!-- Directional Dark Architectural Scrims for WCAG AA Text Contrast -->
-  <div
-    class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#09090B]/95 via-[#09090B]/75 to-[#09090B]/25"
-    aria-hidden="true"
-  ></div>
-  <div
-    class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/15 to-[#09090B]/45"
-    aria-hidden="true"
-  ></div>
-  <div
-    class="pointer-events-none absolute inset-0 bg-[#09090B]/20 sm:hidden"
-    aria-hidden="true"
-  ></div>
-
-  <!-- Primary Hero Content -->
-  <div class="relative z-10 flex flex-1 items-start sm:items-center">
-    <div class="mx-auto w-full max-w-7xl px-4 pt-8 pb-10 sm:px-6 sm:pt-16 sm:pb-16 lg:px-8 lg:py-24">
-      <div class="max-w-2xl">
-        <!-- Rating & Certification Pill Eyebrow -->
-        <div
-          class="mb-5 inline-flex max-w-full items-center gap-2 rounded-2xl border border-white/10 bg-[#121215]/90 px-3.5 py-1.5 sm:mb-6 sm:rounded-full"
-        >
-          <svg
-            class="h-3.5 w-3.5 shrink-0 fill-current text-accent"
-            viewBox="0 0 20 20"
-            aria-hidden="true"
+          <h1
+            id="hero-heading"
+            class="mt-5 font-display text-[36px] font-extrabold leading-[1.03] tracking-[-0.03em] text-[#111315] sm:text-[48px] xl:text-[56px]"
           >
-            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.959a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.959c.3.921-.755 1.688-1.539 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.197-1.539-1.118l1.287-3.959a1 1 0 0 0-.364-1.118L2.063 9.386c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.959Z" />
-          </svg>
-          <span class="text-xs font-medium tracking-wide text-[#F4F4F5]/90 sm:text-sm">
-            {clientConfig.hero.eyebrow}
-          </span>
+            {c.hero.headline}
+          </h1>
+
+          <p class="mt-5 max-w-xl text-[15px] leading-[1.65] text-[#525866] sm:text-[17px]">
+            {c.hero.subheadline}
+          </p>
+
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <a
+              href="#quote"
+              class="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#111315] px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#0369A1]"
+            >
+              <span>{c.hero.primaryCtaLabel}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+
+            <a
+              href={c.phoneHref}
+              class="inline-flex items-center justify-center gap-2 rounded-[4px] border border-[#111315]/25 bg-white px-6 py-3.5 font-mono text-sm font-medium text-[#111315] tabular-nums transition-colors hover:border-[#111315]"
+            >
+              <svg class="h-4 w-4 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.1 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+              <span>{c.hero.secondaryCtaLabel}</span>
+            </a>
+          </div>
         </div>
 
-        <!-- Primary Headline -->
-        <h1 class="max-w-2xl text-4xl font-extrabold leading-[1.06] tracking-tight text-[#F4F4F5] sm:text-5xl lg:text-6xl">
-          {clientConfig.hero.headline}
-        </h1>
-
-        <!-- Value Proposition Subheadline -->
-        <p class="mt-5 max-w-xl text-base leading-relaxed text-zinc-300 sm:mt-6 sm:text-lg">
-          {clientConfig.hero.subheadline}
-        </p>
-
-        <!-- Dual CTAs -->
-        <div class="mt-8 flex flex-col gap-3.5 sm:mt-10 sm:flex-row sm:items-center sm:gap-4">
-          <a
-            href="#quote"
-            class="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3.5 text-sm font-semibold text-accent-text transition-all duration-200 hover:brightness-110 active:scale-[0.98] sm:text-base"
-          >
-            <span>Get a Free Quote</span>
-            <svg
-              class="h-4 w-4 shrink-0"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </a>
-
-          <a
-            href={clientConfig.phoneHref}
-            class="inline-flex items-center justify-center gap-2.5 rounded-lg border border-white/15 bg-[#121215]/85 px-6 py-3.5 text-sm font-semibold text-[#F4F4F5] tabular-nums transition-colors duration-200 hover:border-white/25 hover:bg-[#18181B] sm:text-base"
-          >
-            <svg
-              class="h-4 w-4 shrink-0 text-accent"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-            </svg>
-            <span>Call {clientConfig.phoneDisplay}</span>
-          </a>
-        </div>
+        <!-- Hairline-Bordered 3-Metric Strip -->
+        <dl class="grid grid-cols-3 divide-x divide-[#E2E4E8] rounded-[4px] border border-[#E2E4E8] bg-white">
+          {c.hero.metrics.map((metric) => (
+            <div class="px-3 py-4 sm:px-5">
+              <dt class="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-[#525866] sm:text-[11px]">
+                {metric.label}
+              </dt>
+              <dd class="mt-1 font-mono text-lg font-medium tracking-tight text-[#111315] tabular-nums sm:text-[22px]">
+                {metric.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
-    </div>
-  </div>
 
-  <!-- Bottom Monochrome Trust Strip -->
-  <div class="relative z-10 border-t border-white/10 bg-[#09090B]/85">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <ul class="grid grid-cols-2 gap-x-4 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-white/10">
-        {clientConfig.hero.trustItems.map((item) => (
-          <li class="flex items-center gap-2.5 border-t border-white/[0.06] py-3.5 first:border-t-0 [&:nth-child(2)]:border-t-0 sm:py-4 lg:border-t-0 lg:px-6 lg:py-5 lg:whitespace-nowrap lg:first:pl-0 lg:last:pr-0">
-            <svg
-              class="h-4 w-4 shrink-0 text-[#A1A1AA]"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-            <span class="text-xs font-medium leading-snug text-[#F4F4F5]/90 sm:text-sm">
-              {item}
+      <!-- Right Framed Showcase Column (50%) -->
+      <div class="lg:col-span-6">
+        <figure class="flex h-full flex-col overflow-hidden rounded-[6px] border border-[#E2E4E8] bg-white">
+          <div class="relative aspect-[4/3] w-full flex-1 overflow-hidden bg-[#111315] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[520px]">
+            {typeof heroImg === 'string' ? (
+              <Image
+                src={heroImg}
+                alt={c.hero.imageAlt}
+                width={1600}
+                height={900}
+                loading="eager"
+                fetchpriority="high"
+                decoding="sync"
+                class="h-full w-full object-cover object-[86%_54%]"
+              />
+            ) : (
+              <Image
+                src={heroImg}
+                alt={c.hero.imageAlt}
+                widths={[640, 1024, 1600]}
+                sizes={heroSizes}
+                format="webp"
+                quality={85}
+                loading="eager"
+                fetchpriority="high"
+                decoding="sync"
+                class="h-full w-full object-cover object-[86%_54%]"
+              />
+            )}
+          </div>
+          <figcaption class="flex items-center justify-between gap-4 border-t border-[#E2E4E8] bg-white px-4 py-3 sm:px-5">
+            <span class="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-[#111315] sm:text-[11px]">
+              {c.hero.imageCaption}
             </span>
-          </li>
-        ))}
-      </ul>
+            <span class="shrink-0 font-mono text-[10px] tracking-[0.1em] text-[#525866] sm:text-[11px]">
+              {c.hero.imageFigureCode}
+            </span>
+          </figcaption>
+        </figure>
+      </div>
     </div>
   </div>
 </section>

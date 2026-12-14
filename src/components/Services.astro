@@ -1,171 +1,282 @@
 ---
-import { clientConfig } from '../data/client';
+import { clientConfig as c } from '../data/client';
 ---
 
-<section
-  id="services"
-  aria-labelledby="services-heading"
-  class="py-16 md:py-24 border-t border-white/[0.06] scroll-mt-20"
->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="reveal max-w-2xl">
-      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-        SIGNATURE PACKAGES
-      </p>
-      <h2
-        id="services-heading"
-        class="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F4F5]"
-      >
-        Precision Protection Packages
-      </h2>
-      <p class="mt-4 text-base sm:text-lg leading-relaxed text-[#A1A1AA]">
-        Engineered multi-stage paint correction, certified ceramic systems, and invisible impact protection tailored to your vehicle.
-      </p>
+<section id="packages" aria-labelledby="packages-heading" class="scroll-mt-20 bg-[#F6F6F4] py-20 md:py-28">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Section Header + Segmented Vehicle-Size Toggle -->
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-2xl">
+        <p class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#0369A1]">
+          {c.servicesSection.eyebrow}
+        </p>
+        <h2
+          id="packages-heading"
+          class="mt-3 font-display text-3xl font-bold tracking-[-0.03em] text-[#111315] sm:text-4xl"
+        >
+          {c.servicesSection.heading}
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-[#525866] sm:text-base">
+          {c.servicesSection.subheading}
+        </p>
+      </div>
+
+      <!-- Segmented Vehicle-Size Pill Toggle -->
+      <div class="flex flex-col gap-2 lg:items-end">
+        <span class="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#525866]">
+          Vehicle Class
+        </span>
+        <div
+          role="group"
+          aria-label="Vehicle size estimate selector"
+          data-size-toggle-group
+          class="inline-flex self-start rounded-[6px] border border-[#E2E4E8] bg-white p-1"
+        >
+          <button
+            type="button"
+            data-vehicle-toggle="sedan"
+            aria-pressed="true"
+            class="cursor-pointer rounded-[4px] border border-[#0284C7]/35 bg-[#E0F2FE] px-4 py-2 font-mono text-xs font-medium text-[#0369A1] transition-colors sm:px-5"
+          >
+            {c.servicesSection.sizeLabels.sedan}
+          </button>
+          <button
+            type="button"
+            data-vehicle-toggle="suv"
+            aria-pressed="false"
+            class="cursor-pointer rounded-[4px] border border-transparent bg-transparent px-4 py-2 font-mono text-xs font-medium text-[#525866] transition-colors hover:text-[#111315] sm:px-5"
+          >
+            {c.servicesSection.sizeLabels.suv}
+          </button>
+        </div>
+      </div>
     </div>
 
-    <div class="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-      {
-        clientConfig.services.map((service) => (
+    <!-- Swiss Hairline Spec Table / 3-Row Editorial Menu -->
+    <div class="mt-10 overflow-hidden rounded-[6px] border border-[#E2E4E8] bg-white">
+      <!-- Desktop Column Header Bar -->
+      <div
+        class="hidden grid-cols-12 border-b border-[#E2E4E8] bg-[#F6F6F4]/70 px-8 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#525866] lg:grid"
+        aria-hidden="true"
+      >
+        <div class="col-span-1">No.</div>
+        <div class="col-span-7">Package &amp; Scope</div>
+        <div class="col-span-4 text-right">Estimate &amp; Selection</div>
+      </div>
+
+      <div class="divide-y divide-[#E2E4E8]">
+        {c.services.map((pkg) => (
           <article
             class:list={[
-              'reveal relative flex h-full flex-col rounded-2xl p-7 sm:p-8 transition-colors duration-200',
-              service.featured
-                ? 'bg-[#121215] border border-accent/50 hover:bg-[#18181B] hover:border-accent/80'
-                : 'bg-[#121215] border border-white/[0.08] hover:bg-[#18181B] hover:border-white/[0.16]',
+              'grid grid-cols-1 gap-6 p-6 transition-colors hover:bg-[#FAFBF9] sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-8',
+              pkg.recommended && 'border-l-[3px] border-l-[#0284C7] pl-[21px] sm:pl-[29px]',
             ]}
           >
-            {service.featured && (
-              <div
-                class="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
-                aria-hidden="true"
-              >
-                <div class="h-0.5 w-full bg-accent" />
-              </div>
-            )}
-
-            {service.badge && (
-              <span class="font-display absolute -top-3 right-6 z-10 rounded-full bg-accent px-3 py-1 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap text-accent-text shadow-sm">
-                {service.badge}
+            <!-- Index -->
+            <div class="flex items-center justify-between lg:col-span-1 lg:block">
+              <span class="font-mono text-sm font-medium text-[#525866] tabular-nums">
+                {pkg.index}
               </span>
-            )}
+              {pkg.recommended && pkg.recommendedLabel && (
+                <span class="rounded-[3px] border border-[#0284C7]/25 bg-[#E0F2FE] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#0369A1] lg:hidden">
+                  {pkg.recommendedLabel}
+                </span>
+              )}
+            </div>
 
-            <div class="flex-1 pb-8">
-              <h3 class="text-xl font-bold tracking-tight text-[#F4F4F5]">
-                {service.name}
-              </h3>
+            <!-- Package Title, Description & Scope Tags -->
+            <div class="lg:col-span-7">
+              <div class="flex flex-wrap items-center gap-3">
+                <h3 class="font-display text-xl font-bold tracking-[-0.025em] text-[#111315] sm:text-2xl">
+                  {pkg.name}
+                </h3>
+                {pkg.recommended && pkg.recommendedLabel && (
+                  <span class="hidden rounded-[3px] border border-[#0284C7]/25 bg-[#E0F2FE] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#0369A1] lg:inline-flex">
+                    {pkg.recommendedLabel}
+                  </span>
+                )}
+              </div>
 
-              <p class="mt-4 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F4F4F5]">
-                {service.startingPrice}
+              <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#525866] sm:text-[15px]">
+                {pkg.summary}
               </p>
 
-              <p class="mt-3 text-sm leading-relaxed text-[#A1A1AA]">
-                {service.description}
-              </p>
-
-              <div class="my-6 h-px bg-white/[0.08]" aria-hidden="true" />
-
-              <ul class="space-y-3" role="list">
-                {service.features.map((feature) => (
-                  <li class="flex items-start gap-3 text-sm leading-snug text-zinc-300">
-                    <svg
-                      class="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M20 6 9 17l-5-5" />
-                    </svg>
-                    <span>{feature}</span>
+              <ul class="mt-4 flex flex-wrap gap-2" aria-label={`${pkg.name} included steps`}>
+                {pkg.highlights.map((item) => (
+                  <li class="rounded-[3px] border border-[#E2E4E8] bg-[#F6F6F4] px-2.5 py-1 font-mono text-[11px] text-[#111315]">
+                    {item}
                   </li>
                 ))}
               </ul>
             </div>
 
-            <a
-              href="#quote"
-              data-select-service={service.formValue}
-              class:list={[
-                'group/cta mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-center text-sm font-semibold transition-all duration-200',
-                service.featured
-                  ? 'border border-transparent bg-accent text-accent-text hover:brightness-110'
-                  : 'bg-[#18181B] border border-white/15 text-[#F4F4F5] hover:border-accent/60 hover:text-accent',
-              ]}
-            >
-              <span>{service.ctaText}</span>
-              <svg
-                class="h-4 w-4 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover/cta:translate-x-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
+            <!-- Dynamic Pricing + Select Action -->
+            <div class="flex flex-col gap-4 border-t border-[#E2E4E8] pt-5 sm:flex-row sm:items-center sm:justify-between lg:col-span-4 lg:flex-col lg:items-end lg:justify-center lg:border-t-0 lg:pt-0 lg:text-right">
+              <div>
+                <p
+                  data-service-price
+                  data-price-sedan={pkg.pricing.sedan}
+                  data-price-suv={pkg.pricing.suv}
+                  class="price-fade font-mono text-2xl font-medium tracking-tight text-[#111315] tabular-nums sm:text-[28px]"
+                >
+                  {pkg.pricing.sedan}
+                </p>
+                {pkg.pricing.sublabel ? (
+                  <p class="mt-1 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#0369A1]">
+                    {pkg.pricing.sublabel}
+                  </p>
+                ) : (
+                  <p
+                    data-size-caption
+                    class="mt-1 font-mono text-[11px] uppercase tracking-[0.1em] text-[#525866]"
+                  >
+                    {c.servicesSection.sizeLabels.sedan}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                data-select-package={pkg.formValue}
+                class:list={[
+                  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[4px] px-5 py-2.5 text-sm font-medium transition-colors',
+                  pkg.recommended
+                    ? 'bg-[#111315] text-white hover:bg-[#0369A1]'
+                    : 'border border-[#111315]/25 bg-white text-[#111315] hover:border-[#111315] hover:bg-[#111315] hover:text-white',
+                ]}
               >
-                <path d="M5 12h14" />
-                <path d="m13 6 6 6-6 6" />
-              </svg>
-            </a>
+                <span>{pkg.ctaText}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
           </article>
-        ))
-      }
+        ))}
+      </div>
+    </div>
+
+    <!-- Bottom Spec Footnote -->
+    <div class="mt-4 flex flex-col justify-between gap-2 font-mono text-[11px] text-[#525866] sm:flex-row sm:items-center">
+      <p>{c.servicesSection.disclaimer}</p>
+      <p class="sr-only" aria-live="polite" data-size-live>
+        Showing estimates for Coupe / Sedan.
+      </p>
     </div>
   </div>
 </section>
 
 <script>
-  const serviceTriggers = document.querySelectorAll<HTMLAnchorElement>('[data-select-service]');
+  const sizeButtons = document.querySelectorAll<HTMLButtonElement>('[data-vehicle-toggle]');
+  const priceNodes = document.querySelectorAll<HTMLElement>('[data-service-price]');
+  const captionNodes = document.querySelectorAll<HTMLElement>('[data-size-caption]');
+  const liveRegion = document.querySelector<HTMLElement>('[data-size-live]');
+  const sizeLabels: Record<string, string> = {
+    sedan: 'Coupe / Sedan',
+    suv: 'SUV / Truck',
+  };
 
-  serviceTriggers.forEach((trigger) => {
-    trigger.addEventListener('click', (event) => {
-      event.preventDefault();
+  let activeSize: 'sedan' | 'suv' = 'sedan';
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let fadeTimer: number | undefined;
 
-      const serviceValue = trigger.dataset.selectService;
-      const selectEl = document.getElementById('quote-service');
-      const quoteForm =
-        (selectEl instanceof HTMLSelectElement ? selectEl.closest('form') : null) ??
-        document.querySelector<HTMLFormElement>('#quote form');
+  const activeClasses = ['border-[#0284C7]/35', 'bg-[#E0F2FE]', 'text-[#0369A1]'];
+  const inactiveClasses = ['border-transparent', 'bg-transparent', 'text-[#525866]', 'hover:text-[#111315]'];
 
-      if (quoteForm) {
-        const isFormHidden =
-          quoteForm.hidden ||
-          quoteForm.classList.contains('hidden') ||
-          window.getComputedStyle(quoteForm).display === 'none';
+  const setVehicleSize = (size: 'sedan' | 'suv') => {
+    if (size === activeSize) return;
+    activeSize = size;
 
-        if (isFormHidden) {
-          const resetButton = document.querySelector<HTMLElement>('[data-quote-reset]');
-          resetButton?.click();
+    sizeButtons.forEach((btn) => {
+      const isSelected = btn.dataset.vehicleToggle === size;
+      btn.setAttribute('aria-pressed', String(isSelected));
+      activeClasses.forEach((cls) => btn.classList.toggle(cls, isSelected));
+      inactiveClasses.forEach((cls) => btn.classList.toggle(cls, !isSelected));
+    });
+
+    const applyText = () => {
+      priceNodes.forEach((node) => {
+        const nextPrice = size === 'suv' ? node.dataset.priceSuv : node.dataset.priceSedan;
+        if (nextPrice) node.textContent = nextPrice;
+        node.classList.remove('is-updating');
+      });
+      captionNodes.forEach((node) => {
+        node.textContent = sizeLabels[size];
+      });
+    };
+
+    if (prefersReducedMotion) {
+      applyText();
+    } else {
+      window.clearTimeout(fadeTimer);
+      priceNodes.forEach((node) => node.classList.add('is-updating'));
+      fadeTimer = window.setTimeout(applyText, 110);
+    }
+
+    const hiddenSize = document.querySelector<HTMLInputElement>('[data-quote-vehicle-size]');
+    if (hiddenSize) {
+      hiddenSize.value = sizeLabels[size];
+    }
+
+    const prefillBadge = document.querySelector<HTMLElement>('[data-quote-prefill-badge]');
+    if (prefillBadge && !prefillBadge.classList.contains('hidden')) {
+      prefillBadge.textContent = `SELECTED: ${sizeLabels[size].toUpperCase()}`;
+    }
+
+    if (liveRegion) {
+      liveRegion.textContent = `Showing estimates for ${sizeLabels[size]}.`;
+    }
+  };
+
+  sizeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetSize = btn.dataset.vehicleToggle === 'suv' ? 'suv' : 'sedan';
+      setVehicleSize(targetSize);
+    });
+  });
+
+  // Select Package -> smooth-scroll to quote form and pre-select the service
+  document.querySelectorAll<HTMLButtonElement>('[data-select-package]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pkgValue = btn.dataset.selectPackage;
+      const select = document.querySelector<HTMLSelectElement>('[data-quote-service]');
+      const hiddenSize = document.querySelector<HTMLInputElement>('[data-quote-vehicle-size]');
+      const prefillBadge = document.querySelector<HTMLElement>('[data-quote-prefill-badge]');
+      const quoteForm = document.querySelector<HTMLFormElement>('[data-quote-form]');
+      const successBox = document.querySelector<HTMLElement>('[data-quote-success]');
+
+      // If form was previously submitted in DEMO_MODE, restore it cleanly
+      if (quoteForm?.classList.contains('hidden') && successBox) {
+        successBox.classList.add('hidden');
+        quoteForm.classList.remove('hidden');
+      }
+
+      if (select && pkgValue) {
+        const match = Array.from(select.options).find((opt) => opt.value === pkgValue);
+        if (match) {
+          select.value = pkgValue;
+          select.removeAttribute('aria-invalid');
         }
       }
 
-      if (selectEl instanceof HTMLSelectElement && serviceValue) {
-        const matchingOption = Array.from(selectEl.options).find(
-          (option) =>
-            option.value === serviceValue ||
-            option.textContent?.trim().toLowerCase() === serviceValue.toLowerCase()
-        );
+      if (hiddenSize) {
+        hiddenSize.value = sizeLabels[activeSize];
+      }
 
-        if (matchingOption) {
-          selectEl.value = matchingOption.value;
-          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
-        }
+      if (prefillBadge && pkgValue) {
+        prefillBadge.textContent = `SELECTED: ${sizeLabels[activeSize].toUpperCase()}`;
+        prefillBadge.classList.remove('hidden');
       }
 
       const quoteSection = document.getElementById('quote');
       if (quoteSection) {
-        const prefersReducedMotion = window.matchMedia(
-          '(prefers-reduced-motion: reduce)'
-        ).matches;
-
         quoteSection.scrollIntoView({
           behavior: prefersReducedMotion ? 'auto' : 'smooth',
           block: 'start',
         });
       }
+
+      window.setTimeout(() => {
+        document.getElementById('quote-name')?.focus({ preventScroll: true });
+      }, 350);
     });
   });
 </script>

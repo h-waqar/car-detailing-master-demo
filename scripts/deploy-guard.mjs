@@ -7,6 +7,10 @@ const BRANCH_TO_WORKER = {
   'preview/g-werkz': 'g-werkz-detail',
   'preview/detail-doctor': 'detail-doctor',
   'preview/dgn-garage': 'dgn-garage',
+  'preview/demo-v2': 'demo-cardetailing-v2',
+  'preview/detail-doctor-v2': 'detail-doctor-v2',
+  'preview/g-werkz-v2': 'g-werkz-detail-v2',
+  'preview/dgn-garage-v2': 'dgn-garage-v2',
 };
 
 const run = (cmd) => execSync(cmd, { encoding: 'utf8' }).trim();
@@ -21,7 +25,14 @@ if (dirty) {
 const wrangler = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
 const expectedWorker = BRANCH_TO_WORKER[branch];
 
-if (expectedWorker && wrangler.name !== expectedWorker) {
+if (!expectedWorker) {
+  console.error(
+    `❌ Refusing to deploy from unmapped branch "${branch}". Switch to a registered branch (${Object.keys(BRANCH_TO_WORKER).join(', ')}).`
+  );
+  process.exit(1);
+}
+
+if (wrangler.name !== expectedWorker) {
   console.error(
     `❌ Branch/Worker mismatch: branch "${branch}" expects Worker "${expectedWorker}", but wrangler.jsonc targets "${wrangler.name}".`
   );

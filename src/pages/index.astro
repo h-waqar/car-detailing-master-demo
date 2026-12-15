@@ -1,437 +1,513 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import ShowcaseLayout from '../layouts/ShowcaseLayout.astro';
-import { craftPillars, focusFilters, projects, showcaseMeta } from '../data/projects';
+import {
+  THUMB_IMAGE_OPTS,
+  allProjects,
+  editionFilters,
+  engineeringStandards,
+  showcaseMeta,
+  v1Projects,
+  v2Projects,
+} from '../data/projects';
 
-const flagship = projects.find((p) => p.featured) ?? projects[0];
-const studioPlates = projects.filter((p) => p.slug !== flagship.slug);
+const pad2 = (n: number) => String(n).padStart(2, '0');
 
-const countFor = (filterId: (typeof focusFilters)[number]['id']) =>
-  filterId === 'all'
-    ? projects.length
-    : projects.filter((p) => p.focus.includes(filterId)).length;
+const countForEdition = (id: (typeof editionFilters)[number]['id']) =>
+  id === 'all' ? allProjects.length : allProjects.filter((p) => p.edition === id).length;
 
-const formatIndex = (n: number) => String(n).padStart(2, '0');
+const enrichedProjects = await Promise.all(
+  allProjects.map(async (p) => {
+    const fullHero = await getImage({
+      src: p.screenshot,
+      width: Math.min(p.screenshot.width, 1440),
+      format: 'webp',
+      quality: 86,
+    });
+    return { ...p, fullHeroSrc: fullHero.src };
+  })
+);
+
 const inquiryHref = `mailto:${showcaseMeta.contactEmail}?subject=${encodeURIComponent(
   'Custom Car Detailing Website Demo Request'
 )}&body=${encodeURIComponent(
   'Hi Hamza,\n\nShop Name:\nCity / State:\nMain Services (Ceramic / PPF / Wraps / Restoration):\nCurrent Website (if any):\n'
 )}`;
+
+const year = new Date().getFullYear();
 ---
 
-<ShowcaseLayout>
-  <!-- Compact Architectural Masthead -->
-  <header class="sticky top-0 z-40 border-b border-white/[0.08] bg-[#09090B]/95 backdrop-blur-sm">
+<ShowcaseLayout preloadHero={true}>
+  {/* Architectural Masthead */}
+  <header data-portal-header class="sticky top-0 z-40 border-b border-gallery-rule bg-gallery-wall/95 backdrop-blur-sm">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-      <a href="#top" class="group inline-flex items-center gap-3">
-        <span class="flex h-7 w-7 items-center justify-center rounded-[5px] border border-white/15 bg-[#111114]">
-          <span class="h-2.5 w-2.5 rotate-45 rounded-[1px] bg-[#C8A96A]"></span>
+      <a href="#top" class="inline-flex min-h-[44px] items-center gap-3 text-paper">
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center border border-brass/50 bg-gallery-mat">
+          <span class="h-2.5 w-2.5 rotate-45 bg-brass" aria-hidden="true"></span>
         </span>
         <span class="flex items-center gap-2.5">
-          <span class="font-display text-sm font-bold tracking-[0.04em] text-[#F5F5F3]">HWAQAR</span>
-          <span class="hidden h-3.5 w-px bg-white/15 sm:inline-block" aria-hidden="true"></span>
-          <span class="hidden font-mono text-[11px] uppercase tracking-[0.14em] text-[#A1A1AA] sm:inline-block">
-            Car Detailing Showcase
+          <span class="font-display text-sm font-bold tracking-[0.05em] text-paper">HWAQAR</span>
+          <span class="hidden h-3.5 w-px bg-gallery-rule sm:inline-block" aria-hidden="true"></span>
+          <span class="hidden font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-ash sm:inline-block">
+            Car Detailing Directory
           </span>
         </span>
       </a>
 
-      <nav aria-label="Primary" class="flex items-center gap-3 sm:gap-5">
+      <nav aria-label="Primary" class="hidden items-center gap-6 lg:flex">
+        <a href="#directory" class="inline-flex min-h-[44px] items-center text-sm text-ash transition-colors hover:text-paper">
+          Subdomain Directory
+        </a>
+        <a href="#standards" class="inline-flex min-h-[44px] items-center text-sm text-ash transition-colors hover:text-paper">
+          Architecture
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-2.5 sm:gap-3">
         <a
           href={showcaseMeta.portfolioUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="hidden font-mono text-xs text-[#A1A1AA] transition-colors hover:text-[#F5F5F3] sm:inline-flex sm:items-center sm:gap-1"
+          class="hidden min-h-[44px] items-center gap-1 px-2 font-mono text-xs text-ash transition-colors hover:text-paper md:inline-flex"
         >
           <span>hwaqar.me</span>
           <span aria-hidden="true">&#8599;</span>
+          <span class="sr-only"> (opens in a new tab)</span>
         </a>
+
         <a
           href={inquiryHref}
-          class="inline-flex items-center justify-center rounded-md border border-[#C8A96A]/60 bg-[#C8A96A] px-3.5 py-2 text-xs font-semibold text-[#09090B] transition-colors hover:bg-[#D5B97E] sm:px-4 sm:text-[13px]"
+          class="focus-on-brass hidden min-h-[44px] items-center justify-center bg-brass px-4 py-2 text-xs font-semibold text-gallery-wall transition-colors hover:bg-brass-hover sm:inline-flex sm:text-[0.8125rem]"
         >
           Request Custom Demo
         </a>
+
+        <button
+          type="button"
+          data-portal-menu-toggle
+          aria-expanded="false"
+          aria-controls="portal-mobile-drawer"
+          aria-label="Open navigation menu"
+          class="inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-gallery-edge bg-gallery-mat text-paper transition-colors hover:border-brass lg:hidden"
+        >
+          <svg data-portal-open class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg data-portal-close class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    {/* Mobile & Tablet Navigation Drawer */}
+    <div
+      id="portal-mobile-drawer"
+      data-portal-drawer
+      class="hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-gallery-rule bg-gallery-mat px-4 py-4 sm:px-6 lg:hidden"
+    >
+      <nav aria-label="Mobile" class="flex flex-col divide-y divide-gallery-rule">
+        <a href="#directory" data-portal-mobile-link class="flex min-h-[44px] items-center py-2 font-display text-base font-bold text-paper hover:text-brass">
+          Subdomain Directory ({pad2(allProjects.length)})
+        </a>
+        <a href="#standards" data-portal-mobile-link class="flex min-h-[44px] items-center py-2 font-display text-base font-bold text-paper hover:text-brass">
+          Architecture &amp; Standards
+        </a>
+        <a
+          href={showcaseMeta.portfolioUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-portal-mobile-link
+          class="flex min-h-[44px] items-center justify-between py-2 font-mono text-xs text-ash hover:text-paper"
+        >
+          <span>hwaqar.me</span>
+          <span aria-hidden="true">&#8599;</span>
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
       </nav>
+      <div class="mt-4 border-t border-gallery-rule pt-4 sm:hidden">
+        <a
+          href={inquiryHref}
+          data-portal-mobile-link
+          class="focus-on-brass inline-flex min-h-[46px] w-full items-center justify-center bg-brass px-4 py-2.5 text-sm font-semibold text-gallery-wall hover:bg-brass-hover"
+        >
+          Request Custom Demo
+        </a>
+      </div>
     </div>
   </header>
 
-  <main id="main-content">
-    <!-- Tight Editorial Masthead (Flagship cuts directly into the initial viewport) -->
-    <section id="top" class="border-b border-white/[0.08]">
-      <div class="mx-auto max-w-7xl px-4 pt-10 pb-8 sm:px-6 sm:pt-14 sm:pb-10 lg:px-8 lg:pt-16 lg:pb-12">
-        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
-          <div class="lg:col-span-8">
-            <p class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#C8A96A]">
-              <span class="h-1.5 w-1.5 rounded-full bg-[#C8A96A]" aria-hidden="true"></span>
-              <span>Auto Detailing Websites &middot; Live Demo Exhibition</span>
+  <main id="main-content" tabindex="-1" class="focus:outline-none">
+    {/* Compact Directory Masthead */}
+    <section id="top" class="border-b border-gallery-rule bg-gallery-wall">
+      <div class="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
+        <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div class="max-w-3xl">
+            <p class="inline-flex items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-brass">
+              <span class="h-1.5 w-1.5 shrink-0 bg-brass" aria-hidden="true"></span>
+              <span>cardetailing.hwaqar.me &middot; Live Subdomain Directory</span>
             </p>
-            <h1 class="mt-4 font-display text-4xl font-bold leading-[1.04] tracking-[-0.03em] text-[#F5F5F3] sm:text-5xl lg:text-[56px]">
-              The same trade. Four distinct rooms.
+            <h1 class="mt-2.5 font-display text-3xl font-bold leading-[1.06] tracking-[-0.025em] text-paper sm:text-5xl">
+              Car Detailing Subdomains
             </h1>
-            <p class="mt-4 max-w-2xl text-base leading-relaxed text-[#A1A1AA] sm:text-[17px]">
-              Four live automotive detailing builds—each crafted with its own visual direction, mobile-first booking flow, and sub-second Cloudflare edge delivery.
+            <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-ash sm:text-base">
+              Quick-navigation hyperlink table for all eight live sites in our automotive detailing category—rendered hero previews for the four rebuilt v2 systems alongside hero photography for all four v1 originals.
             </p>
           </div>
 
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center lg:col-span-4 lg:justify-end">
-            <a
-              href="#exhibition"
-              class="inline-flex items-center justify-center gap-2 rounded-md border border-white/15 bg-[#111114] px-4 py-2.5 text-sm font-medium text-[#F5F5F3] transition-colors hover:border-[#C8A96A]/50"
-            >
-              <span>Browse Live Demos</span>
-              <span aria-hidden="true">&darr;</span>
-            </a>
-            <a
-              href={showcaseMeta.portfolioUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2.5 font-mono text-xs text-[#A1A1AA] transition-colors hover:text-[#F5F5F3]"
-            >
-              <span>Developer Portfolio</span>
-              <span aria-hidden="true">&#8599;</span>
-            </a>
-          </div>
+          <dl class="grid shrink-0 grid-cols-3 gap-4 border-t border-gallery-rule pt-4 sm:gap-8 lg:border-t-0 lg:pt-0">
+            <div>
+              <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-ash">Live Sites</dt>
+              <dd class="mt-0.5 font-mono text-sm font-medium text-paper tabular-nums">{pad2(allProjects.length)} Active</dd>
+            </div>
+            <div>
+              <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-ash">v2 Systems</dt>
+              <dd class="mt-0.5 font-mono text-sm font-medium text-brass tabular-nums">{pad2(v2Projects.length)} Distinct</dd>
+            </div>
+            <div>
+              <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-ash">v1 Edition</dt>
+              <dd class="mt-0.5 font-mono text-sm font-medium text-paper tabular-nums">{pad2(v1Projects.length)} Originals</dd>
+            </div>
+          </dl>
         </div>
-
-        <!-- Compact Proof Strip -->
-        <dl class="mt-8 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-6 sm:grid-cols-4">
-          <div>
-            <dt class="font-mono text-[11px] uppercase tracking-[0.12em] text-[#71717A]">Live Builds</dt>
-            <dd class="mt-1 font-mono text-sm font-medium text-[#F5F5F3]">{formatIndex(projects.length)} Active Subdomains</dd>
-          </div>
-          <div>
-            <dt class="font-mono text-[11px] uppercase tracking-[0.12em] text-[#71717A]">Range</dt>
-            <dd class="mt-1 font-mono text-sm font-medium text-[#F5F5F3]">04 Distinct Aesthetics</dd>
-          </div>
-          <div>
-            <dt class="font-mono text-[11px] uppercase tracking-[0.12em] text-[#71717A]">Stack</dt>
-            <dd class="mt-1 font-mono text-sm font-medium text-[#F5F5F3]">Astro 5 &middot; Edge Static</dd>
-          </div>
-          <div>
-            <dt class="font-mono text-[11px] uppercase tracking-[0.12em] text-[#71717A]">Ownership</dt>
-            <dd class="mt-1 font-mono text-sm font-medium text-[#F5F5F3]">Client-Owned Cloudflare</dd>
-          </div>
-        </dl>
       </div>
     </section>
 
-    <!-- Curated Exhibition Section -->
-    <section id="exhibition" aria-labelledby="exhibition-heading" class="py-10 sm:py-14 lg:py-16">
+    {/* Primary Centerpiece: Single-Bar Edition Filter + Hyperlink Directory Table */}
+    <section id="directory" aria-labelledby="directory-heading" class="scroll-mt-20 py-8 sm:py-11">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col gap-4 border-b border-white/[0.08] pb-6 md:flex-row md:items-center md:justify-between">
+        <div class="flex flex-col gap-4 pb-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h2 id="exhibition-heading" class="font-display text-xl font-semibold tracking-tight text-[#F5F5F3] sm:text-2xl">
-              Live Project Index
+            <h2 id="directory-heading" class="font-display text-2xl font-bold tracking-tight text-paper">
+              All Live Subdomains
             </h2>
-            <p class="mt-1 font-mono text-xs text-[#71717A]">
-              Showing <span id="filter-count" aria-live="polite" class="text-[#F5F5F3]">{formatIndex(projects.length)}</span> of {formatIndex(projects.length)} live automotive detailing builds
+            <p role="status" aria-live="polite" aria-atomic="true" class="mt-1 font-mono text-xs text-ash tabular-nums">
+              Showing <span id="dir-count" class="text-paper">{pad2(allProjects.length)}</span> of {pad2(allProjects.length)} live subdomains
+              <span id="dir-filter-desc" class="sr-only"> (All Subdomains)</span>
             </p>
           </div>
 
-          <noscript>
-            <style>
-              .showcase-filters {
-                display: none !important;
-              }
-            </style>
-          </noscript>
-
-          <div class="showcase-filters flex items-center gap-2 overflow-x-auto pb-1 md:pb-0" role="group" aria-label="Filter projects by focus">
-            {focusFilters.map((filter) => (
+          <div class="showcase-filters flex flex-wrap items-center gap-2" role="group" aria-label="Filter subdomains by edition">
+            {editionFilters.map((f) => (
               <button
                 type="button"
-                data-filter={filter.id}
-                aria-pressed={filter.id === 'all' ? 'true' : 'false'}
-                class="filter-pill inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-md border border-white/10 bg-[#111114] px-3.5 py-2 font-mono text-xs text-[#A1A1AA] transition-colors hover:border-white/25 hover:text-[#F5F5F3]"
+                data-edition-filter={f.id}
+                data-filter-label={f.label}
+                aria-pressed={f.id === 'all' ? 'true' : 'false'}
+                class="filter-pill inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 border border-gallery-edge bg-gallery-mat px-3.5 py-2 font-mono text-xs text-ash transition-colors hover:border-brass hover:text-paper"
               >
-                <span>{filter.label}</span>
-                <span class="text-[#71717A]">{formatIndex(countFor(filter.id))}</span>
+                <span>{f.label}</span>
+                <span class="filter-count text-brass tabular-nums">{pad2(countForEdition(f.id))}</span>
               </button>
             ))}
           </div>
         </div>
 
-        <!-- Study 01: Full-Width Flagship Plate -->
-        <article
-          data-project={flagship.slug}
-          data-focus={flagship.focus.join(' ')}
-          class="plate-card group mt-8 overflow-hidden rounded-xl border border-white/[0.10] bg-[#111114] hover:border-[#C8A96A]/45"
-        >
-          <div class="grid grid-cols-1 lg:grid-cols-12">
-            <!-- Flagship Visual Plate -->
-            <a
-              href={flagship.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Open ${flagship.name} live demo in a new tab`}
-              class="relative block aspect-[16/10] overflow-hidden border-b border-white/[0.08] bg-[#09090B] lg:col-span-7 lg:aspect-auto lg:min-h-[420px] lg:border-r lg:border-b-0"
-            >
-              <Image
-                src={flagship.screenshot}
-                alt={flagship.screenshotAlt}
-                widths={[768, 1280, 1600]}
-                sizes="(min-width: 1024px) 58vw, 100vw"
-                format="webp"
-                quality={84}
-                loading="eager"
-                fetchpriority="high"
-                decoding="sync"
-                style={`object-position: ${flagship.objectPosition ?? 'center center'};`}
-                class="plate-media h-full w-full object-cover"
-              />
-              <div class="pointer-events-none absolute top-4 left-4 inline-flex items-center gap-2 rounded-md border border-white/15 bg-[#09090B]/90 px-2.5 py-1 font-mono text-[11px] text-[#F5F5F3]">
-                <span class="text-[#C8A96A]">STUDY {flagship.no}</span>
-                <span class="text-white/25">&middot;</span>
-                <span>FLAGSHIP TEMPLATE</span>
-              </div>
-            </a>
-
-            <!-- Flagship Dossier -->
-            <div class="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="inline-flex items-center gap-2 rounded-md border border-white/10 bg-[#09090B] px-2.5 py-1 font-mono text-[11px] text-[#A1A1AA]">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-                    <span>{flagship.hostname}</span>
-                  </span>
-
-                  <span class="inline-flex items-center gap-1.5" aria-label={`Palette: ${flagship.theme.swatches.join(', ')}`}>
-                    {flagship.theme.swatches.map((hex) => (
-                      <span
-                        class="h-3.5 w-3.5 rounded-[3px] border border-white/20"
-                        style={`background-color: ${hex};`}
-                        title={hex}
-                      ></span>
-                    ))}
-                  </span>
-                </div>
-
-                <p class="mt-5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C8A96A]">
-                  {flagship.theme.label} &middot; {flagship.city}, {flagship.state}
-                </p>
-
-                <h3 class="mt-2 font-display text-2xl font-bold tracking-tight text-[#F5F5F3] sm:text-3xl">
-                  {flagship.name}
-                </h3>
-
-                <p class="mt-3 text-sm leading-relaxed text-[#A1A1AA] sm:text-[15px]">
-                  {flagship.positioning}
-                </p>
-
-                <ul class="mt-6 space-y-2 border-t border-white/[0.08] pt-5 text-xs text-[#D4D4D8]">
-                  {flagship.capabilities.map((cap) => (
-                    <li class="flex items-center gap-2.5">
-                      <span class="h-1 w-1 shrink-0 rounded-full bg-[#C8A96A]" aria-hidden="true"></span>
-                      <span>{cap}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div class="mt-7 flex flex-col gap-3 border-t border-white/[0.08] pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <p class="font-mono text-[11px] text-[#71717A]">{flagship.proof}</p>
-                <a
-                  href={flagship.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center justify-center gap-2 rounded-md border border-[#C8A96A]/60 bg-[#C8A96A] px-4 py-2.5 text-xs font-semibold text-[#09090B] transition-colors hover:bg-[#D5B97E]"
-                >
-                  <span>Open Live Site</span>
-                  <span aria-hidden="true">&#8599;</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Studies 02–04: Studio Plates Grid -->
-        <div id="studio-grid" class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {studioPlates.map((project) => (
-            <article
-              data-project={project.slug}
-              data-focus={project.focus.join(' ')}
-              class="plate-card group flex flex-col overflow-hidden rounded-xl border border-white/[0.10] bg-[#111114] hover:border-[#C8A96A]/45"
-            >
-              <!-- Card Header Metadata (readable before image on mobile too) -->
-              <div class="flex items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-3.5">
-                <div class="flex min-w-0 items-center gap-2.5">
-                  <span class="font-mono text-xs font-medium text-[#C8A96A]">{project.no}</span>
-                  <span class="truncate font-mono text-[11px] uppercase tracking-[0.1em] text-[#A1A1AA]">
-                    {project.city}, {project.state}
-                  </span>
-                </div>
-                <span class="inline-flex shrink-0 items-center gap-1.5" aria-label={`Palette: ${project.theme.swatches.join(', ')}`}>
-                  {project.theme.swatches.map((hex) => (
-                    <span
-                      class="h-3 w-3 rounded-[2px] border border-white/20"
-                      style={`background-color: ${hex};`}
-                      title={hex}
-                    ></span>
-                  ))}
-                </span>
-              </div>
-
-              <!-- 16:10 Hairline Visual Plate -->
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open ${project.name} live demo in a new tab`}
-                class="relative block aspect-[16/10] overflow-hidden border-b border-white/[0.08] bg-[#09090B]"
-              >
-                <Image
-                  src={project.screenshot}
-                  alt={project.screenshotAlt}
-                  widths={[640, 1024]}
-                  sizes="(min-width: 1024px) 31vw, (min-width: 768px) 46vw, 100vw"
-                  format="webp"
-                  quality={82}
-                  loading="lazy"
-                  decoding="async"
-                  style={`object-position: ${project.objectPosition ?? 'center center'};`}
-                  class="plate-media h-full w-full object-cover"
-                />
-                <span
-                  class:list={[
-                    'pointer-events-none absolute top-3 right-3 rounded border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em]',
-                    project.theme.mode === 'light'
-                      ? 'border-[#111315]/20 bg-[#F6F6F4]/95 text-[#111315]'
-                      : 'border-white/15 bg-[#09090B]/90 text-[#F5F5F3]',
-                  ]}
-                >
-                  {project.theme.label}
-                </span>
-              </a>
-
-              <!-- Studio Body -->
-              <div class="flex flex-1 flex-col justify-between p-5">
-                <div>
-                  <div class="inline-flex max-w-full items-center gap-1.5 rounded border border-white/[0.08] bg-[#09090B] px-2 py-1 font-mono text-[11px] text-[#A1A1AA]">
-                    <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden="true"></span>
-                    <span class="truncate">{project.hostname}</span>
-                  </div>
-
-                  <h3 class="mt-3.5 font-display text-xl font-bold tracking-tight text-[#F5F5F3]">
-                    {project.name}
-                  </h3>
-
-                  <p class="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
-                    {project.positioning}
-                  </p>
-
-                  <p class="mt-4 font-mono text-[11px] leading-relaxed text-[#71717A]">
-                    {project.capabilities.join(' · ')}
-                  </p>
-                </div>
-
-                <div class="mt-6 flex items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
-                  <span class="font-mono text-[11px] text-[#A1A1AA]">{project.proof}</span>
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-medium text-[#C8A96A] transition-colors hover:text-[#F5F5F3]"
-                  >
-                    <span>View Live</span>
-                    <span aria-hidden="true">&#8599;</span>
-                  </a>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <!-- Empty Filter Fallback -->
-        <div id="filter-empty" hidden class="mt-8 rounded-xl border border-white/10 bg-[#111114] p-8 text-center">
-          <p class="text-sm text-[#A1A1AA]">No projects match this filter yet.</p>
-          <button
-            type="button"
-            id="filter-reset"
-            class="mt-4 cursor-pointer rounded-md border border-white/15 px-4 py-2 font-mono text-xs text-[#F5F5F3] hover:border-[#C8A96A]/50"
+        {/* Desktop Hyperlink Table (>= 1024px: Zero Cramping, Subdomain Immediately Beside Studio) */}
+        <div class="hidden border border-gallery-rule bg-gallery-mat lg:block">
+          <div
+            role="region"
+            aria-label="Car detailing live subdomains hyperlink table"
+            tabindex="0"
+            class="overflow-x-auto"
           >
-            Reset Filter
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Craft & Isolated Architecture Strip -->
-    <section aria-labelledby="craft-heading" class="border-t border-white/[0.08] py-14 sm:py-20">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-2xl">
-          <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#C8A96A]">Engineering Standard</p>
-          <h2 id="craft-heading" class="mt-2 font-display text-2xl font-bold tracking-tight text-[#F5F5F3] sm:text-3xl">
-            What every detailing build shares under the hood
-          </h2>
-        </div>
-
-        <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {craftPillars.map((pillar) => (
-            <div class="rounded-lg border border-white/[0.08] bg-[#111114] p-5">
-              <p class="font-mono text-xs text-[#C8A96A]">{pillar.no}</p>
-              <h3 class="mt-3 font-display text-base font-semibold text-[#F5F5F3]">{pillar.title}</h3>
-              <p class="mt-2 text-sm leading-relaxed text-[#A1A1AA]">{pillar.body}</p>
-            </div>
-          ))}
-        </div>
-
-        <!-- Collapsible Build & Branch Registry for Technical Reviewers -->
-        <details class="mt-8 rounded-lg border border-white/[0.08] bg-[#111114]">
-          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-mono text-xs text-[#A1A1AA] hover:text-[#F5F5F3]">
-            <span>Project Isolation Registry (Branch &rarr; Worker &rarr; Subdomain)</span>
-            <span class="text-[#C8A96A]" aria-hidden="true">+</span>
-          </summary>
-          <div class="overflow-x-auto border-t border-white/[0.08] px-5 py-4">
-            <table class="w-full min-w-[540px] text-left font-mono text-xs">
+            <table class="w-full border-collapse text-left">
+              <caption class="sr-only">
+                Directory of all v2 and v1 Car Detailing subdomains with hero previews, design systems, and live hyperlinks
+              </caption>
               <thead>
-                <tr class="border-b border-white/[0.08] text-[#71717A]">
-                  <th class="pb-2.5 pr-4 font-medium">Project</th>
-                  <th class="pb-2.5 pr-4 font-medium">Git Branch</th>
-                  <th class="pb-2.5 pr-4 font-medium">Cloudflare Worker</th>
-                  <th class="pb-2.5 font-medium">Live Hostname</th>
+                <tr class="border-b border-gallery-rule bg-gallery-recess font-mono text-[0.6875rem] uppercase tracking-[0.11em] text-ash">
+                  <th scope="col" class="w-[188px] px-4 py-3 font-medium">Hero Preview</th>
+                  <th scope="col" class="px-3.5 py-3 font-medium">Edition</th>
+                  <th scope="col" class="px-4 py-3 font-medium">Studio &amp; System</th>
+                  <th scope="col" class="px-4 py-3 font-medium">Live Subdomain</th>
+                  <th scope="col" class="hidden px-4 py-3 font-medium xl:table-cell">Branch &amp; Worker</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-white/[0.06] text-[#D4D4D8]">
-                <tr>
-                  <td class="py-2.5 pr-4 text-[#C8A96A]">Category Showcase</td>
-                  <td class="py-2.5 pr-4">main</td>
-                  <td class="py-2.5 pr-4">cardetailing</td>
-                  <td class="py-2.5">cardetailing.hwaqar.me</td>
-                </tr>
-                {projects.map((p) => (
-                  <tr>
-                    <td class="py-2.5 pr-4">{p.name}</td>
-                    <td class="py-2.5 pr-4">{p.branch}</td>
-                    <td class="py-2.5 pr-4">{p.worker}</td>
-                    <td class="py-2.5">{p.hostname}</td>
-                  </tr>
-                ))}
+              <tbody class="divide-y divide-gallery-rule">
+                {enrichedProjects.map((project, idx) => {
+                  const isLead = idx === 0;
+                  const isAboveFold = idx < 4;
+                  return (
+                    <tr
+                      data-dir-row={project.slug}
+                      data-edition={project.edition}
+                      class="transition-colors hover:bg-gallery-recess/60"
+                    >
+                      {/* Hero Preview Thumbnail (WCAG 2.5.3 "Zoom" label matches visible badge) */}
+                      <td class="px-4 py-3 align-middle">
+                        <button
+                          type="button"
+                          data-preview-btn
+                          data-preview-slug={project.slug}
+                          data-preview-src={project.fullHeroSrc}
+                          data-preview-alt={project.screenshotAlt}
+                          data-preview-title={`${project.name} (${project.edition.toUpperCase()}) — ${project.city}, ${project.state}`}
+                          data-preview-meta={`${project.previewKind} · ${project.theme.label} · ${project.typography}`}
+                          data-preview-url={project.url}
+                          data-preview-host={project.hostname}
+                          aria-label={`Zoom hero preview for ${project.name} ${project.edition.toUpperCase()}`}
+                          class="thumb-trigger group relative block w-[156px] cursor-pointer overflow-hidden border border-gallery-edge bg-gallery-recess text-left transition-colors hover:border-brass"
+                        >
+                          <div class="aspect-[3/2] w-full overflow-hidden">
+                            <Image
+                              src={project.screenshot}
+                              alt=""
+                              widths={THUMB_IMAGE_OPTS.widths}
+                              sizes={THUMB_IMAGE_OPTS.sizes}
+                              format={THUMB_IMAGE_OPTS.format}
+                              quality={THUMB_IMAGE_OPTS.quality}
+                              loading={isAboveFold ? 'eager' : 'lazy'}
+                              fetchpriority={isLead ? 'high' : undefined}
+                              decoding={isLead ? 'sync' : 'async'}
+                              style={project.objectPosition ? `object-position: ${project.objectPosition};` : undefined}
+                              class="thumb-media h-full w-full object-cover object-top"
+                            />
+                          </div>
+                          <span
+                            aria-hidden="true"
+                            class="preview-zoom-hint pointer-events-none absolute right-1.5 bottom-1.5 border border-gallery-edge bg-gallery-recess px-1.5 py-0.5 font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-paper transition-colors group-hover:border-brass group-hover:text-brass"
+                          >
+                            Zoom
+                          </span>
+                        </button>
+                      </td>
+
+                      {/* Edition Badge */}
+                      <td class="whitespace-nowrap px-3.5 py-3 align-middle font-mono text-xs">
+                        <span
+                          class:list={[
+                            'inline-block border px-2 py-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.1em]',
+                            project.edition === 'v2'
+                              ? 'border-brass/60 bg-brass-tint text-brass'
+                              : 'border-gallery-edge bg-gallery-recess text-ash',
+                          ]}
+                        >
+                          {project.edition}
+                        </span>
+                      </td>
+
+                      {/* Concise Row Header: Studio, Location, Design System & Feature */}
+                      <th scope="row" class="px-4 py-3 align-middle font-normal">
+                        <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                          <span class="font-display text-base font-bold text-paper">{project.name}</span>
+                          <span class="font-mono text-[0.6875rem] text-ash">
+                            {project.city}, {project.state}
+                          </span>
+                        </div>
+                        <div class="mt-1 flex flex-wrap items-center gap-2">
+                          <span aria-hidden="true" class="inline-flex shrink-0 items-center gap-1">
+                            {project.theme.swatches.map((hex) => (
+                              <span
+                                class="h-3 w-3 border border-gallery-edge"
+                                style={`background-color: ${hex};`}
+                              ></span>
+                            ))}
+                          </span>
+                          <span class="font-mono text-[0.6875rem] text-brass">{project.theme.label}</span>
+                        </div>
+                        <p class="mt-1 text-xs text-ash">
+                          {project.signatureFeature}
+                        </p>
+                      </th>
+
+                      {/* Primary Live Subdomain Hyperlink (Consistent Emerald Live Dot, Restrained Brass Discipline) */}
+                      <td class="whitespace-nowrap px-4 py-3 align-middle">
+                        <a
+                          href={project.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class:list={[
+                            'inline-flex min-h-[44px] items-center justify-between gap-2.5 px-3.5 py-2 font-mono text-xs font-medium transition-colors',
+                            project.edition === 'v2'
+                              ? 'border border-brass/70 bg-brass-tint text-brass hover:bg-brass hover:text-gallery-wall'
+                              : 'border border-gallery-edge bg-gallery-recess text-paper hover:border-brass hover:text-brass',
+                          ]}
+                        >
+                          <span class="inline-flex items-center gap-2">
+                            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-live" aria-hidden="true"></span>
+                            <span>{project.hostname}</span>
+                          </span>
+                          <span aria-hidden="true">&#8599;</span>
+                          <span class="sr-only"> ({project.name} {project.edition}, opens in a new tab)</span>
+                        </a>
+                      </td>
+
+                      {/* Secondary Technical Column: Git Branch & Cloudflare Worker */}
+                      <td class="hidden whitespace-nowrap px-4 py-3 align-middle font-mono text-[0.6875rem] xl:table-cell">
+                        <p class="text-paper">{project.branch}</p>
+                        <p class="mt-0.5 text-ash">{project.worker}</p>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-        </details>
+
+          {/* Non-Tabular Root Index Footer Bar (Avoids colspan ghost columns across breakpoints) */}
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-gallery-rule bg-gallery-recess px-4 py-3 font-mono text-[0.6875rem] text-ash">
+            <span>
+              Root Index: <strong class="font-medium text-brass">cardetailing.hwaqar.me</strong> &middot; Branch: <span class="text-paper">main</span> &middot; Worker: <span class="text-paper">cardetailing</span>
+            </span>
+            <span class="preview-zoom-hint">Click any Hero Preview thumbnail to zoom full-size</span>
+          </div>
+        </div>
+
+        {/* Mobile & Tablet Compact Tabular Row Ledger (< 1024px: Zero Horizontal Overflow at 320px–1023px) */}
+        <div class="border border-gallery-rule bg-gallery-mat lg:hidden">
+          <div
+            aria-hidden="true"
+            class="flex items-center justify-between border-b border-gallery-rule bg-gallery-recess px-3.5 py-2.5 font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-ash"
+          >
+            <span>Preview &amp; Studio</span>
+            <span>Edition</span>
+          </div>
+
+          <ul aria-label="Car detailing live subdomains" class="divide-y divide-gallery-rule">
+            {enrichedProjects.map((project, idx) => (
+              <li
+                data-dir-mobile-row={project.slug}
+                data-edition={project.edition}
+                class="p-3.5"
+              >
+                <div class="flex items-start gap-3">
+                  <button
+                    type="button"
+                    data-preview-btn
+                    data-preview-slug={project.slug}
+                    data-preview-src={project.fullHeroSrc}
+                    data-preview-alt={project.screenshotAlt}
+                    data-preview-title={`${project.name} (${project.edition.toUpperCase()}) — ${project.city}, ${project.state}`}
+                    data-preview-meta={`${project.previewKind} · ${project.theme.label} · ${project.typography}`}
+                    data-preview-url={project.url}
+                    data-preview-host={project.hostname}
+                    aria-label={`Zoom hero preview for ${project.name} ${project.edition.toUpperCase()}`}
+                    class="thumb-trigger group relative w-[104px] shrink-0 cursor-pointer overflow-hidden border border-gallery-edge bg-gallery-recess text-left transition-colors hover:border-brass"
+                  >
+                    <div class="aspect-[3/2] w-full overflow-hidden">
+                      <Image
+                        src={project.screenshot}
+                        alt=""
+                        widths={THUMB_IMAGE_OPTS.widths}
+                        sizes={THUMB_IMAGE_OPTS.sizes}
+                        format={THUMB_IMAGE_OPTS.format}
+                        quality={THUMB_IMAGE_OPTS.quality}
+                        loading={idx < 4 ? 'eager' : 'lazy'}
+                        fetchpriority={idx === 0 ? 'high' : undefined}
+                        decoding="async"
+                        style={project.objectPosition ? `object-position: ${project.objectPosition};` : undefined}
+                        class="thumb-media h-full w-full object-cover object-top"
+                      />
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      class="preview-zoom-hint pointer-events-none absolute right-1 bottom-1 border border-gallery-edge bg-gallery-recess px-1 py-0.5 font-mono text-[0.6875rem] leading-none uppercase text-paper"
+                    >
+                      Zoom
+                    </span>
+                  </button>
+
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <h3 class="font-display text-base font-bold leading-tight text-paper">{project.name}</h3>
+                        <p class="mt-0.5 font-mono text-[0.6875rem] text-ash">
+                          {project.city}, {project.state}
+                        </p>
+                      </div>
+                      <span
+                        class:list={[
+                          'shrink-0 border px-1.5 py-0.5 font-mono text-[0.6875rem] uppercase tracking-[0.08em]',
+                          project.edition === 'v2'
+                            ? 'border-brass/60 bg-brass-tint text-brass'
+                            : 'border-gallery-edge bg-gallery-recess text-ash',
+                        ]}
+                      >
+                        {project.edition}
+                      </span>
+                    </div>
+                    <p class="mt-1 font-mono text-[0.6875rem] text-brass">{project.theme.label}</p>
+                    <p class="mt-0.5 text-xs text-ash">{project.signatureFeature}</p>
+                  </div>
+                </div>
+
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class:list={[
+                    'mt-3 inline-flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2 font-mono text-xs font-medium transition-colors',
+                    project.edition === 'v2'
+                      ? 'border border-brass/70 bg-brass-tint text-brass hover:bg-brass hover:text-gallery-wall'
+                      : 'border border-gallery-edge bg-gallery-recess text-paper hover:border-brass hover:text-brass',
+                  ]}
+                >
+                  <span class="inline-flex min-w-0 items-center gap-2">
+                    <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-live" aria-hidden="true"></span>
+                    <span class="break-all">{project.hostname}</span>
+                  </span>
+                  <span class="shrink-0" aria-hidden="true">&#8599;</span>
+                  <span class="sr-only"> ({project.name} {project.edition}, opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div class="flex flex-col gap-1 border-t border-gallery-rule bg-gallery-recess px-3.5 py-3 font-mono text-[0.6875rem] text-ash">
+            <span>
+              Root Index: <strong class="font-medium text-brass">cardetailing.hwaqar.me</strong> &middot; main &middot; Worker: cardetailing
+            </span>
+            <span class="preview-zoom-hint">Tap any thumbnail to inspect full-size preview</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Closing Conversion Band -->
-    <section aria-labelledby="cta-heading" class="border-t border-white/[0.08] bg-[#111114] py-16 sm:py-20">
+    {/* Compact 3-Column Architecture Strip */}
+    <section id="standards" aria-labelledby="standards-heading" class="scroll-mt-20 border-t border-gallery-rule bg-gallery-recess py-12 sm:py-14">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-brass">
+            Architecture
+          </p>
+          <h2 id="standards-heading" class="mt-1.5 font-display text-2xl font-bold tracking-tight text-paper sm:text-3xl">
+            Isolated Static Builds Under Every Subdomain
+          </h2>
+        </div>
+
+        <div class="mt-7 grid grid-cols-1 gap-px border border-gallery-rule bg-gallery-rule md:grid-cols-3">
+          {engineeringStandards.map((item) => (
+            <div class="bg-gallery-mat p-6">
+              <p class="font-mono text-xs text-brass">{item.no}</p>
+              <h3 class="mt-2.5 font-display text-base font-bold text-paper">{item.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-ash">{item.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* Closing Custom Demo CTA Band */}
+    <section aria-labelledby="cta-heading" class="border-t border-gallery-rule bg-gallery-mat py-14 sm:py-16">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
           <div class="max-w-2xl">
-            <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#C8A96A]">Study No. {formatIndex(projects.length + 1)}</p>
-            <h2 id="cta-heading" class="mt-2 font-display text-3xl font-bold tracking-tight text-[#F5F5F3] sm:text-4xl">
-              Want a custom preview built for your detailing shop?
+            <p class="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-brass">
+              Custom Studio Preview
+            </p>
+            <h2 id="cta-heading" class="mt-2 font-display text-3xl font-bold tracking-tight text-paper sm:text-4xl">
+              Want a custom detailing site built around your shop?
             </h2>
-            <p class="mt-3 text-base leading-relaxed text-[#A1A1AA]">
-              Send your shop name and city—I&rsquo;ll mock up a tailored homepage direction built around your ceramic, PPF, or wrap packages.
+            <p class="mt-3 text-base leading-relaxed text-ash">
+              Send your shop name and city—I&rsquo;ll design an original homepage direction built around your actual PPF, ceramic, wrap, or restoration bay.
             </p>
           </div>
 
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
             <a
               href={inquiryHref}
-              class="inline-flex items-center justify-center gap-2 rounded-md border border-[#C8A96A]/60 bg-[#C8A96A] px-5 py-3 text-sm font-semibold text-[#09090B] transition-colors hover:bg-[#D5B97E]"
+              class="focus-on-brass inline-flex min-h-[48px] items-center justify-center gap-2 bg-brass px-6 py-3 text-sm font-semibold text-gallery-wall transition-colors hover:bg-brass-hover"
             >
               <span>Request a Custom Demo</span>
               <span aria-hidden="true">&rarr;</span>
@@ -440,10 +516,11 @@ const inquiryHref = `mailto:${showcaseMeta.contactEmail}?subject=${encodeURIComp
               href={showcaseMeta.portfolioUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center justify-center gap-1.5 rounded-md border border-white/15 bg-[#09090B] px-5 py-3 font-mono text-xs text-[#F5F5F3] transition-colors hover:border-[#C8A96A]/50"
+              class="inline-flex min-h-[48px] items-center justify-center gap-1.5 border border-gallery-edge bg-gallery-wall px-5 py-3 font-mono text-xs text-paper transition-colors hover:border-brass"
             >
-              <span>See Developer Portfolio</span>
+              <span>Developer Portfolio</span>
               <span aria-hidden="true">&#8599;</span>
+              <span class="sr-only"> (opens in a new tab)</span>
             </a>
           </div>
         </div>
@@ -451,41 +528,207 @@ const inquiryHref = `mailto:${showcaseMeta.contactEmail}?subject=${encodeURIComp
     </section>
   </main>
 
-  <footer class="border-t border-white/[0.08] bg-[#09090B] py-8">
+  <footer class="border-t border-gallery-rule bg-gallery-recess py-8">
     <div class="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
-      <p class="font-mono text-[11px] text-[#71717A]">
-        &copy; {new Date().getFullYear()} Hamza Waqar &middot; Car Detailing Web Design Showcase
+      <p class="font-mono text-xs text-ash">
+        &copy; {year} Hamza Waqar &middot; Car Detailing Subdomain Directory
       </p>
-      <p class="max-w-xl text-xs leading-relaxed text-[#71717A] md:text-right">
+      <p class="max-w-xl text-xs leading-relaxed text-ash md:text-right">
         Independent demo &amp; concept builds showcasing distinct visual directions for automotive detailing studios. Existing business names and ratings belong to their respective owners.
       </p>
     </div>
   </footer>
 
-  <script>
-    const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
-    const cards = [...document.querySelectorAll<HTMLElement>('[data-project]')];
-    const countEl = document.getElementById('filter-count');
-    const emptyEl = document.getElementById('filter-empty');
-    const resetBtn = document.getElementById('filter-reset');
+  {/* Native Accessible Full-Size Hero Lightbox Dialog */}
+  <dialog
+    id="hero-preview-dialog"
+    aria-labelledby="dialog-title"
+    aria-describedby="dialog-meta"
+    class="m-auto max-h-[92dvh] w-[min(94vw,1080px)] overflow-y-auto border border-gallery-edge bg-gallery-mat p-0 text-paper shadow-2xl"
+  >
+    <div class="flex items-start justify-between gap-4 border-b border-gallery-rule bg-gallery-recess px-4 py-3 sm:px-5">
+      <div class="min-w-0">
+        <h2 id="dialog-title" data-dialog-title class="font-display text-base font-bold leading-snug text-paper sm:text-lg">
+          Hero Section Preview
+        </h2>
+        <p id="dialog-meta" data-dialog-meta class="mt-0.5 font-mono text-[0.6875rem] leading-relaxed text-ash"></p>
+      </div>
+      <button
+        type="button"
+        data-dialog-close
+        aria-label="Close hero preview"
+        class="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center border border-gallery-edge bg-gallery-mat font-mono text-base text-paper transition-colors hover:border-brass hover:text-brass"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
 
-    const applyFilter = (target: string) => {
-      buttons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.filter === target)));
-      let visible = 0;
-      cards.forEach((card) => {
-        const focuses = (card.dataset.focus ?? '').split(' ').filter(Boolean);
-        const match = target === 'all' || focuses.includes(target);
-        card.hidden = !match;
-        if (match) visible += 1;
-      });
-      if (countEl) countEl.textContent = String(visible).padStart(2, '0');
-      if (emptyEl) emptyEl.hidden = visible > 0;
+    <div class="bg-gallery-recess p-3 sm:p-5">
+      <div class="mx-auto aspect-[3/2] max-h-[68dvh] w-full overflow-hidden border border-gallery-rule bg-gallery-wall">
+        <img
+          data-dialog-img
+          alt=""
+          class="h-full w-full object-contain"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3 border-t border-gallery-rule bg-gallery-mat px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <p data-dialog-host class="min-w-0 break-all font-mono text-xs text-ash"></p>
+      <a
+        data-dialog-link
+        href="https://cardetailing.hwaqar.me/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="focus-on-brass inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 bg-brass px-5 py-2 text-xs font-semibold text-gallery-wall transition-colors hover:bg-brass-hover"
+      >
+        <span>Open Live Subdomain</span>
+        <span aria-hidden="true">&#8599;</span>
+        <span data-dialog-link-sr class="sr-only"> (opens in a new tab)</span>
+      </a>
+    </div>
+  </dialog>
+
+  <script>
+    // Mobile drawer controls
+    const header = document.querySelector<HTMLElement>('[data-portal-header]');
+    const menuBtn = document.querySelector<HTMLButtonElement>('[data-portal-menu-toggle]');
+    const drawer = document.querySelector<HTMLElement>('[data-portal-drawer]');
+    const openSvg = menuBtn?.querySelector<SVGElement>('[data-portal-open]');
+    const closeSvg = menuBtn?.querySelector<SVGElement>('[data-portal-close]');
+
+    const setMenuOpen = (open: boolean) => {
+      if (!menuBtn || !drawer) return;
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+      drawer.classList.toggle('hidden', !open);
+      openSvg?.classList.toggle('hidden', open);
+      closeSvg?.classList.toggle('hidden', !open);
     };
 
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => applyFilter(btn.dataset.filter ?? 'all'));
+    menuBtn?.addEventListener('click', () => {
+      setMenuOpen(menuBtn.getAttribute('aria-expanded') !== 'true');
+    });
+    document.querySelectorAll<HTMLAnchorElement>('[data-portal-mobile-link]').forEach((el) => {
+      el.addEventListener('click', () => setMenuOpen(false));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menuBtn?.getAttribute('aria-expanded') === 'true') {
+        setMenuOpen(false);
+        menuBtn.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (menuBtn?.getAttribute('aria-expanded') === 'true' && header && !header.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    });
+    header?.addEventListener('focusout', (e) => {
+      if (menuBtn?.getAttribute('aria-expanded') !== 'true') return;
+      const next = e.relatedTarget as Node | null;
+      if (next) {
+        if (!header.contains(next)) setMenuOpen(false);
+      } else {
+        window.setTimeout(() => {
+          if (menuBtn.getAttribute('aria-expanded') === 'true' && !header.contains(document.activeElement)) {
+            setMenuOpen(false);
+          }
+        }, 0);
+      }
+    });
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
+      if (e.matches) setMenuOpen(false);
     });
 
-    resetBtn?.addEventListener('click', () => applyFilter('all'));
+    // Edition filter
+    const editionBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-edition-filter]'));
+    const desktopRows = Array.from(document.querySelectorAll<HTMLElement>('[data-dir-row]'));
+    const mobileRows = Array.from(document.querySelectorAll<HTMLElement>('[data-dir-mobile-row]'));
+    const countEl = document.getElementById('dir-count');
+    const descEl = document.getElementById('dir-filter-desc');
+
+    const applyEditionFilter = (target: string, labelText: string) => {
+      editionBtns.forEach((btn) =>
+        btn.setAttribute('aria-pressed', String(btn.dataset.editionFilter === target))
+      );
+
+      let visible = 0;
+      desktopRows.forEach((row) => {
+        const match = target === 'all' || row.dataset.edition === target;
+        row.hidden = !match;
+        if (match) visible += 1;
+      });
+      mobileRows.forEach((row) => {
+        row.hidden = !(target === 'all' || row.dataset.edition === target);
+      });
+
+      if (countEl) countEl.textContent = String(visible).padStart(2, '0');
+      if (descEl) descEl.textContent = ` (${labelText})`;
+    };
+
+    editionBtns.forEach((btn) => {
+      btn.addEventListener('click', () =>
+        applyEditionFilter(btn.dataset.editionFilter ?? 'all', btn.dataset.filterLabel ?? 'All Subdomains')
+      );
+    });
+
+    // Native Hero Lightbox Dialog
+    const dialog = document.getElementById('hero-preview-dialog') as HTMLDialogElement | null;
+    const dialogImg = dialog?.querySelector<HTMLImageElement>('[data-dialog-img]');
+    const dialogTitle = dialog?.querySelector<HTMLElement>('[data-dialog-title]');
+    const dialogMeta = dialog?.querySelector<HTMLElement>('[data-dialog-meta]');
+    const dialogHost = dialog?.querySelector<HTMLElement>('[data-dialog-host]');
+    const dialogLink = dialog?.querySelector<HTMLAnchorElement>('[data-dialog-link]');
+    const dialogLinkSr = dialog?.querySelector<HTMLElement>('[data-dialog-link-sr]');
+    const dialogClose = dialog?.querySelector<HTMLButtonElement>('[data-dialog-close]');
+    let lastTrigger: HTMLElement | null = null;
+    let lastSlug = '';
+
+    document.querySelectorAll<HTMLButtonElement>('[data-preview-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!dialog || !dialogImg) return;
+        lastTrigger = btn;
+        lastSlug = btn.dataset.previewSlug || '';
+        dialogImg.removeAttribute('src');
+        dialogImg.src = btn.dataset.previewSrc || '';
+        dialogImg.alt = btn.dataset.previewAlt || '';
+        const host = btn.dataset.previewHost || '';
+        if (dialogTitle) dialogTitle.textContent = btn.dataset.previewTitle || 'Hero Preview';
+        if (dialogMeta) dialogMeta.textContent = btn.dataset.previewMeta || '';
+        if (dialogHost) dialogHost.textContent = host;
+        if (dialogLink) dialogLink.href = btn.dataset.previewUrl || 'https://cardetailing.hwaqar.me/';
+        if (dialogLinkSr) dialogLinkSr.textContent = host ? ` — ${host} (opens in a new tab)` : ' (opens in a new tab)';
+        dialog.showModal();
+        dialogClose?.focus();
+      });
+    });
+
+    dialogClose?.addEventListener('click', () => dialog?.close());
+    dialog?.addEventListener('click', (e) => {
+      if (e.target !== dialog || (e.clientX === 0 && e.clientY === 0)) return;
+      const rect = dialog.getBoundingClientRect();
+      const clickedOutside =
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom;
+      if (clickedOutside) dialog.close();
+    });
+    dialog?.addEventListener('close', () => {
+      if (dialogImg) {
+        dialogImg.removeAttribute('src');
+        dialogImg.alt = '';
+      }
+      if (lastTrigger && lastTrigger.offsetParent !== null) {
+        lastTrigger.focus();
+      } else {
+        const visibleSibling = lastSlug
+          ? Array.from(document.querySelectorAll<HTMLElement>(`[data-preview-slug="${lastSlug}"]`)).find(
+              (el) => el.offsetParent !== null
+            )
+          : null;
+        (visibleSibling || document.getElementById('directory-heading'))?.focus();
+      }
+    });
   </script>
 </ShowcaseLayout>

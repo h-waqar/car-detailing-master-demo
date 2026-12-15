@@ -1,7 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import '../styles/global.css';
-import { V2_HERO_IMAGE_OPTS, allProjects, showcaseMeta, v2Projects } from '../data/projects';
+import { THUMB_IMAGE_OPTS, allProjects, showcaseMeta, v2Projects } from '../data/projects';
 
 interface Props {
   title?: string;
@@ -33,12 +33,12 @@ const optimizedOg = await getImage({
 });
 const ogImageUrl = new URL(optimizedOg.src, origin).href;
 
-const optimizedLeadHero = preloadHero
+const optimizedLeadThumb = preloadHero
   ? await getImage({
       src: leadV2.screenshot,
-      widths: V2_HERO_IMAGE_OPTS.widths,
-      format: V2_HERO_IMAGE_OPTS.format,
-      quality: V2_HERO_IMAGE_OPTS.quality,
+      widths: THUMB_IMAGE_OPTS.widths,
+      format: THUMB_IMAGE_OPTS.format,
+      quality: THUMB_IMAGE_OPTS.quality,
     })
   : null;
 
@@ -67,6 +67,7 @@ const jsonLd = {
 };
 
 const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+const noscriptCss = '<style>.showcase-filters,.preview-zoom-hint{display:none!important}</style>';
 ---
 
 <!doctype html>
@@ -81,7 +82,7 @@ const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Hamza Waqar · Car Detailing Showcase" />
+    <meta property="og:site_name" content="Hamza Waqar · Car Detailing Directory" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonicalUrl} />}
@@ -96,13 +97,13 @@ const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={leadV2.screenshotAlt} />
 
-    {optimizedLeadHero && (
+    {optimizedLeadThumb && (
       <link
         rel="preload"
         as="image"
         type="image/webp"
-        imagesrcset={optimizedLeadHero.srcSet.attribute}
-        imagesizes={V2_HERO_IMAGE_OPTS.sizes}
+        imagesrcset={optimizedLeadThumb.srcSet.attribute}
+        imagesizes={THUMB_IMAGE_OPTS.sizes}
         fetchpriority="high"
       />
     )}
@@ -114,14 +115,7 @@ const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
       rel="stylesheet"
     />
 
-    <noscript>
-      <style>
-        .showcase-filters {
-          display: none !important;
-        }
-      </style>
-    </noscript>
-
+    <noscript set:html={noscriptCss} />
     {!noindex && <script type="application/ld+json" set:html={safeJsonLd} />}
   </head>
   <body class="min-h-screen bg-gallery-wall text-paper antialiased">
@@ -130,7 +124,7 @@ const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
         href="#main-content"
         class="focus-on-brass sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:inline-flex focus:min-h-[44px] focus:items-center focus:bg-brass focus:px-4 focus:py-3 focus:font-mono focus:text-xs focus:font-medium focus:uppercase focus:tracking-wider focus:text-gallery-wall"
       >
-        Skip to showcase
+        Skip to directory
       </a>
     )}
 

@@ -8,11 +8,9 @@ import v1DetailDoctorImg from '../assets/showcase/detail-doctor.webp';
 import v1GwerkzImg from '../assets/showcase/g-werkz.webp';
 import v1DgnGarageImg from '../assets/showcase/dgn-garage.webp';
 
-export type ProjectFocus = 'ceramic-ppf' | 'clinical' | 'wraps-motorsport';
 export type ProjectEdition = 'v2' | 'v1';
 
 export interface ShowcaseProject {
-  no: string;
   edition: ProjectEdition;
   slug: string;
   name: string;
@@ -25,13 +23,9 @@ export interface ShowcaseProject {
   };
   typography: string;
   signatureFeature: string;
-  focus: ProjectFocus[];
-  rating: string;
-  reviewsLabel: string;
+  previewKind: string;
   url: string;
   hostname: string;
-  companionUrl?: string;
-  companionLabel?: string;
   branch: string;
   worker: string;
   screenshot: ImageMetadata;
@@ -39,32 +33,30 @@ export interface ShowcaseProject {
   objectPosition?: string;
 }
 
-export const V2_HERO_IMAGE_OPTS = {
-  widths: [480, 768, 1080, 1440] as number[],
-  sizes: '(min-width: 1280px) 592px, (min-width: 1024px) 46vw, calc(100vw - 32px)',
+export const THUMB_IMAGE_OPTS = {
+  widths: [160, 240, 320, 480] as number[],
+  sizes: '(min-width: 1024px) 156px, 104px',
   format: 'webp' as const,
-  quality: 86,
+  quality: 84,
 };
 
-export const focusFilters = [
-  { id: 'all', label: 'All v2 Studios' },
-  { id: 'ceramic-ppf', label: 'Ceramic & PPF' },
-  { id: 'clinical', label: 'Clinical Restoration' },
-  { id: 'wraps-motorsport', label: 'Wraps & Motorsport' },
-] as const satisfies ReadonlyArray<{ id: 'all' | ProjectFocus; label: string }>;
+export const editionFilters = [
+  { id: 'all', label: 'All Subdomains' },
+  { id: 'v2', label: 'v2 Redesigns' },
+  { id: 'v1', label: 'v1 Originals' },
+] as const satisfies ReadonlyArray<{ id: 'all' | ProjectEdition; label: string }>;
 
 export const showcaseMeta = {
   siteUrl: 'https://cardetailing.hwaqar.me',
   portfolioUrl: 'https://hwaqar.me',
   contactEmail: 'hwaqar.dev@gmail.com',
-  title: 'Car Detailing Websites — Live Showcase & v2 Exhibition | Hamza Waqar',
+  title: 'Car Detailing Subdomain Directory — Live v2 & v1 Previews | Hamza Waqar',
   description:
-    'Eight live automotive detailing subdomains—four rebuilt v2 studio design systems (Editorial Gallery, Clinical Daylight, Founder Workshop, Motorsport Wrap Bay) plus four original v1 previews.',
+    'Quick-navigation hyperlink directory of all eight live car detailing subdomains—four rebuilt v2 studio design systems alongside all four untouched v1 originals.',
 };
 
 export const v2Projects: ShowcaseProject[] = [
   {
-    no: '01',
     edition: 'v2',
     slug: 'apex-v2',
     name: 'Apex Ceramic Studio',
@@ -78,13 +70,9 @@ export const v2Projects: ShowcaseProject[] = [
     },
     typography: 'Newsreader + DM Sans + JetBrains Mono',
     signatureFeature: 'PPF vs. Ceramic Matrix + Interactive Coupe Coverage Map',
-    focus: ['ceramic-ppf'],
-    rating: '4.9',
-    reviewsLabel: '148 Reviews · Flagship Demo',
+    previewKind: 'v2 Hero UI',
     url: 'https://demo.v2.cardetailing.hwaqar.me/',
     hostname: 'demo.v2.cardetailing.hwaqar.me',
-    companionUrl: 'https://demo.cardetailing.hwaqar.me/',
-    companionLabel: 'View v1',
     branch: 'preview/demo-v2',
     worker: 'demo-cardetailing-v2',
     screenshot: v2ApexImg,
@@ -92,7 +80,6 @@ export const v2Projects: ShowcaseProject[] = [
       'Rendered hero section of Apex Ceramic Studio v2 showing Newsreader serif headline on warm limestone above a Chalk Porsche 911 GT3 Touring in a sunlit gallery',
   },
   {
-    no: '02',
     edition: 'v2',
     slug: 'detail-doctor-v2',
     name: 'Detail Doctor',
@@ -106,13 +93,9 @@ export const v2Projects: ShowcaseProject[] = [
     },
     typography: 'Outfit + Source Sans 3 + DM Mono',
     signatureFeature: '4-Class Vehicle Pricing Ledger + Condition Estimator',
-    focus: ['clinical'],
-    rating: '5.0',
-    reviewsLabel: '20+ Google Reviews',
+    previewKind: 'v2 Hero UI',
     url: 'https://detail-doctor.v2.cardetailing.hwaqar.me/',
     hostname: 'detail-doctor.v2.cardetailing.hwaqar.me',
-    companionUrl: 'https://detail-doctor.cardetailing.hwaqar.me/',
-    companionLabel: 'View v1',
     branch: 'preview/detail-doctor-v2',
     worker: 'detail-doctor-v2',
     screenshot: v2DetailDoctorImg,
@@ -120,7 +103,6 @@ export const v2Projects: ShowcaseProject[] = [
       'Rendered hero section of Detail Doctor v2 showing clinical daylight white layout, surgical teal accents, 3-pill triage jump bar, and vertical cabin and paint restoration diptych',
   },
   {
-    no: '03',
     edition: 'v2',
     slug: 'g-werkz-v2',
     name: 'G-WERKZ DETAIL',
@@ -134,13 +116,9 @@ export const v2Projects: ShowcaseProject[] = [
     },
     typography: 'Archivo + Work Sans + IBM Plex Mono',
     signatureFeature: 'Interactive Clearcoat Micron Safety Simulator',
-    focus: ['ceramic-ppf'],
-    rating: '5.0',
-    reviewsLabel: '55+ Google Reviews',
+    previewKind: 'v2 Hero UI',
     url: 'https://g-werkz.v2.cardetailing.hwaqar.me/',
     hostname: 'g-werkz.v2.cardetailing.hwaqar.me',
-    companionUrl: 'https://g-werkz.cardetailing.hwaqar.me/',
-    companionLabel: 'View v1',
     branch: 'preview/g-werkz-v2',
     worker: 'g-werkz-detail-v2',
     screenshot: v2GwerkzImg,
@@ -148,7 +126,6 @@ export const v2Projects: ShowcaseProject[] = [
       'Rendered hero section of G-WERKZ DETAIL v2 showing warm workshop slate split layout with a white classic Porsche 964 inside the Carrollton bay and Guards Red CTA',
   },
   {
-    no: '04',
     edition: 'v2',
     slug: 'dgn-garage-v2',
     name: 'DGN Garage',
@@ -162,13 +139,9 @@ export const v2Projects: ShowcaseProject[] = [
     },
     typography: 'Barlow Condensed + Space Grotesk + Space Mono',
     signatureFeature: 'Interactive 4-Finish Wrap Swatch Hero + Build Ticket',
-    focus: ['wraps-motorsport'],
-    rating: '5.0',
-    reviewsLabel: '18+ Google Reviews',
+    previewKind: 'v2 Hero UI',
     url: 'https://dgn-garage.v2.cardetailing.hwaqar.me/',
     hostname: 'dgn-garage.v2.cardetailing.hwaqar.me',
-    companionUrl: 'https://dgn-garage.cardetailing.hwaqar.me/',
-    companionLabel: 'View v1',
     branch: 'preview/dgn-garage-v2',
     worker: 'dgn-garage-v2',
     screenshot: v2DgnGarageImg,
@@ -179,7 +152,6 @@ export const v2Projects: ShowcaseProject[] = [
 
 export const v1Projects: ShowcaseProject[] = [
   {
-    no: '01',
     edition: 'v1',
     slug: 'apex-v1',
     name: 'Apex Ceramic Studio',
@@ -192,21 +164,18 @@ export const v1Projects: ShowcaseProject[] = [
       swatches: ['#09090B', '#EAB308', '#F4F4F5'],
     },
     typography: 'Plus Jakarta Sans + Inter',
-    signatureFeature: 'Original Flagship Template',
-    focus: ['ceramic-ppf'],
-    rating: '4.9',
-    reviewsLabel: '148 Reviews · Relocated Demo',
+    signatureFeature: 'Original Flagship Demo (Relocated from Root)',
+    previewKind: 'v1 Hero Photo',
     url: 'https://demo.cardetailing.hwaqar.me/',
     hostname: 'demo.cardetailing.hwaqar.me',
     branch: 'preview/demo',
     worker: 'demo-cardetailing',
     screenshot: v1ApexImg,
     screenshotAlt:
-      'Original Apex Ceramic Studio v1 hero image featuring a gloss-black Porsche 911 GT3 under studio light bars',
+      'Original Apex Ceramic Studio v1 hero photo featuring a gloss-black Porsche 911 GT3 under studio light bars',
     objectPosition: 'center center',
   },
   {
-    no: '02',
     edition: 'v1',
     slug: 'detail-doctor-v1',
     name: 'Detail Doctor',
@@ -219,21 +188,18 @@ export const v1Projects: ShowcaseProject[] = [
       swatches: ['#F6F6F4', '#111315', '#0284C7'],
     },
     typography: 'Plus Jakarta Sans + Inter + IBM Plex Mono',
-    signatureFeature: 'Original Plano Preview',
-    focus: ['clinical'],
-    rating: '5.0',
-    reviewsLabel: '20+ Google Reviews',
+    signatureFeature: 'First-Edition Plano Preview',
+    previewKind: 'v1 Hero Photo',
     url: 'https://detail-doctor.cardetailing.hwaqar.me/',
     hostname: 'detail-doctor.cardetailing.hwaqar.me',
     branch: 'preview/detail-doctor',
     worker: 'detail-doctor',
     screenshot: v1DetailDoctorImg,
     screenshotAlt:
-      'Original Detail Doctor v1 hero image showing a dark blue Porsche Cayenne inside a bright white detailing bay',
+      'Original Detail Doctor v1 hero photo showing a dark blue Porsche Cayenne inside a bright white detailing bay',
     objectPosition: 'center center',
   },
   {
-    no: '03',
     edition: 'v1',
     slug: 'g-werkz-v1',
     name: 'G-WERKZ DETAIL',
@@ -246,10 +212,8 @@ export const v1Projects: ShowcaseProject[] = [
       swatches: ['#09090B', '#EF4444', '#F4F4F5'],
     },
     typography: 'Plus Jakarta Sans + Inter',
-    signatureFeature: 'Original Carrollton Preview',
-    focus: ['ceramic-ppf'],
-    rating: '5.0',
-    reviewsLabel: '55+ Google Reviews',
+    signatureFeature: 'First-Edition Carrollton Preview',
+    previewKind: 'v1 Hero Photo',
     url: 'https://g-werkz.cardetailing.hwaqar.me/',
     hostname: 'g-werkz.cardetailing.hwaqar.me',
     branch: 'preview/g-werkz',
@@ -260,7 +224,6 @@ export const v1Projects: ShowcaseProject[] = [
     objectPosition: 'center 58%',
   },
   {
-    no: '04',
     edition: 'v1',
     slug: 'dgn-garage-v1',
     name: 'DGN Garage',
@@ -273,10 +236,8 @@ export const v1Projects: ShowcaseProject[] = [
       swatches: ['#111214', '#FF4D00', '#F2F1EC'],
     },
     typography: 'Barlow Condensed + Space Grotesk + JetBrains Mono',
-    signatureFeature: 'Original Garland Preview',
-    focus: ['wraps-motorsport'],
-    rating: '5.0',
-    reviewsLabel: '18+ Google Reviews',
+    signatureFeature: 'First-Edition Garland Preview',
+    previewKind: 'v1 Hero Photo',
     url: 'https://dgn-garage.cardetailing.hwaqar.me/',
     hostname: 'dgn-garage.cardetailing.hwaqar.me',
     branch: 'preview/dgn-garage',
@@ -293,22 +254,17 @@ export const allProjects: ShowcaseProject[] = [...v2Projects, ...v1Projects];
 export const engineeringStandards = [
   {
     no: '01',
-    title: 'Zero Cross-Site DNA Reuse',
-    body: 'Every v2 studio diverges across hero composition, color polarity, display typography, pricing format, section arc, gallery geometry, and quote UX.',
+    title: '7-Axis Visual Divergence',
+    body: 'Each v2 studio separates hero framing, surface polarity, typography, service menus, section cadence, gallery geometry, and quote UX.',
   },
   {
     no: '02',
-    title: 'Sub-Second Static Edge Delivery',
-    body: 'Pure compiled Astro 5 HTML with responsive WebP srcset generation and Cloudflare Workers Static Assets—no heavy page builders or client frameworks.',
+    title: 'Static Cloudflare Edge',
+    body: 'Compiled Astro 5 HTML with responsive WebP srcset assets served over Cloudflare Workers Static Assets—no page builders or bloat.',
   },
   {
     no: '03',
-    title: 'Isolated Branch & Worker Topology',
-    body: 'Each v1 and v2 subdomain runs from its own dedicated Git branch, Cloudflare Worker, and custom domain route with zero shared deployment risk.',
-  },
-  {
-    no: '04',
-    title: '100% Client Ownership',
-    body: 'Clean TypeScript and Tailwind v4 source deployed directly to the shop’s own Cloudflare account—zero platform lock-in or recurring template rent.',
+    title: 'Branch-Per-Subdomain Isolation',
+    body: 'Every v1 and v2 site builds from its own Git branch to a dedicated Worker and custom domain route with client-owned deployment.',
   },
 ] as const;

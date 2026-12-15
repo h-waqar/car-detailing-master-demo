@@ -1,37 +1,74 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --color-accent: #C8A96A;
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-gallery-wall: #111214;
+  --color-gallery-mat: #17191D;
+  --color-gallery-recess: #0C0D0F;
+  --color-gallery-rule: #2A2D33;
+  --color-gallery-edge: #6C727F;
+
+  --color-paper: #F4F3EE;
+  --color-ash: #A8ADB8;
+
+  --color-brass: #DFBE7A;
+  --color-brass-hover: #ECCE90;
+  --color-brass-tint: rgba(223, 190, 122, 0.14);
+  --color-live: #34D399;
+}
+
+:root {
+  color-scheme: dark;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #09090B;
-    color: #F5F5F3;
+    scroll-padding-top: 5rem;
+    background-color: #111214;
+    color: #F4F3EE;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #111214;
+    color: #F4F3EE;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
   }
 
   ::selection {
-    background-color: #C8A96A;
-    color: #09090B;
+    background-color: #DFBE7A;
+    color: #111214;
   }
 
-  a:focus-visible,
-  button:focus-visible,
-  summary:focus-visible {
-    outline: 2px solid #C8A96A;
+  :focus-visible {
+    outline: 2px solid #DFBE7A;
     outline-offset: 2px;
   }
 }
 
+@layer components {
+  .focus-on-brass:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: inset 0 0 0 2px #111214, 0 0 0 2px #F4F3EE;
+  }
+}
+
 .plate-card {
-  transition: border-color 180ms ease-out, transform 180ms ease-out, background-color 180ms ease-out;
+  transition: border-color 180ms ease-out, transform 180ms ease-out;
 }
 
 .plate-media {
@@ -44,18 +81,33 @@
   }
 
   .plate-card:hover .plate-media {
-    transform: scale(1.015);
+    transform: scale(1.012);
   }
 }
 
 .filter-pill[aria-pressed='true'] {
-  border-color: rgba(200, 169, 106, 0.55);
-  background-color: rgba(200, 169, 106, 0.12);
-  color: #F5F5F3;
+  border-color: #DFBE7A;
+  background-color: #DFBE7A;
+  color: #111214;
+  font-weight: 600;
+}
+
+.filter-pill[aria-pressed='true'] .filter-count {
+  color: #111214;
+}
+
+.filter-pill[aria-pressed='true']:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: inset 0 0 0 2px #111214, 0 0 0 2px #F4F3EE;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .plate-card,
+  .plate-media {
+    transition: none !important;
   }
 }

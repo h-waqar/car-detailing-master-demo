@@ -1,32 +1,46 @@
 ---
 import { getImage } from 'astro:assets';
 import '../styles/global.css';
-import { projects, showcaseMeta } from '../data/projects';
+import { V2_HERO_IMAGE_OPTS, allProjects, showcaseMeta, v2Projects } from '../data/projects';
 
 interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  preloadHero?: boolean;
+  showSkipLink?: boolean;
 }
 
 const {
   title = showcaseMeta.title,
   description = showcaseMeta.description,
   noindex = false,
+  preloadHero = false,
+  showSkipLink = true,
 } = Astro.props;
 
 const origin = new URL(showcaseMeta.siteUrl).origin;
 const canonicalUrl = `${origin}/`;
 
-const flagship = projects.find((p) => p.featured) ?? projects[0];
+const leadV2 = v2Projects[0];
 const optimizedOg = await getImage({
-  src: flagship.screenshot,
+  src: leadV2.screenshot,
   width: 1200,
-  height: 675,
+  height: 630,
+  fit: 'cover',
   format: 'jpeg',
-  quality: 82,
+  quality: 84,
 });
 const ogImageUrl = new URL(optimizedOg.src, origin).href;
+
+const optimizedLeadHero = preloadHero
+  ? await getImage({
+      src: leadV2.screenshot,
+      widths: V2_HERO_IMAGE_OPTS.widths,
+      format: V2_HERO_IMAGE_OPTS.format,
+      quality: V2_HERO_IMAGE_OPTS.quality,
+    })
+  : null;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -41,11 +55,11 @@ const jsonLd = {
   },
   mainEntity: {
     '@type': 'ItemList',
-    numberOfItems: projects.length,
-    itemListElement: projects.map((project, index) => ({
+    numberOfItems: allProjects.length,
+    itemListElement: allProjects.map((project, index) => ({
       '@type': 'ListItem',
       position: index + 1,
-      name: `${project.name} (${project.city}, ${project.state})`,
+      name: `${project.name} ${project.edition.toUpperCase()} (${project.city}, ${project.state})`,
       description: project.positioning,
       url: project.url,
     })),
@@ -62,44 +76,63 @@ const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#09090B" />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="canonical" href={canonicalUrl} />
+    <meta name="theme-color" content="#111214" />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Hamza Waqar · Car Detailing Showcase" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={leadV2.screenshotAlt} />
     <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="675" />
+    <meta property="og:image:height" content="630" />
 
-    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={leadV2.screenshotAlt} />
 
-    <!-- Typography: Plus Jakarta Sans + Inter + IBM Plex Mono -->
+    {optimizedLeadHero && (
+      <link
+        rel="preload"
+        as="image"
+        type="image/webp"
+        imagesrcset={optimizedLeadHero.srcSet.attribute}
+        imagesizes={V2_HERO_IMAGE_OPTS.sizes}
+        fetchpriority="high"
+      />
+    )}
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;600&display=swap"
       rel="stylesheet"
     />
 
+    <noscript>
+      <style>
+        .showcase-filters {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+
     {!noindex && <script type="application/ld+json" set:html={safeJsonLd} />}
   </head>
-  <body class="min-h-screen bg-[#09090B] text-[#F5F5F3] antialiased">
-    <a
-      href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-md focus:bg-[#C8A96A] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#09090B]"
-    >
-      Skip to showcase
-    </a>
+  <body class="min-h-screen bg-gallery-wall text-paper antialiased">
+    {showSkipLink && (
+      <a
+        href="#main-content"
+        class="focus-on-brass sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:inline-flex focus:min-h-[44px] focus:items-center focus:bg-brass focus:px-4 focus:py-3 focus:font-mono focus:text-xs focus:font-medium focus:uppercase focus:tracking-wider focus:text-gallery-wall"
+      >
+        Skip to showcase
+      </a>
+    )}
 
     <slot />
   </body>

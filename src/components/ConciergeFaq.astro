@@ -1,0 +1,125 @@
+---
+import { clientConfig as c } from '../data/client';
+const faq = c.faqSection;
+---
+
+{/* Categorized Concierge FAQ */}
+<section id="faq" aria-labelledby="faq-heading" class="scroll-mt-20 border-b border-hairline bg-gallery py-16 md:py-24">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl">
+      <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-oxblood">
+        {faq.eyebrow}
+      </p>
+      <h2
+        id="faq-heading"
+        class="mt-2 font-display text-3xl font-normal leading-[1.1] tracking-[-0.02em] text-ink sm:text-5xl"
+      >
+        {faq.heading}
+      </h2>
+      <p class="mt-3 text-base leading-relaxed text-muted">
+        {faq.subheading}
+      </p>
+    </div>
+
+    {/* 4-Category Tab Bar */}
+    <div
+      role="tablist"
+      aria-label="Concierge FAQ categories"
+      class="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-b border-hairline"
+    >
+      {faq.categories.map((cat, idx) => (
+        <button
+          type="button"
+          role="tab"
+          id={`apex-faq-tab-${cat.id}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          aria-controls={`apex-faq-panel-${cat.id}`}
+          tabindex={idx === 0 ? 0 : -1}
+          data-apex-faq-tab={cat.id}
+          class:list={[
+            '-mb-px inline-flex min-h-[44px] cursor-pointer items-center border-b-2 py-2.5 text-left text-sm font-medium transition-colors',
+            idx === 0
+              ? 'border-oxblood text-oxblood'
+              : 'border-transparent text-muted hover:text-ink',
+          ]}
+        >
+          {cat.label}
+        </button>
+      ))}
+    </div>
+
+    {/* Open Editorial Q&A Panels */}
+    <div class="mt-2">
+      {faq.categories.map((cat, idx) => (
+        <div
+          id={`apex-faq-panel-${cat.id}`}
+          role="tabpanel"
+          aria-labelledby={`apex-faq-tab-${cat.id}`}
+          tabindex="0"
+          data-apex-faq-panel={cat.id}
+          class:list={[
+            'divide-y divide-hairline focus-visible:outline-offset-[-2px]',
+            idx !== 0 && 'hidden',
+          ]}
+        >
+          {cat.items.map((item, qIdx) => (
+            <article class="grid grid-cols-1 gap-3 py-7 sm:grid-cols-[3rem_1fr] sm:gap-6">
+              <span class="font-mono text-xs text-muted tabular-nums sm:pt-1">
+                0{qIdx + 1}
+              </span>
+              <div>
+                <h3 class="font-display text-xl font-medium leading-snug text-ink sm:text-[22px]">
+                  {item.question}
+                </h3>
+                <p class="mt-2.5 text-sm leading-[1.75] text-muted sm:text-[15px]">
+                  {item.answer}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const faqTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-apex-faq-tab]'));
+  const faqPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-apex-faq-panel]'));
+
+  const selectFaq = (id: string, focusTab = false) => {
+    faqTabs.forEach((tab) => {
+      const active = tab.dataset.apexFaqTab === id;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      tab.classList.toggle('border-oxblood', active);
+      tab.classList.toggle('text-oxblood', active);
+      tab.classList.toggle('border-transparent', !active);
+      tab.classList.toggle('text-muted', !active);
+      tab.classList.toggle('hover:text-ink', !active);
+      if (active && focusTab) tab.focus();
+    });
+
+    faqPanels.forEach((panel) => {
+      panel.classList.toggle('hidden', panel.dataset.apexFaqPanel !== id);
+    });
+  };
+
+  faqTabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.apexFaqTab) selectFaq(tab.dataset.apexFaqTab);
+    });
+    tab.addEventListener('keydown', (e) => {
+      let nextIdx: number | null = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % faqTabs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + faqTabs.length) % faqTabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = faqTabs.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        const nextId = faqTabs[nextIdx]?.dataset.apexFaqTab;
+        if (nextId) selectFaq(nextId, true);
+      }
+    });
+  });
+</script>

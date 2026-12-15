@@ -1,28 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/Navbar.astro';
-import Hero from '../components/Hero.astro';
-import BeforeAfter from '../components/BeforeAfter.astro';
-import Services from '../components/Services.astro';
-import Process from '../components/Process.astro';
-import Gallery from '../components/Gallery.astro';
-import Reviews from '../components/Reviews.astro';
-import FAQ from '../components/FAQ.astro';
-import QuoteForm from '../components/QuoteForm.astro';
+import EditorialHero from '../components/EditorialHero.astro';
+import IntentPillars from '../components/IntentPillars.astro';
+import PpfMatrixAndZones from '../components/PpfMatrixAndZones.astro';
+import CaseStudiesArchive from '../components/CaseStudiesArchive.astro';
+import CinemaCorrectionProof from '../components/CinemaCorrectionProof.astro';
+import EthosAndQuotes from '../components/EthosAndQuotes.astro';
+import ConciergeFaq from '../components/ConciergeFaq.astro';
+import ConsultationBrief from '../components/ConsultationBrief.astro';
 import Footer from '../components/Footer.astro';
 ---
 
 <BaseLayout>
   <Navbar />
-  <main id="main-content">
-    <Hero />
-    <BeforeAfter />
-    <Services />
-    <Process />
-    <Gallery />
-    <Reviews />
-    <FAQ />
-    <QuoteForm />
+  <main id="main-content" tabindex="-1" class="focus:outline-none">
+    <EditorialHero />
+    <IntentPillars />
+    <PpfMatrixAndZones />
+    <CaseStudiesArchive />
+    <CinemaCorrectionProof />
+    <EthosAndQuotes />
+    <ConciergeFaq />
+    <ConsultationBrief />
   </main>
   <Footer />
 </BaseLayout>

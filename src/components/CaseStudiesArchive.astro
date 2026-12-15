@@ -1,0 +1,202 @@
+---
+import { Image } from 'astro:assets';
+import { clientConfig as c } from '../data/client';
+import { resolveImage } from '../lib/images';
+
+const arch = c.archiveSection;
+const resolvedCases = arch.cases.map((item) => ({
+  ...item,
+  resolvedSrc: resolveImage(item.src),
+}));
+
+const resolvedDetails = arch.detailShots.map((shot) => ({
+  ...shot,
+  resolvedSrc: resolveImage(shot.src),
+}));
+const splitArrow = (value: string) => value.split(' → ');
+---
+
+{/* Selected Commissions Case-Study Archive */}
+<section id="selected-work" aria-labelledby="archive-heading" class="scroll-mt-20 border-b border-hairline bg-limestone py-16 md:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl">
+      <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-oxblood">
+        {arch.eyebrow}
+      </p>
+      <h2
+        id="archive-heading"
+        class="mt-2 font-display text-3xl font-normal leading-[1.1] tracking-[-0.02em] text-ink sm:text-5xl"
+      >
+        {arch.heading}
+      </h2>
+      <p class="mt-3 text-base leading-relaxed text-muted">
+        {arch.subheading}
+      </p>
+    </div>
+
+    {/* Alternating 7/5 Editorial Photo Essays */}
+    <div class="mt-12 divide-y divide-hairline border-y border-hairline">
+      {resolvedCases.map((study, idx) => {
+        const imageRight = idx % 2 === 1;
+        const finishParts = splitArrow(study.finishColor);
+        const depthParts = splitArrow(study.depthReading);
+        return (
+          <article class="grid grid-cols-1 gap-8 py-12 lg:grid-cols-12 lg:items-center lg:gap-12">
+            {/* Photo Frame */}
+            <figure
+              class:list={[
+                'border border-hairline bg-gallery lg:col-span-7',
+                imageRight && 'lg:order-2',
+              ]}
+            >
+              <div class="aspect-[3/2] w-full overflow-hidden bg-stone-tint">
+                {typeof study.resolvedSrc === 'string' ? (
+                  <Image
+                    src={study.resolvedSrc}
+                    alt={study.alt}
+                    width={1280}
+                    height={854}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Image
+                    src={study.resolvedSrc}
+                    alt={study.alt}
+                    widths={[480, 768, 1024, 1280]}
+                    sizes="(min-width: 1280px) 688px, (min-width: 1024px) 55vw, calc(100vw - 32px)"
+                    format="webp"
+                    quality={85}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                )}
+              </div>
+              <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-gallery px-4 py-2.5 font-mono text-[11px] text-muted">
+                <span>
+                  {study.plateNumber} ·{' '}
+                  {finishParts.length === 2 ? (
+                    <>
+                      {finishParts[0]}{' '}<span aria-hidden="true">→</span>
+                      <span class="sr-only"> to </span>{' '}
+                      {finishParts[1]}
+                    </>
+                  ) : (
+                    study.finishColor
+                  )}
+                </span>
+                <span class="tabular-nums">
+                  {depthParts.length === 2 ? (
+                    <>
+                      {depthParts[0]}{' '}<span aria-hidden="true">→</span>
+                      <span class="sr-only"> to </span>{' '}
+                      {depthParts[1]}
+                    </>
+                  ) : (
+                    study.depthReading
+                  )}{' '}
+                  · {study.bayDays}
+                </span>
+              </figcaption>
+            </figure>
+
+            {/* Monograph Narrative & Spec Ledger */}
+            <div class:list={['lg:col-span-5', imageRight && 'lg:order-1']}>
+              <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-oxblood">
+                {study.plateNumber}
+              </p>
+              <h3 class="mt-2 font-display text-3xl font-medium leading-[1.12] text-ink sm:text-4xl">
+                {study.vehicle}
+              </h3>
+              <p class="mt-2 font-mono text-xs text-muted">
+                {study.scope}
+              </p>
+
+              <p class="mt-5 text-sm leading-[1.75] text-muted sm:text-[15px]">
+                {study.narrative}
+              </p>
+
+              <dl class="mt-6 grid grid-cols-2 gap-4 border-t border-hairline pt-5 font-mono text-xs">
+                <div>
+                  <dt class="text-[10px] uppercase tracking-[0.12em] text-muted">Paint Audit</dt>
+                  <dd class="mt-1 font-medium text-ink tabular-nums">
+                    {depthParts.length === 2 ? (
+                      <>
+                        {depthParts[0]}{' '}<span aria-hidden="true">→</span>
+                        <span class="sr-only"> to </span>{' '}
+                        {depthParts[1]}
+                      </>
+                    ) : (
+                      study.depthReading
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="text-[10px] uppercase tracking-[0.12em] text-muted">Austin Bay Stay</dt>
+                  <dd class="mt-1 font-medium text-ink tabular-nums">{study.bayDays}</dd>
+                </div>
+              </dl>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    {/* 4-Up Editorial Craft Contact Sheet */}
+    <div class="mt-14">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 class="font-display text-2xl font-medium text-ink">
+          {arch.detailStripHeading}
+        </h3>
+        <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+          Finish Inspection · Surface &amp; Seam Craft
+        </span>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {resolvedDetails.map((shot) => (
+          <figure class="border border-hairline bg-gallery">
+            <div class="aspect-square w-full overflow-hidden bg-stone-tint">
+              {typeof shot.resolvedSrc === 'string' ? (
+                <Image
+                  src={shot.resolvedSrc}
+                  alt={shot.alt}
+                  width={840}
+                  height={840}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover"
+                />
+              ) : (
+                <Image
+                  src={shot.resolvedSrc}
+                  alt={shot.alt}
+                  widths={[360, 580, 840]}
+                  sizes="(min-width: 1280px) 289px, (min-width: 1024px) 23vw, (min-width: 640px) 46vw, calc(100vw - 32px)"
+                  format="webp"
+                  quality={85}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover"
+                />
+              )}
+            </div>
+            <figcaption class="border-t border-hairline p-4">
+              <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-oxblood">
+                {shot.figure}
+              </span>
+              <p class="mt-1 font-display text-lg font-medium text-ink">
+                {shot.title}
+              </p>
+              <p class="mt-1 text-xs leading-relaxed text-muted">
+                {shot.caption}
+              </p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

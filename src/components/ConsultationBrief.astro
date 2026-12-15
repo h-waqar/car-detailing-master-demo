@@ -1,0 +1,949 @@
+---
+import { clientConfig as c } from '../data/client';
+
+const bf = c.briefForm;
+const isPreviewMode = c.demoMode || !c.web3formsKey || c.web3formsKey === 'DEMO_MODE';
+
+const briefMetaJson = JSON.stringify({
+  phoneDisplay: c.phoneDisplay,
+  isPreviewMode,
+  defaultOwnership: bf.defaultOwnership,
+  defaultServices: bf.defaultServices,
+  defaultChannel: bf.defaultChannel,
+}).replace(/</g, '\\u003c');
+
+const inputCls =
+  'w-full rounded-[2px] border border-control-edge bg-gallery px-3.5 py-3 text-sm sm:text-[15px] text-ink placeholder:text-muted transition-colors hover:border-ink focus:border-oxblood focus:outline-2 focus:outline-transparent focus:ring-2 focus:ring-oxblood aria-[invalid=true]:border-oxblood aria-[invalid=true]:bg-oxblood-tint/35';
+const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em] text-ink';
+---
+
+{/* Centered Single-Column Consultation Brief */}
+<section
+  id="brief"
+  tabindex="-1"
+  aria-labelledby="brief-heading"
+  class="scroll-mt-20 bg-limestone py-16 focus:outline-none md:py-24"
+>
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+    <div class="text-center">
+      <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-oxblood">
+        {bf.eyebrow}
+      </p>
+      <h2
+        id="brief-heading"
+        class="mt-2 font-display text-4xl font-normal leading-[1.08] tracking-[-0.02em] text-ink sm:text-5xl"
+      >
+        {bf.heading}
+      </h2>
+      <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+        {bf.subheading}
+      </p>
+    </div>
+
+    <div class="mt-10 border border-hairline bg-gallery p-5 sm:p-10">
+      <form
+        id="apex-brief-form"
+        data-apex-form
+        data-preview-mode={String(isPreviewMode)}
+        data-submit-label={bf.submitLabel}
+        data-submitting-label={bf.submittingLabel}
+        novalidate
+        class="space-y-7"
+      >
+        <input type="hidden" name="access_key" value={c.web3formsKey} />
+        <input type="hidden" name="subject" value={`New Consultation Brief — ${c.businessName}`} />
+        <input type="hidden" name="ownership_status" value={bf.defaultOwnership} data-brief-ownership-input />
+        <input type="hidden" name="services" value={bf.defaultServices.join(', ')} data-brief-services-input />
+        <input type="hidden" name="preferred_channel" value={bf.defaultChannel} data-brief-channel-input />
+        <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <p class="font-mono text-[11px] text-muted">
+          <span class="text-oxblood" aria-hidden="true">*</span> Required fields
+        </p>
+
+        {/* 1. Ownership Timing Selector */}
+        <fieldset>
+          <legend class={labelCls}>Ownership Status</legend>
+          <div class="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {bf.ownershipOptions.map((opt) => {
+              const active = opt === bf.defaultOwnership;
+              return (
+                <button
+                  type="button"
+                  data-ownership-btn={opt}
+                  aria-pressed={active ? 'true' : 'false'}
+                  class:list={[
+                    'min-h-[44px] cursor-pointer border px-3.5 py-2.5 text-center text-xs font-medium transition-colors',
+                    active
+                      ? 'border-oxblood bg-oxblood-tint text-oxblood'
+                      : 'border-control-edge bg-gallery text-ink hover:border-ink',
+                  ]}
+                >
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        {/* 2. Protection & Restoration Scope Checkboxes */}
+        <fieldset>
+          <legend class={labelCls}>Services of Interest (Select One or More)</legend>
+          <div class="mt-1.5 flex flex-wrap gap-2">
+            {bf.serviceOptions.map((svc) => {
+              const active = bf.defaultServices.includes(svc);
+              return (
+                <button
+                  type="button"
+                  data-brief-service-btn={svc}
+                  aria-pressed={active ? 'true' : 'false'}
+                  class:list={[
+                    'inline-flex min-h-[44px] cursor-pointer items-center gap-2 border px-3.5 py-2 text-left text-xs font-medium transition-colors',
+                    active
+                      ? 'border-oxblood bg-oxblood-tint text-oxblood'
+                      : 'border-control-edge bg-gallery text-ink hover:border-ink',
+                  ]}
+                >
+                  <span
+                    data-svc-box
+                    aria-hidden="true"
+                    class:list={[
+                      'flex h-3.5 w-3.5 shrink-0 items-center justify-center border text-[10px] leading-none',
+                      active
+                        ? 'border-oxblood bg-oxblood text-white'
+                        : 'border-control-edge bg-gallery text-transparent',
+                    ]}
+                  >
+                    ✓
+                  </span>
+                  <span>{svc}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p data-brief-service-live aria-live="polite" class="font-mono text-[11px] text-muted"></p>
+        </fieldset>
+
+        {/* 3. Vehicle & Contact Details + Permanently Mounted Alert */}
+        <div>
+          <div
+            id="apex-brief-error"
+            data-apex-error
+            role="alert"
+            aria-atomic="true"
+            class="text-sm font-medium text-oxblood"
+          ></div>
+
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label for="apex-vehicle" class={labelCls}>
+                Vehicle Year, Make &amp; Model <span class="text-oxblood" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="apex-vehicle"
+                name="vehicle"
+                type="text"
+                required
+                placeholder={bf.vehiclePlaceholder}
+                data-err="Please enter your vehicle year, make, and model."
+                class={inputCls}
+              />
+            </div>
+
+            <div>
+              <label for="apex-name" class={labelCls}>
+                Your Name <span class="text-oxblood" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="apex-name"
+                name="name"
+                type="text"
+                required
+                autocomplete="name"
+                placeholder={bf.namePlaceholder}
+                data-err="Please enter your name."
+                class={inputCls}
+              />
+            </div>
+
+            <fieldset>
+              <legend class={labelCls}>Preferred Contact Channel</legend>
+              <div class="grid grid-cols-3 gap-px border border-control-edge bg-control-edge">
+                {bf.channelOptions.map((ch) => {
+                  const active = ch === bf.defaultChannel;
+                  return (
+                    <button
+                      type="button"
+                      data-channel-btn={ch}
+                      aria-pressed={active ? 'true' : 'false'}
+                      class:list={[
+                        'min-h-[46px] cursor-pointer text-xs font-medium transition-colors focus-visible:outline-offset-[-2px]',
+                        active
+                          ? 'focus-on-oxblood bg-oxblood text-white'
+                          : 'bg-gallery text-ink hover:bg-limestone',
+                      ]}
+                    >
+                      {ch}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            <div class="sm:col-span-2">
+              <label for="apex-contact" data-contact-label class={labelCls}>
+                Mobile Number for Text Reply <span class="text-oxblood" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="apex-contact"
+                name="contact"
+                type="tel"
+                required
+                autocomplete="tel"
+                placeholder="(512) 555-0163"
+                data-err="Please enter a valid 7–15 digit phone number."
+                class={inputCls}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* 4. Optional Reference Photo Dropzone */}
+        <div>
+          <span id="apex-photos-heading" class={labelCls}>
+            Reference or Paint Condition Photos (Optional · Up to 4)
+          </span>
+          <label
+            for="apex-photos"
+            data-apex-dropzone
+            class="flex min-h-[104px] cursor-pointer flex-col items-center justify-center border border-dashed border-control-edge bg-limestone/60 px-4 py-5 text-center transition-colors hover:border-oxblood focus-within:border-oxblood focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-oxblood"
+          >
+            <span data-apex-photo-cta class="text-sm font-medium text-ink">
+              Tap or drop delivery photos, paint swirls, or finish references
+            </span>
+            <span id="apex-photos-hint" class="mt-1 font-mono text-[11px] text-muted">
+              Up to 4 JPG/PNG/WebP photos · 10 MB max each · Local preview or text to {c.phoneDisplay}
+            </span>
+            <input
+              id="apex-photos"
+              type="file"
+              accept="image/*"
+              multiple
+              aria-labelledby="apex-photos-heading"
+              aria-describedby="apex-photos-hint"
+              data-apex-photo-input
+              class="sr-only"
+            />
+          </label>
+          <p data-apex-photo-status aria-live="polite" class="font-mono text-[11px] text-muted"></p>
+          <div data-apex-photo-grid class="mt-3 hidden grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
+        </div>
+
+        {/* 5. Project Notes */}
+        <div>
+          <label for="apex-notes" class={labelCls}>Project Notes &amp; Target Dates (Optional)</label>
+          <textarea
+            id="apex-notes"
+            name="notes"
+            rows="3"
+            placeholder={bf.notesPlaceholder}
+            class={inputCls}
+          ></textarea>
+        </div>
+
+        {/* Submit Row */}
+        <div class="flex flex-col gap-4 border-t border-hairline pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p class="font-mono text-[11px] text-muted">
+            {c.address} · {c.hoursCompact}
+          </p>
+
+          <button
+            type="submit"
+            data-apex-submit
+            class="focus-on-oxblood inline-flex min-h-[48px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap bg-oxblood px-7 py-3 text-sm font-medium text-white transition-colors hover:bg-oxblood-hover disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          >
+            <span data-apex-submit-label>{bf.submitLabel}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+      </form>
+
+      {/* Screen-Reader Receipt Announcement */}
+      <div class="sr-only" aria-live="polite" data-apex-submit-live></div>
+
+      {/* Editorial Confirmation Dossier */}
+      <div
+        data-apex-success
+        tabindex="-1"
+        aria-labelledby="apex-success-heading"
+        class="hidden space-y-6 py-2 focus:outline-none"
+      >
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span
+            data-apex-dossier-id
+            class="border border-oxblood bg-oxblood-tint px-3 py-1 font-mono text-xs font-medium text-oxblood tabular-nums"
+          >
+            #APX-2026-000000
+          </span>
+          {isPreviewMode && (
+            <span class="border border-hairline bg-limestone px-3 py-1 font-mono text-xs text-muted">
+              Interactive Preview Mode
+            </span>
+          )}
+        </div>
+
+        <div>
+          <h3 id="apex-success-heading" class="font-display text-3xl font-medium text-ink">
+            {bf.successTitle}
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">
+            {bf.successBody}
+          </p>
+        </div>
+
+        <dl class="divide-y divide-hairline border border-hairline bg-limestone/60 font-mono text-xs">
+          <div class="flex items-start justify-between gap-4 px-4 py-3">
+            <dt class="shrink-0 uppercase tracking-[0.08em] text-muted">Vehicle</dt>
+            <dd data-apex-rec-vehicle class="min-w-0 break-words text-right font-medium text-ink">—</dd>
+          </div>
+          <div class="flex items-start justify-between gap-4 px-4 py-3">
+            <dt class="shrink-0 uppercase tracking-[0.08em] text-muted">Ownership</dt>
+            <dd data-apex-rec-ownership class="min-w-0 break-words text-right font-medium text-ink">—</dd>
+          </div>
+          <div class="flex items-start justify-between gap-4 px-4 py-3">
+            <dt class="shrink-0 uppercase tracking-[0.08em] text-muted">Scope</dt>
+            <dd data-apex-rec-services class="min-w-0 break-words text-right font-medium text-oxblood">—</dd>
+          </div>
+          <div class="flex items-start justify-between gap-4 px-4 py-3">
+            <dt class="shrink-0 uppercase tracking-[0.08em] text-muted">Reply Via</dt>
+            <dd data-apex-rec-channel class="min-w-0 break-words text-right font-medium text-ink">—</dd>
+          </div>
+          <div class="flex items-start justify-between gap-4 px-4 py-3">
+            <dt class="shrink-0 uppercase tracking-[0.08em] text-muted">Photos Previewed</dt>
+            <dd data-apex-rec-photos class="min-w-0 break-words text-right font-medium text-ink tabular-nums">0</dd>
+          </div>
+        </dl>
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <button
+            type="button"
+            data-apex-reset
+            class="min-h-[44px] cursor-pointer border border-control-edge bg-limestone px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink"
+          >
+            Submit Another Vehicle
+          </button>
+          <a
+            href={c.phoneHref}
+            class="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2.5 font-mono text-xs font-medium text-oxblood hover:underline"
+          >
+            <span>Austin Studio Desk · {c.phoneDisplay}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script id="apex-brief-meta" type="application/json" set:html={briefMetaJson} />
+
+<script>
+  interface BriefMeta {
+    phoneDisplay: string;
+    isPreviewMode: boolean;
+    defaultOwnership: string;
+    defaultServices: string[];
+    defaultChannel: 'Text' | 'Call' | 'Email';
+  }
+
+  const metaNode = document.getElementById('apex-brief-meta');
+  const meta: BriefMeta = metaNode?.textContent
+    ? JSON.parse(metaNode.textContent)
+    : {
+        phoneDisplay: '(512) 555-0194',
+        isPreviewMode: true,
+        defaultOwnership: 'Taking Delivery Soon',
+        defaultServices: ['PPF — Front / Track / Full', '9H Ceramic Coating'],
+        defaultChannel: 'Text',
+      };
+
+  const briefSection = document.getElementById('brief');
+  const form = document.querySelector<HTMLFormElement>('[data-apex-form]');
+  const successBox = document.querySelector<HTMLElement>('[data-apex-success]');
+  const submitLive = document.querySelector<HTMLElement>('[data-apex-submit-live]');
+  const errBox = document.querySelector<HTMLElement>('[data-apex-error]');
+  const submitBtn = document.querySelector<HTMLButtonElement>('[data-apex-submit]');
+  const submitLabel = document.querySelector<HTMLElement>('[data-apex-submit-label]');
+
+  const ownershipBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ownership-btn]'));
+  const serviceBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-brief-service-btn]'));
+  const serviceLive = document.querySelector<HTMLElement>('[data-brief-service-live]');
+  const channelBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-channel-btn]'));
+
+  const ownershipInput = document.querySelector<HTMLInputElement>('[data-brief-ownership-input]');
+  const servicesInput = document.querySelector<HTMLInputElement>('[data-brief-services-input]');
+  const channelInput = document.querySelector<HTMLInputElement>('[data-brief-channel-input]');
+
+  const contactLabel = document.querySelector<HTMLLabelElement>('[data-contact-label]');
+  const contactInput = document.getElementById('apex-contact') as HTMLInputElement | null;
+  const notesInput = document.getElementById('apex-notes') as HTMLTextAreaElement | null;
+
+  const photoInput = document.querySelector<HTMLInputElement>('[data-apex-photo-input]');
+  const photoDropzone = document.querySelector<HTMLElement>('[data-apex-dropzone]');
+  const photoCta = document.querySelector<HTMLElement>('[data-apex-photo-cta]');
+  const photoStatus = document.querySelector<HTMLElement>('[data-apex-photo-status]');
+  const photoGrid = document.querySelector<HTMLElement>('[data-apex-photo-grid]');
+
+  const STRICT_EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
+  const STRICT_PHONE_RE = /^\+?(?:\(\d{2,4}\)|\d)(?:[\s.-]?(?:\(\d{2,4}\)|\d))*$/;
+  const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+  const ERROR_BOX_CLASSES = ['mb-5', 'border', 'border-oxblood', 'bg-oxblood-tint', 'p-3.5'];
+  const DRAG_ACTIVE_CLASSES = ['border-oxblood', 'bg-oxblood-tint/40'];
+
+  let selectedServices = new Set<string>(meta.defaultServices);
+  let activeChannel: 'Text' | 'Call' | 'Email' = meta.defaultChannel;
+  let erroredField: HTMLInputElement | null = null;
+  let focusTimer: number | null = null;
+  let errorTimerId: number | null = null;
+  let attachedPhotos: { name: string; url: string }[] = [];
+
+  const isValidEmail = (raw: string): boolean => {
+    const val = raw.trim();
+    if (!val || val.length > 254 || !STRICT_EMAIL_RE.test(val)) return false;
+    const parts = val.split('@');
+    if (parts.length !== 2) return false;
+    const [local, domain] = parts;
+    if (!local || local.length > 64 || local.startsWith('.') || local.endsWith('.') || local.includes('..')) {
+      return false;
+    }
+    if (!domain || domain.length > 253 || domain.startsWith('.') || domain.endsWith('.') || domain.includes('..')) {
+      return false;
+    }
+    const labels = domain.split('.');
+    if (labels.length < 2 || labels.some((l) => !l || l.startsWith('-') || l.endsWith('-') || l.length > 63)) {
+      return false;
+    }
+    const tld = labels[labels.length - 1];
+    if (!/^[a-zA-Z]{2,63}$/.test(tld)) return false;
+    if (contactInput && contactInput.type === 'email' && contactInput.value.trim() === val && contactInput.validity.typeMismatch) {
+      return false;
+    }
+    return true;
+  };
+
+  const isValidPhone = (raw: string): boolean => {
+    const val = raw.trim();
+    if (!val || !STRICT_PHONE_RE.test(val)) return false;
+    const digits = val.replace(/\D/g, '');
+    return digits.length >= 7 && digits.length <= 15;
+  };
+
+  const isValidContactForChannel = (raw: string): boolean => {
+    const val = raw.trim();
+    if (!val) return false;
+    return activeChannel === 'Email' ? isValidEmail(val) : isValidPhone(val);
+  };
+
+  const cancelPendingFocus = () => {
+    if (focusTimer !== null) {
+      window.clearTimeout(focusTimer);
+      focusTimer = null;
+    }
+  };
+
+  briefSection?.addEventListener('pointerdown', cancelPendingFocus);
+  briefSection?.addEventListener('focusin', cancelPendingFocus);
+
+  const clearError = () => {
+    if (errorTimerId !== null) {
+      window.clearTimeout(errorTimerId);
+      errorTimerId = null;
+    }
+    erroredField = null;
+    if (errBox) {
+      errBox.textContent = '';
+      errBox.classList.remove(...ERROR_BOX_CLASSES);
+    }
+    form?.querySelectorAll<HTMLInputElement>('[aria-describedby="apex-brief-error"]').forEach((el) => {
+      el.removeAttribute('aria-describedby');
+    });
+  };
+
+  const showError = (message: string, target?: HTMLInputElement | null) => {
+    if (errorTimerId !== null) {
+      window.clearTimeout(errorTimerId);
+      errorTimerId = null;
+    }
+    erroredField = target || null;
+    if (errBox) {
+      errBox.textContent = '';
+      errBox.classList.add(...ERROR_BOX_CLASSES);
+      errorTimerId = window.setTimeout(() => {
+        errorTimerId = null;
+        if (errBox) errBox.textContent = message;
+      }, 0);
+    }
+    if (target) {
+      target.setAttribute('aria-invalid', 'true');
+      target.setAttribute('aria-describedby', 'apex-brief-error');
+      target.focus();
+    } else if (errBox) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      errBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+    }
+  };
+
+  const setOwnership = (val: string) => {
+    ownershipBtns.forEach((btn) => {
+      const active = btn.dataset.ownershipBtn === val;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('border-oxblood', active);
+      btn.classList.toggle('bg-oxblood-tint', active);
+      btn.classList.toggle('text-oxblood', active);
+      btn.classList.toggle('border-control-edge', !active);
+      btn.classList.toggle('bg-gallery', !active);
+      btn.classList.toggle('text-ink', !active);
+      btn.classList.toggle('hover:border-ink', !active);
+    });
+    if (ownershipInput) ownershipInput.value = val;
+  };
+
+  const setServiceNotice = (msg: string) => {
+    if (!serviceLive) return;
+    serviceLive.textContent = msg;
+    serviceLive.classList.toggle('mt-2', Boolean(msg));
+  };
+
+  const syncServicesUI = () => {
+    serviceBtns.forEach((btn) => {
+      const val = btn.dataset.briefServiceBtn || '';
+      const active = selectedServices.has(val);
+      const box = btn.querySelector<HTMLElement>('[data-svc-box]');
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('border-oxblood', active);
+      btn.classList.toggle('bg-oxblood-tint', active);
+      btn.classList.toggle('text-oxblood', active);
+      btn.classList.toggle('border-control-edge', !active);
+      btn.classList.toggle('bg-gallery', !active);
+      btn.classList.toggle('text-ink', !active);
+      btn.classList.toggle('hover:border-ink', !active);
+      if (box) {
+        box.classList.toggle('border-oxblood', active);
+        box.classList.toggle('bg-oxblood', active);
+        box.classList.toggle('text-white', active);
+        box.classList.toggle('border-control-edge', !active);
+        box.classList.toggle('bg-gallery', !active);
+        box.classList.toggle('text-transparent', !active);
+      }
+    });
+    if (servicesInput) servicesInput.value = Array.from(selectedServices).join(', ');
+  };
+
+  const setChannel = (ch: 'Text' | 'Call' | 'Email') => {
+    activeChannel = ch;
+    channelBtns.forEach((btn) => {
+      const active = btn.dataset.channelBtn === ch;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('bg-oxblood', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('focus-on-oxblood', active);
+      btn.classList.toggle('bg-gallery', !active);
+      btn.classList.toggle('text-ink', !active);
+      btn.classList.toggle('hover:bg-limestone', !active);
+    });
+    if (channelInput) channelInput.value = ch;
+    if (contactLabel) {
+      const labelText =
+        ch === 'Email'
+          ? 'Email Address'
+          : ch === 'Call'
+            ? 'Direct Phone Number'
+            : 'Mobile Number for Text Reply';
+      contactLabel.innerHTML = `${labelText} <span class="text-oxblood" aria-hidden="true">*</span>`;
+    }
+    if (contactInput) {
+      contactInput.type = ch === 'Email' ? 'email' : 'tel';
+      contactInput.autocomplete = ch === 'Email' ? 'email' : 'tel';
+      contactInput.placeholder = ch === 'Email' ? 'lauren@domain.com' : '(512) 555-0163';
+      contactInput.dataset.err =
+        ch === 'Email'
+          ? 'Please enter a valid email address.'
+          : 'Please enter a valid 7–15 digit phone number.';
+      if (erroredField === contactInput || contactInput.getAttribute('aria-invalid') === 'true') {
+        contactInput.removeAttribute('aria-invalid');
+        if (erroredField === contactInput) clearError();
+      }
+    }
+  };
+
+  ownershipBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.ownershipBtn) setOwnership(btn.dataset.ownershipBtn);
+    });
+  });
+
+  serviceBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.briefServiceBtn || '';
+      if (!val) return;
+      if (selectedServices.has(val)) {
+        if (selectedServices.size > 1) {
+          selectedServices.delete(val);
+          setServiceNotice('');
+        } else {
+          setServiceNotice('At least one service must remain selected.');
+        }
+      } else {
+        selectedServices.add(val);
+        setServiceNotice('');
+      }
+      syncServicesUI();
+    });
+  });
+
+  channelBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ch = btn.dataset.channelBtn as 'Text' | 'Call' | 'Email' | undefined;
+      if (ch) setChannel(ch);
+    });
+  });
+
+  // Photo Dropzone + Preview Grid
+  const revokeAllPhotos = () => {
+    attachedPhotos.forEach((p) => URL.revokeObjectURL(p.url));
+    attachedPhotos = [];
+  };
+
+  const setPhotoStatus = (msg: string) => {
+    if (!photoStatus) return;
+    photoStatus.textContent = msg;
+    photoStatus.classList.toggle('mt-2', Boolean(msg));
+  };
+
+  const renderPhotos = (focusIdx?: number, statusNote?: string) => {
+    if (!photoGrid) return;
+    photoGrid.innerHTML = '';
+    photoGrid.classList.toggle('hidden', attachedPhotos.length === 0);
+    photoGrid.classList.toggle('grid', attachedPhotos.length > 0);
+
+    const atLimit = attachedPhotos.length >= 4;
+    if (photoInput) photoInput.disabled = atLimit;
+    photoDropzone?.classList.toggle('bg-stone-tint/60', atLimit);
+    photoDropzone?.classList.toggle('bg-limestone/60', !atLimit);
+    photoDropzone?.classList.toggle('cursor-not-allowed', atLimit);
+    photoDropzone?.classList.toggle('cursor-pointer', !atLimit);
+    photoDropzone?.classList.toggle('hover:border-oxblood', !atLimit);
+    if (photoCta) {
+      photoCta.textContent = atLimit
+        ? 'Maximum 4 reference photos attached'
+        : 'Tap or drop delivery photos, paint swirls, or finish references';
+    }
+
+    const rmButtons: HTMLButtonElement[] = [];
+    attachedPhotos.forEach((item, index) => {
+      const fig = document.createElement('figure');
+      fig.className = 'relative overflow-hidden border border-hairline bg-limestone';
+
+      const img = document.createElement('img');
+      img.src = item.url;
+      img.alt = `Uploaded reference preview ${index + 1}`;
+      img.className = 'aspect-[4/3] h-full w-full object-cover';
+      img.addEventListener('error', () => {
+        const fallback = document.createElement('div');
+        fallback.className =
+          'flex aspect-[4/3] w-full items-center justify-center bg-limestone p-2 text-center font-mono text-[10px] text-muted break-all';
+        fallback.textContent = item.name || `Image ${index + 1}`;
+        img.replaceWith(fallback);
+      });
+
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.setAttribute('aria-label', `Remove photo ${item.name}`);
+      rmBtn.className =
+        'group absolute top-0 right-0 flex h-11 w-11 cursor-pointer items-start justify-end p-1.5 focus-visible:outline-offset-[-2px]';
+      const glyph = document.createElement('span');
+      glyph.setAttribute('aria-hidden', 'true');
+      glyph.textContent = '×';
+      glyph.className =
+        'flex h-7 w-7 items-center justify-center border border-control-edge bg-gallery/95 font-mono text-sm font-medium text-ink transition-colors group-hover:border-oxblood group-hover:bg-oxblood group-hover:text-white';
+      rmBtn.appendChild(glyph);
+      rmBtn.addEventListener('click', () => {
+        URL.revokeObjectURL(item.url);
+        attachedPhotos = attachedPhotos.filter((_, i) => i !== index);
+        const countMsg =
+          attachedPhotos.length > 0
+            ? `${attachedPhotos.length} of 4 reference photo${attachedPhotos.length === 1 ? '' : 's'} attached.`
+            : 'All reference photos removed.';
+        renderPhotos(index, countMsg);
+      });
+
+      rmButtons.push(rmBtn);
+      fig.appendChild(img);
+      fig.appendChild(rmBtn);
+      photoGrid.appendChild(fig);
+    });
+
+    if (typeof statusNote === 'string') setPhotoStatus(statusNote);
+
+    if (typeof focusIdx === 'number') {
+      if (rmButtons.length > 0) {
+        rmButtons[Math.min(focusIdx, rmButtons.length - 1)]?.focus();
+      } else {
+        photoInput?.focus();
+      }
+    }
+  };
+
+  const addPhotoFiles = (fileList: FileList | File[] | null | undefined) => {
+    const incoming = Array.from(fileList || []);
+    if (incoming.length === 0) return;
+
+    const remaining = Math.max(0, 4 - attachedPhotos.length);
+    if (remaining === 0) {
+      setPhotoStatus('Maximum 4 reference photos already attached.');
+      return;
+    }
+
+    const imageFiles = incoming.filter((f) => f.type.startsWith('image/'));
+    const skippedNonImage = incoming.length - imageFiles.length;
+    const withinSize = imageFiles.filter((f) => f.size <= MAX_PHOTO_BYTES);
+    const skippedOversized = imageFiles.length - withinSize.length;
+    const accepted = withinSize.slice(0, remaining);
+    const skippedOverLimit = Math.max(0, withinSize.length - accepted.length);
+
+    accepted.forEach((f) => {
+      attachedPhotos.push({ name: f.name, url: URL.createObjectURL(f) });
+    });
+
+    const parts: string[] = [];
+    if (accepted.length > 0) {
+      parts.push(`${attachedPhotos.length} of 4 reference photo${attachedPhotos.length === 1 ? '' : 's'} attached.`);
+    }
+    if (skippedNonImage > 0) {
+      parts.push(`Skipped ${skippedNonImage} non-image file${skippedNonImage === 1 ? '' : 's'}.`);
+    }
+    if (skippedOversized > 0) {
+      parts.push(`Skipped ${skippedOversized} file${skippedOversized === 1 ? '' : 's'} over 10 MB.`);
+    }
+    if (skippedOverLimit > 0) {
+      parts.push('4-photo cap reached.');
+    }
+
+    renderPhotos(undefined, parts.join(' '));
+  };
+
+  photoInput?.addEventListener('change', () => {
+    addPhotoFiles(photoInput.files);
+    photoInput.value = '';
+  });
+
+  if (photoDropzone) {
+    photoDropzone.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      if (attachedPhotos.length < 4) photoDropzone.classList.add(...DRAG_ACTIVE_CLASSES);
+    });
+    photoDropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (attachedPhotos.length < 4) photoDropzone.classList.add(...DRAG_ACTIVE_CLASSES);
+    });
+    photoDropzone.addEventListener('dragleave', (e) => {
+      if (!photoDropzone.contains(e.relatedTarget as Node | null)) {
+        photoDropzone.classList.remove(...DRAG_ACTIVE_CLASSES);
+      }
+    });
+    photoDropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      photoDropzone.classList.remove(...DRAG_ACTIVE_CLASSES);
+      addPhotoFiles(e.dataTransfer?.files);
+    });
+  }
+
+  window.addEventListener('pagehide', (e) => {
+    if (!e.persisted) revokeAllPhotos();
+  });
+
+  const resetFormState = () => {
+    cancelPendingFocus();
+    form?.reset();
+    form?.querySelectorAll<HTMLInputElement>('[aria-invalid]').forEach((el) => {
+      el.removeAttribute('aria-invalid');
+    });
+    clearError();
+    setServiceNotice('');
+    setOwnership(meta.defaultOwnership);
+    selectedServices = new Set(meta.defaultServices);
+    syncServicesUI();
+    setChannel(meta.defaultChannel);
+    revokeAllPhotos();
+    renderPhotos(undefined, '');
+    if (submitLive) submitLive.textContent = '';
+    successBox?.classList.add('hidden');
+    form?.classList.remove('hidden');
+  };
+
+  window.addEventListener('apex:prefill-brief', (e) => {
+    const detail = (
+      e as CustomEvent<{ service?: string; replaceServices?: boolean; note?: string; focusForm?: boolean }>
+    ).detail;
+    if (!detail) return;
+    if (form?.classList.contains('hidden')) {
+      resetFormState();
+    }
+    if (detail.service) {
+      if (detail.replaceServices) {
+        selectedServices = new Set([detail.service]);
+      } else {
+        selectedServices.add(detail.service);
+      }
+      setServiceNotice('');
+      syncServicesUI();
+    }
+    if (detail.note && notesInput) {
+      const existing = notesInput.value.trim();
+      const prefix = `Requested Coverage: ${detail.note}`;
+      if (!existing) {
+        notesInput.value = prefix;
+      } else if (!existing.includes(detail.note)) {
+        notesInput.value = `${prefix}\n${existing}`;
+      }
+    }
+    if (detail.focusForm) {
+      cancelPendingFocus();
+      focusTimer = window.setTimeout(() => {
+        focusTimer = null;
+        document.getElementById('apex-vehicle')?.focus({ preventScroll: true });
+      }, 300);
+    }
+  });
+
+  if (form && successBox && errBox && submitBtn && submitLabel) {
+    const defaultLabel = form.dataset.submitLabel || 'Submit Consultation Brief';
+    const loadingLabel = form.dataset.submittingLabel || 'Preparing Dossier...';
+    const isPreview = form.dataset.previewMode === 'true' || meta.isPreviewMode;
+    const requiredFields = Array.from(form.querySelectorAll<HTMLInputElement>('[required]'));
+
+    requiredFields.forEach((field) => {
+      field.addEventListener('input', () => {
+        const isNowValid =
+          field === contactInput ? isValidContactForChannel(field.value) : Boolean(field.value.trim());
+        if (isNowValid) {
+          field.removeAttribute('aria-invalid');
+          if (erroredField === field) clearError();
+        }
+      });
+    });
+
+    const generateDossierId = () => {
+      const year = new Date().getFullYear();
+      const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+      const bytes = new Uint8Array(6);
+      if (window.crypto?.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < bytes.length; i++) {
+          bytes[i] = Math.floor(Math.random() * 256);
+        }
+      }
+      const suffix = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+      return `#APX-${year}-${suffix}`;
+    };
+
+    const showReceipt = (payload: Record<string, string>) => {
+      const dossierId = generateDossierId();
+      const setTxt = (sel: string, val: string) => {
+        const el = successBox.querySelector<HTMLElement>(sel);
+        if (el) el.textContent = val || '—';
+      };
+      setTxt('[data-apex-dossier-id]', dossierId);
+      setTxt('[data-apex-rec-vehicle]', payload.vehicle || '—');
+      setTxt('[data-apex-rec-ownership]', payload.ownership_status || '—');
+      setTxt('[data-apex-rec-services]', payload.services || '—');
+      setTxt('[data-apex-rec-channel]', `${payload.preferred_channel || 'Text'} (${payload.contact || '—'})`);
+      setTxt('[data-apex-rec-photos]', attachedPhotos.length ? `${attachedPhotos.length} previewed` : '0');
+
+      clearError();
+      form.classList.add('hidden');
+      successBox.classList.remove('hidden');
+      if (submitLive) {
+        submitLive.textContent = `Consultation dossier ${dossierId} logged for ${payload.vehicle || 'your vehicle'}.`;
+      }
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      briefSection?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      successBox.focus({ preventScroll: true });
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submitBtn.disabled) return;
+      clearError();
+
+      for (const field of requiredFields) {
+        const trimmed = field.value.trim();
+        if (!trimmed) {
+          showError(field.dataset.err || 'Please complete all required fields.', field);
+          return;
+        }
+        if (field === contactInput && !isValidContactForChannel(trimmed)) {
+          showError(
+            activeChannel === 'Email'
+              ? 'Please enter a valid email address.'
+              : 'Please enter a valid 7–15 digit phone number.',
+            field
+          );
+          return;
+        }
+      }
+
+      const payload = Object.fromEntries(
+        Array.from(new FormData(form)).map(([k, v]) => [k, String(v).trim()])
+      );
+
+      if (form.querySelector<HTMLInputElement>('input[name="botcheck"]')?.checked) {
+        showReceipt(payload);
+        return;
+      }
+
+      if (isPreview || !payload.access_key || payload.access_key === 'DEMO_MODE') {
+        showReceipt(payload);
+        return;
+      }
+
+      const bodyPayload: Record<string, string> = {
+        ...payload,
+        botcheck: '',
+        photos_previewed_count: String(attachedPhotos.length),
+      };
+      if (activeChannel === 'Email' && payload.contact && isValidEmail(payload.contact)) {
+        bodyPayload.replyto = payload.contact;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.setAttribute('aria-busy', 'true');
+      submitLabel.textContent = loadingLabel;
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(bodyPayload),
+        });
+        const json = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
+        if (res.ok && json.success) {
+          showReceipt(payload);
+        } else {
+          showError(json.message || `Unable to submit right now. Please call ${meta.phoneDisplay}.`);
+        }
+      } catch {
+        showError(`Network error while sending brief. Please call ${meta.phoneDisplay}.`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.removeAttribute('aria-busy');
+        submitLabel.textContent = defaultLabel;
+      }
+    });
+
+    document.querySelector<HTMLButtonElement>('[data-apex-reset]')?.addEventListener('click', () => {
+      resetFormState();
+      document.getElementById('apex-vehicle')?.focus({ preventScroll: true });
+    });
+  }
+</script>

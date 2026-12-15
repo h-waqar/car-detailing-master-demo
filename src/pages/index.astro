@@ -1,26 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/Navbar.astro';
-import Hero from '../components/Hero.astro';
-import Disciplines from '../components/Disciplines.astro';
-import BeforeAfter from '../components/BeforeAfter.astro';
+import HeroWrapShowcase from '../components/HeroWrapShowcase.astro';
+import BuildConfiguratorAndMatrix from '../components/BuildConfiguratorAndMatrix.astro';
+import LookbookAndHotspots from '../components/LookbookAndHotspots.astro';
 import ConcreteProofBand from '../components/ConcreteProofBand.astro';
-import Gallery from '../components/Gallery.astro';
-import FAQ from '../components/FAQ.astro';
-import QuoteForm from '../components/QuoteForm.astro';
+import BuildTicketForm from '../components/BuildTicketForm.astro';
 import Footer from '../components/Footer.astro';
 ---
 
 <BaseLayout>
   <Navbar />
-  <main id="main-content">
-    <Hero />
-    <Disciplines />
-    <BeforeAfter />
+  <main id="main-content" tabindex="-1" class="focus:outline-none">
+    <HeroWrapShowcase />
+    <BuildConfiguratorAndMatrix />
+    <LookbookAndHotspots />
     <ConcreteProofBand />
-    <Gallery />
-    <FAQ />
-    <QuoteForm />
+    <BuildTicketForm />
   </main>
   <Footer />
 </BaseLayout>

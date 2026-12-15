@@ -1,0 +1,462 @@
+---
+import { Image } from 'astro:assets';
+import { clientConfig as c } from '../data/client';
+import { resolveImage } from '../lib/images';
+
+const hotspotImg = resolveImage(c.hotspotsSection.imageSrc);
+const initialSpot = c.hotspotsSection.hotspots[0];
+const hotspotsJson = JSON.stringify(c.hotspotsSection.hotspots).replace(/</g, '\\u003c');
+
+const resolvedLookbook = c.lookbookSection.items.map((item) => ({
+  ...item,
+  resolvedSrc: resolveImage(item.src),
+}));
+---
+
+<section id="lookbook" aria-labelledby="hotspots-heading" class="scroll-mt-20 border-b border-rule-dark bg-panel py-16 md:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Part A: Interactive Wrap Craftsmanship Hotspot Plate -->
+    <div class="border border-rule-dark bg-carbon p-5 sm:p-8">
+      <div class="max-w-3xl">
+        <p class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-muted-dark">
+          <span class="h-1.5 w-1.5 bg-volt" aria-hidden="true"></span>
+          <span>{c.hotspotsSection.eyebrow}</span>
+        </p>
+        <h2
+          id="hotspots-heading"
+          class="mt-2 font-display text-4xl font-black uppercase leading-[0.95] tracking-[0.01em] text-ink-light sm:text-5xl"
+        >
+          {c.hotspotsSection.heading}
+        </h2>
+        <p class="mt-2.5 text-sm leading-relaxed text-muted-dark sm:text-base">
+          {c.hotspotsSection.subheading}
+        </p>
+      </div>
+
+      <div class="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <!-- Interactive 16:9 Hotspot Stage (7 of 12) -->
+        <div class="lg:col-span-7">
+          <div class="relative aspect-[16/9] w-full overflow-hidden border border-rule-dark bg-[#0B0D10]">
+            {typeof hotspotImg === 'string' ? (
+              <Image
+                src={hotspotImg}
+                alt={c.hotspotsSection.imageAlt}
+                width={1344}
+                height={756}
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover"
+              />
+            ) : (
+              <Image
+                src={hotspotImg}
+                alt={c.hotspotsSection.imageAlt}
+                widths={[640, 1024, 1344]}
+                sizes="(min-width: 1280px) 700px, (min-width: 1024px) 58vw, 100vw"
+                format="webp"
+                quality={84}
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover"
+              />
+            )}
+
+            <!-- 3 Numbered Interactive Anatomical Pin Targets (44x44px hit areas; zero overlap down to 320px) -->
+            {c.hotspotsSection.hotspots.map((spot, idx) => (
+              <button
+                type="button"
+                data-hotspot-pin={spot.id}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                aria-label={`Checkpoint ${spot.number}: ${spot.title}`}
+                style={`left: ${spot.xPercent}%; top: ${spot.yPercent}%;`}
+                class="focus-hotspot group absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center"
+              >
+                <span
+                  data-hotspot-pin-box
+                  class:list={[
+                    'flex h-8 w-8 items-center justify-center border-2 font-mono text-xs font-bold tabular-nums shadow-[0_4px_14px_rgba(0,0,0,0.65)] transition-colors',
+                    idx === 0
+                      ? 'border-ink-dark bg-volt text-ink-dark'
+                      : 'border-volt bg-carbon/90 text-ink-light group-hover:bg-volt group-hover:text-ink-dark',
+                  ]}
+                >
+                  {spot.number}
+                </span>
+              </button>
+            ))}
+          </div>
+          <p class="mt-2 font-mono text-[11px] uppercase tracking-[0.06em] text-muted-dark">
+            SATIN NARDO COUPE · TAP PINS 01–03 TO INSPECT SEAM &amp; HEAT PROTOCOL
+          </p>
+        </div>
+
+        <!-- Synchronized Checkpoint Detail Readout & Step Selector (5 of 12) -->
+        <div class="flex flex-col justify-between border border-rule-dark bg-panel p-5 sm:p-6 lg:col-span-5">
+          <div>
+            <!-- Responsive Step Selector: Stacks cleanly on 375px (`grid-cols-1`), 3-col on sm+ with min-w-0 truncation protection -->
+            <div role="tablist" aria-label="Wrap edge checkpoints" class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {c.hotspotsSection.hotspots.map((spot, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`hotspot-tab-${spot.id}`}
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  aria-controls="hotspot-detail-panel"
+                  tabindex={idx === 0 ? 0 : -1}
+                  data-hotspot-tab={spot.id}
+                  class:list={[
+                    'relative flex min-h-[46px] min-w-0 cursor-pointer flex-row items-center gap-2.5 overflow-hidden border px-3 py-2 text-left transition-colors sm:flex-col sm:items-start sm:justify-center sm:gap-0.5',
+                    idx === 0
+                      ? 'border-volt bg-elevated text-ink-light'
+                      : 'border-control-dark bg-carbon text-muted-dark hover:border-ink-light hover:text-ink-light',
+                  ]}
+                >
+                  <span
+                    data-hotspot-num
+                    class:list={[
+                      'shrink-0 font-mono text-xs font-bold tabular-nums',
+                      idx === 0 ? 'text-volt' : 'text-muted-dark',
+                    ]}
+                  >
+                    {spot.number}
+                  </span>
+                  <span class="w-full truncate font-display text-sm font-bold uppercase tracking-[0.03em] sm:text-xs">
+                    {spot.shortLabel}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <!-- Readout Panel -->
+            <div
+              id="hotspot-detail-panel"
+              role="tabpanel"
+              aria-labelledby={`hotspot-tab-${initialSpot.id}`}
+              tabindex="0"
+              data-hotspot-panel
+              class="mt-6 focus-visible:outline-offset-[-2px]"
+            >
+              <span
+                data-hotspot-badge
+                class="inline-block border border-rule-dark bg-carbon px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-volt"
+              >
+                {initialSpot.number} · {initialSpot.specBadge}
+              </span>
+              <h3 data-hotspot-title class="mt-3 font-display text-2xl font-black uppercase leading-tight text-ink-light">
+                {initialSpot.title}
+              </h3>
+              <p data-hotspot-detail class="mt-3 text-sm leading-[1.7] text-muted-dark">
+                {initialSpot.detail}
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-6 border-t border-rule-dark pt-4">
+            <a
+              href="#reserve"
+              class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-[0.08em] text-ink-light transition-colors hover:text-volt"
+            >
+              <span>Spec a Tucked-Seam Wrap</span>
+              <span class="text-volt" aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <p class="sr-only" aria-live="polite" data-hotspot-live></p>
+    </div>
+
+    <!-- Part B: Filterable Asymmetric Lookbook (1 Lead 21:9 + 3× 4:5 Portraits + 2× 16:10 Completed Builds) -->
+    <div class="mt-16 border-t border-rule-dark pt-16">
+      <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-xl">
+          <p class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-muted-dark">
+            <span class="h-1.5 w-1.5 bg-volt" aria-hidden="true"></span>
+            <span>{c.lookbookSection.eyebrow}</span>
+          </p>
+          <h2 class="mt-2 font-display text-4xl font-black uppercase leading-[0.95] text-ink-light sm:text-5xl">
+            {c.lookbookSection.heading}
+          </h2>
+          <p class="mt-2.5 text-sm leading-relaxed text-muted-dark sm:text-base">
+            {c.lookbookSection.subheading}
+          </p>
+        </div>
+
+        <!-- Live Filter Bar (Single horizontal row on desktop; anodized elevated active state preserves Volt restraint) -->
+        <div role="group" aria-label="Filter lookbook builds" class="flex flex-wrap gap-2 lg:shrink-0">
+          {c.lookbookSection.filters.map((f, idx) => (
+            <button
+              type="button"
+              data-lookbook-filter={f.id}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class:list={[
+                'inline-flex min-h-[44px] cursor-pointer items-center gap-2 border px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-[0.05em] transition-colors',
+                idx === 0
+                  ? 'border-volt bg-elevated text-ink-light'
+                  : 'border-control-dark bg-carbon text-muted-dark hover:border-ink-light hover:text-ink-light',
+              ]}
+            >
+              <span
+                data-filter-dot
+                aria-hidden="true"
+                class:list={[
+                  'h-1.5 w-1.5',
+                  idx === 0 ? 'bg-volt' : 'bg-muted-dark/50',
+                ]}
+              ></span>
+              <span>{f.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p class="sr-only" aria-live="polite" data-lookbook-live></p>
+
+      <!-- Asymmetric 6-Column Lookbook Grid -->
+      <div data-lookbook-grid class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-6">
+        {resolvedLookbook.map((item) => {
+          const defaultColClass =
+            item.layoutRole === 'lead'
+              ? 'md:col-span-6'
+              : item.layoutRole === 'portrait'
+                ? 'md:col-span-2'
+                : 'md:col-span-3';
+          const defaultAspectClass =
+            item.layoutRole === 'lead'
+              ? 'aspect-[16/9] lg:aspect-[21/9]'
+              : item.layoutRole === 'portrait'
+                ? 'aspect-[4/5]'
+                : 'aspect-[16/10]';
+          const imgWidths =
+            item.layoutRole === 'lead'
+              ? [640, 1024, 1344]
+              : item.layoutRole === 'portrait'
+                ? [420, 720]
+                : [540, 960];
+          const imgSizes =
+            item.layoutRole === 'lead'
+              ? '(min-width: 1280px) 1216px, 100vw'
+              : item.layoutRole === 'portrait'
+                ? '(min-width: 1280px) 392px, (min-width: 768px) 32vw, 100vw'
+                : '(min-width: 1280px) 598px, (min-width: 768px) 48vw, 100vw';
+
+          return (
+            <figure
+              data-lookbook-card
+              data-category={item.category}
+              data-role={item.layoutRole}
+              class:list={[
+                'flex flex-col overflow-hidden border border-rule-dark bg-carbon',
+                defaultColClass,
+              ]}
+            >
+              <div
+                data-lookbook-frame
+                class:list={['w-full overflow-hidden bg-[#0B0D10]', defaultAspectClass]}
+              >
+                {typeof item.resolvedSrc === 'string' ? (
+                  <Image
+                    src={item.resolvedSrc}
+                    alt={item.alt}
+                    width={item.layoutRole === 'portrait' ? 864 : 1280}
+                    height={item.layoutRole === 'portrait' ? 1152 : 720}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Image
+                    src={item.resolvedSrc}
+                    alt={item.alt}
+                    widths={imgWidths}
+                    sizes={imgSizes}
+                    format="webp"
+                    quality={84}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                )}
+              </div>
+
+              <!-- Printed Spec Caption Directly Below Frame (Zero Text Covering Finishes) -->
+              <figcaption class="flex flex-1 flex-col justify-between border-t border-rule-dark p-4 sm:p-5">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.08em]">
+                    <span class="text-muted-dark">
+                      <span class="font-bold text-ink-light">{item.code}</span> · {item.categoryLabel}
+                    </span>
+                    <span class="text-muted-dark tabular-nums">{item.bayTime}</span>
+                  </div>
+                  <h3 class="mt-1.5 font-display text-xl font-extrabold uppercase tracking-[0.02em] text-ink-light sm:text-2xl">
+                    {item.vehicle}
+                  </h3>
+                  <p class="mt-1 font-mono text-xs text-ink-light/90">
+                    {item.finishSpec}
+                  </p>
+                  <p class="mt-2 text-xs leading-relaxed text-muted-dark sm:text-sm">
+                    {item.note}
+                  </p>
+                </div>
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script id="dgn-hotspots-data" type="application/json" set:html={hotspotsJson} />
+
+<script>
+  import type { CraftHotspot } from '../data/client';
+
+  // --- Part A: Wrap Craftsmanship Hotspots ---
+  const rawSpots = document.getElementById('dgn-hotspots-data')?.textContent;
+  const spots: CraftHotspot[] = rawSpots ? JSON.parse(rawSpots) : [];
+
+  const pinBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hotspot-pin]'));
+  const spotTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hotspot-tab]'));
+  const spotPanel = document.querySelector<HTMLElement>('[data-hotspot-panel]');
+  const badgeEl = document.querySelector<HTMLElement>('[data-hotspot-badge]');
+  const titleEl = document.querySelector<HTMLElement>('[data-hotspot-title]');
+  const detailEl = document.querySelector<HTMLElement>('[data-hotspot-detail]');
+  const spotLive = document.querySelector<HTMLElement>('[data-hotspot-live]');
+
+  const activateSpot = (id: string, focusTab = false) => {
+    const chosen = spots.find((s) => s.id === id);
+    if (!chosen) return;
+
+    pinBtns.forEach((pin) => {
+      const active = pin.dataset.hotspotPin === id;
+      const box = pin.querySelector<HTMLElement>('[data-hotspot-pin-box]');
+      pin.setAttribute('aria-pressed', String(active));
+      if (box) {
+        box.classList.toggle('border-ink-dark', active);
+        box.classList.toggle('bg-volt', active);
+        box.classList.toggle('text-ink-dark', active);
+        box.classList.toggle('border-volt', !active);
+        box.classList.toggle('bg-carbon/90', !active);
+        box.classList.toggle('text-ink-light', !active);
+      }
+    });
+
+    spotTabs.forEach((tab) => {
+      const active = tab.dataset.hotspotTab === id;
+      const numEl = tab.querySelector<HTMLElement>('[data-hotspot-num]');
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      tab.classList.toggle('border-volt', active);
+      tab.classList.toggle('bg-elevated', active);
+      tab.classList.toggle('text-ink-light', active);
+      tab.classList.toggle('border-control-dark', !active);
+      tab.classList.toggle('bg-carbon', !active);
+      tab.classList.toggle('text-muted-dark', !active);
+      tab.classList.toggle('hover:border-ink-light', !active);
+      tab.classList.toggle('hover:text-ink-light', !active);
+      if (numEl) {
+        numEl.classList.toggle('text-volt', active);
+        numEl.classList.toggle('text-muted-dark', !active);
+      }
+      if (active && focusTab) tab.focus();
+    });
+
+    spotPanel?.setAttribute('aria-labelledby', `hotspot-tab-${chosen.id}`);
+    if (badgeEl) badgeEl.textContent = `${chosen.number} · ${chosen.specBadge}`;
+    if (titleEl) titleEl.textContent = chosen.title;
+    if (detailEl) detailEl.textContent = chosen.detail;
+    if (spotLive) spotLive.textContent = `Checkpoint ${chosen.number}: ${chosen.title}.`;
+  };
+
+  pinBtns.forEach((pin) => {
+    pin.addEventListener('click', () => {
+      if (pin.dataset.hotspotPin) activateSpot(pin.dataset.hotspotPin);
+    });
+  });
+
+  spotTabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.hotspotTab) activateSpot(tab.dataset.hotspotTab);
+    });
+    tab.addEventListener('keydown', (e) => {
+      let nextIdx: number | null = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % spotTabs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + spotTabs.length) % spotTabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = spotTabs.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        const nextId = spotTabs[nextIdx]?.dataset.hotspotTab;
+        if (nextId) activateSpot(nextId, true);
+      }
+    });
+  });
+
+  // --- Part B: Filterable Lookbook with Clean Reset & Portrait Framing Preservation ---
+  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lookbook-filter]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-lookbook-card]'));
+  const lookbookLive = document.querySelector<HTMLElement>('[data-lookbook-live]');
+
+  const applyFilter = (category: string, label: string) => {
+    const isAll = category === 'all';
+    let shown = 0;
+
+    filterBtns.forEach((btn) => {
+      const active = btn.dataset.lookbookFilter === category;
+      const dot = btn.querySelector<HTMLElement>('[data-filter-dot]');
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('border-volt', active);
+      btn.classList.toggle('bg-elevated', active);
+      btn.classList.toggle('text-ink-light', active);
+      btn.classList.toggle('border-control-dark', !active);
+      btn.classList.toggle('bg-carbon', !active);
+      btn.classList.toggle('text-muted-dark', !active);
+      btn.classList.toggle('hover:border-ink-light', !active);
+      btn.classList.toggle('hover:text-ink-light', !active);
+      if (dot) {
+        dot.classList.toggle('bg-volt', active);
+        dot.classList.toggle('bg-muted-dark/50', !active);
+      }
+    });
+
+    cards.forEach((card) => {
+      const matches = isAll || card.dataset.category === category;
+      const role = card.dataset.role;
+      const frame = card.querySelector<HTMLElement>('[data-lookbook-frame]');
+      card.classList.toggle('hidden', !matches);
+      card.classList.toggle('flex', matches);
+      if (matches) shown += 1;
+
+      card.classList.remove('md:col-span-6', 'md:col-span-3', 'md:col-span-2');
+      if (isAll) {
+        card.classList.add(role === 'lead' ? 'md:col-span-6' : role === 'portrait' ? 'md:col-span-2' : 'md:col-span-3');
+      } else {
+        card.classList.add('md:col-span-3');
+      }
+
+      if (frame) {
+        frame.classList.remove('aspect-[16/9]', 'lg:aspect-[21/9]', 'aspect-[4/5]', 'aspect-[16/10]', 'aspect-[4/3]', 'aspect-square');
+        if (isAll) {
+          if (role === 'lead') frame.classList.add('aspect-[16/9]', 'lg:aspect-[21/9]');
+          else if (role === 'portrait') frame.classList.add('aspect-[4/5]');
+          else frame.classList.add('aspect-[16/10]');
+        } else {
+          // Preserve vertical framing on portrait macro cards when filtered, and 4:3 on landscape builds
+          frame.classList.add(role === 'portrait' ? 'aspect-square' : 'aspect-[4/3]');
+        }
+      }
+    });
+
+    if (lookbookLive) {
+      lookbookLive.textContent = `Showing ${shown} ${label.toLowerCase()} ${shown === 1 ? 'entry' : 'entries'}.`;
+    }
+  };
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.lookbookFilter || 'all';
+      applyFilter(cat, btn.textContent?.trim() || 'All Builds');
+    });
+  });
+</script>

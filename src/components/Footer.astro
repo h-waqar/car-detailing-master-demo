@@ -1,112 +1,75 @@
 ---
 import { clientConfig as c } from '../data/client';
-
-const currentYear = new Date().getFullYear();
+const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-[#2A2D34] bg-[#0D0E10] pt-14 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-12">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 gap-10 pb-10 md:grid-cols-12">
-      <!-- Column 1: Wordmark & Positioning -->
-      <div class="md:col-span-5">
-        <a href="#top" class="inline-flex items-center gap-2.5">
-          <span class="h-5 w-[3px] bg-[#FF4D00]" aria-hidden="true"></span>
-          <span class="font-display text-2xl font-extrabold uppercase leading-none tracking-[0.04em] text-[#F5F6F8]">
+<!-- Compact Single-Tier Industrial Footer (Distinct slash emblem + compact telemetry bar; zero email or social links) -->
+<footer class="border-t border-rule-dark bg-[#0A0C0F] pb-[calc(4rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <!-- Top Row: Angled Slash Brand + Garland Address & Phone + Inline Nav -->
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <div>
+        <div class="inline-flex items-center gap-2.5">
+          <svg class="h-5 w-4 shrink-0" viewBox="0 0 20 24" fill="none" aria-hidden="true">
+            <polygon points="0,24 9,0 14,0 5,24" fill="#C8F135" />
+            <polygon points="10,24 16,8 20,8 14,24" fill="#F4F5F7" />
+          </svg>
+          <span class="font-display text-2xl font-black uppercase tracking-[0.04em] text-ink-light">
             {c.businessName}
           </span>
-        </a>
-        <p class="mt-4 max-w-sm text-sm leading-relaxed text-[#A1A7B3]">
-          {c.positioning}
-        </p>
-        <p class="mt-4 font-mono text-[11px] uppercase tracking-[0.15em] text-[#A1A7B3]">
-          {c.coordinatesLabel} <span class="text-[#FF4D00]" aria-hidden="true">//</span> {c.shortCityTag}
-        </p>
-      </div>
-
-      <!-- Column 2: Direct Contact & Address (No Email, No Social Handles) -->
-      <div class="md:col-span-4">
-        <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#FF4D00]">
-          DIRECT BAY CONTACT
-        </h2>
-        <ul class="mt-4 space-y-3 text-sm">
-          <li>
-            <a
-              href={c.phoneHref}
-              class="inline-flex items-center gap-2 font-mono text-base font-medium text-[#F5F6F8] tabular-nums transition-colors hover:text-[#FF4D00]"
-            >
-              <span class="whitespace-nowrap">{c.phoneDisplay}</span>
-              <span class="text-xs text-[#A1A7B3]">(Call / Text)</span>
-            </a>
-          </li>
-          <li class="text-[#D1D5DE]">{c.address}</li>
-          <li>
-            <a
-              href={c.googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#FF4D00] transition-colors hover:text-[#F5F6F8]"
-            >
-              <span>Open in Google Maps</span>
-              <span aria-hidden="true">&#8599;</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Column 3: Hours & Flat Service Areas -->
-      <div class="md:col-span-3">
-        <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#FF4D00]">
-          BAY HOURS &amp; COVERAGE
-        </h2>
-        <p class="mt-4 text-sm leading-relaxed text-[#D1D5DE]">
+          <span class="border-l border-rule-dark pl-2.5 font-mono text-[11px] text-muted-dark tabular-nums">
+            {c.coordinatesLabel}
+          </span>
+        </div>
+        <p class="mt-2 font-mono text-[11px] text-muted-dark">
           {c.hoursDisplay}
         </p>
-        <p class="mt-4 font-mono text-[11px] uppercase leading-relaxed tracking-[0.1em] text-[#A1A7B3]">
-          {c.serviceAreas.join(' · ')}
-        </p>
+      </div>
+
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+        <a
+          href={c.googleMapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs text-ink-light underline decoration-control-dark underline-offset-4 transition-colors hover:decoration-volt"
+        >
+          <span>{c.address}</span>
+          <span aria-hidden="true">&#8599;</span>
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+
+        <a
+          href={c.phoneHref}
+          class="inline-flex min-h-[44px] items-center gap-2 border border-control-dark bg-panel px-4 py-2 font-mono text-sm font-bold text-ink-light tabular-nums transition-colors hover:border-volt hover:text-volt"
+        >
+          <span class="h-1.5 w-1.5 bg-volt" aria-hidden="true"></span>
+          <span>{c.phoneDisplay}</span>
+        </a>
       </div>
     </div>
 
-    <!-- Bottom Industrial Rule -->
-    <div class="flex flex-col justify-between gap-3 border-t border-[#2A2D34] pt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A1A7B3] sm:flex-row sm:items-center">
-      <p>&copy; {currentYear} {c.businessName} &middot; {c.shortCityTag}</p>
-      <p class="text-[#F5F6F8]">
-        <span class="text-[#FF4D00]">{c.googleRating}★</span> GOOGLE RATED &middot; {c.reviewCountDisplay} VERIFIED REVIEWS
-      </p>
+    <!-- Single Compact Telemetry & Navigation Row -->
+    <div class="mt-7 flex flex-col gap-3 border-t border-rule-dark pt-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+      <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs font-medium uppercase tracking-[0.06em] lg:shrink-0">
+        {c.navLinks.map((link) => (
+          <a href={link.href} class="inline-flex min-h-[44px] items-center whitespace-nowrap text-muted-dark transition-colors hover:text-ink-light">
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[11px] text-muted-dark lg:justify-end">
+        <span>Serving {c.serviceAreas.join(' · ')}</span>
+        <span aria-hidden="true" class="hidden sm:inline">|</span>
+        <span class="tabular-nums">
+          <span class="text-volt" aria-hidden="true">★</span>
+          <span class="ml-1 font-bold text-ink-light">{c.googleRating}</span>
+          <span class="sr-only"> out of 5 stars</span>
+          <span> ({c.reviewCountDisplay} Google)</span>
+        </span>
+        <span aria-hidden="true" class="hidden sm:inline">|</span>
+        <span>&copy; {year} {c.businessName}</span>
+      </div>
     </div>
   </div>
 </footer>
-
-<!-- Mobile Sticky Bottom Action Bar -->
-<nav
-  class="fixed inset-x-0 bottom-0 z-40 border-t border-[#2A2D34] bg-[#111214]/95 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
-  aria-label="Quick contact actions"
->
-  <div class="mx-auto flex max-w-md items-center gap-2.5">
-    <a
-      href={c.phoneHref}
-      class="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[2px] border border-[#3B404A] bg-[#191B1F] px-3 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.13em] text-[#F5F6F8] transition-colors hover:border-[#FF4D00]"
-    >
-      <svg
-        class="h-3.5 w-3.5 shrink-0 text-[#FF4D00]"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="square"
-        aria-hidden="true"
-      >
-        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-      </svg>
-      <span>Call Now</span>
-    </a>
-
-    <a
-      href="#quote"
-      class="chamfer-tr inline-flex flex-[1.35] items-center justify-center gap-2 whitespace-nowrap bg-[#FF4D00] px-4 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#090A0B] transition-colors hover:bg-[#E04300]"
-    >
-      <span>Book a Bay</span>
-      <span aria-hidden="true">&rarr;</span>
-    </a>
-  </div>
-</nav>

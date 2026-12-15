@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="4" fill="#111214" />
-  <rect x="2" y="2" width="60" height="60" rx="2" stroke="#2A2D34" stroke-width="2" />
-  <rect x="12" y="14" width="6" height="36" fill="#FF4D00" />
-  <path d="M24 14H39C46.7 14 52 19.6 52 32C52 44.4 46.7 50 39 50H24V14ZM32 21.5V42.5H38.2C42.2 42.5 44 39.2 44 32C44 24.8 42.2 21.5 38.2 21.5H32Z" fill="#F5F6F8" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" fill="#0F1114" />
+  <polygon points="0,0 52,0 64,12 64,64 0,64" fill="#171A1F" stroke="#272B33" stroke-width="2" />
+  <!-- Crisp geometric vector DGN slash emblem (zero system font fallback) -->
+  <polygon points="10,46 22,16 30,16 18,46" fill="#C8F135" />
+  <polygon points="27,46 39,16 54,16 54,24 44,24 38,38 48,38 48,32 42,32 45,26 54,26 54,46" fill="#F4F5F7" />
 </svg>

@@ -1,0 +1,888 @@
+---
+import { clientConfig as c } from '../data/client';
+
+const tf = c.ticketForm;
+const isPreviewMode = c.demoMode || !c.web3formsKey || c.web3formsKey === 'DEMO_MODE';
+
+const ticketMetaJson = JSON.stringify({
+  phoneDisplay: c.phoneDisplay,
+  isPreviewMode,
+  defaultDisciplines: tf.defaultDisciplines,
+  defaultFinish: tf.defaultFinish,
+  defaultVehicleClass: tf.defaultVehicleClass,
+}).replace(/</g, '\\u003c');
+
+const inputCls =
+  'w-full border border-control-dark bg-carbon px-3.5 py-3 text-sm sm:text-[15px] text-ink-light placeholder:text-muted-dark transition-colors hover:border-ink-light/80 focus:border-volt focus:outline-2 focus:outline-transparent focus:ring-2 focus:ring-volt aria-[invalid=true]:border-danger aria-[invalid=true]:focus:border-danger aria-[invalid=true]:focus:ring-danger';
+const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em] text-ink-light';
+---
+
+<!-- Full-Width Framed Paddock Build Ticket (Zero 5/7 Split!) -->
+<section
+  id="reserve"
+  tabindex="-1"
+  aria-labelledby="reserve-heading"
+  class="scroll-mt-20 bg-carbon py-16 focus:outline-none md:py-24"
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="border border-rule-dark bg-panel">
+      <!-- Ticket Header Bar -->
+      <div class="flex flex-col justify-between gap-4 border-b border-rule-dark bg-carbon px-5 py-5 sm:px-8 lg:flex-row lg:items-center">
+        <div>
+          <p class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-muted-dark">
+            <span class="h-1.5 w-1.5 bg-volt" aria-hidden="true"></span>
+            <span>{tf.headerLocation}</span>
+          </p>
+          <h2
+            id="reserve-heading"
+            class="mt-1.5 font-display text-4xl font-black uppercase leading-[0.95] text-ink-light sm:text-5xl"
+          >
+            {tf.heading}
+          </h2>
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-dark">
+            {tf.subheading}
+          </p>
+        </div>
+
+        <!-- Direct Call/Text Strip (Calmed border preserves Volt punch for primary submit CTA) -->
+        <a
+          href={c.phoneHref}
+          class="group inline-flex min-h-[60px] shrink-0 flex-col justify-center border border-control-dark bg-panel px-5 py-3 transition-colors hover:border-volt hover:bg-volt"
+        >
+          <span class="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-muted-dark transition-colors group-hover:text-ink-dark">
+            DIRECT GARLAND BAY LINE
+          </span>
+          <span class="mt-0.5 font-mono text-lg font-bold text-ink-light tabular-nums transition-colors group-hover:text-ink-dark">
+            CALL OR TEXT {c.phoneDisplay}
+          </span>
+        </a>
+      </div>
+
+      <!-- Build Ticket Intake Form -->
+      <div class="p-5 sm:p-8">
+        <form
+          id="dgn-ticket-form"
+          data-dgn-form
+          data-preview-mode={String(isPreviewMode)}
+          data-submit-label={tf.submitLabel}
+          data-submitting-label={tf.submittingLabel}
+          novalidate
+          class="space-y-8"
+        >
+          <input type="hidden" name="access_key" value={c.web3formsKey} />
+          <input type="hidden" name="subject" value={`New Garland Build Ticket — ${c.businessName}`} />
+          <input type="hidden" name="disciplines" value={tf.defaultDisciplines.join(', ')} data-ticket-disciplines-input />
+          <input type="hidden" name="target_finish" value={tf.defaultFinish} data-ticket-finish-input />
+          <input type="hidden" name="vehicle_class" value={tf.defaultVehicleClass} data-ticket-class-input />
+          <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <!-- 3-Column Interactive Spec Selector Grid (Consistent anodized elevated active styling) -->
+          <div class="grid grid-cols-1 gap-6 border-b border-rule-dark pb-8 lg:grid-cols-3">
+            <!-- Col 1: Multi-Select Studio Disciplines (Bi-directionally synced with Configurator) -->
+            <fieldset class="border border-rule-dark bg-carbon p-4 sm:p-5">
+              <legend class="px-1 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink-light">
+                01 · Disciplines (Select 1+)
+              </legend>
+              <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Select studio disciplines">
+                {tf.disciplineOptions.map((opt) => {
+                  const selected = tf.defaultDisciplines.includes(opt);
+                  return (
+                    <button
+                      type="button"
+                      data-ticket-disc-btn={opt}
+                      aria-pressed={selected ? 'true' : 'false'}
+                      class:list={[
+                        'inline-flex min-h-[44px] cursor-pointer items-center gap-2 border px-3 py-2 text-left font-sans text-xs font-semibold transition-colors',
+                        selected
+                          ? 'border-volt bg-elevated text-volt'
+                          : 'border-control-dark bg-panel text-muted-dark hover:border-ink-light hover:text-ink-light',
+                      ]}
+                    >
+                      <span
+                        data-disc-dot
+                        aria-hidden="true"
+                        class:list={[
+                          'h-1.5 w-1.5 shrink-0',
+                          selected ? 'bg-volt' : 'bg-rule-dark',
+                        ]}
+                      ></span>
+                      <span>{opt}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p data-ticket-disc-live aria-live="polite" class="font-mono text-[11px] text-muted-dark"></p>
+            </fieldset>
+
+            <!-- Col 2: Single-Select Target Finish (Synced with Hero Swatches) -->
+            <fieldset class="border border-rule-dark bg-carbon p-4 sm:p-5">
+              <legend class="px-1 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink-light">
+                02 · Target Film / Finish
+              </legend>
+              <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2" role="group" aria-label="Select target film finish">
+                {tf.finishOptions.map((fin) => {
+                  const selected = fin === tf.defaultFinish;
+                  return (
+                    <button
+                      type="button"
+                      data-ticket-finish-btn={fin}
+                      aria-pressed={selected ? 'true' : 'false'}
+                      class:list={[
+                        'min-h-[44px] cursor-pointer border px-3 py-2 text-left font-sans text-xs font-semibold transition-colors',
+                        selected
+                          ? 'border-volt bg-elevated text-volt'
+                          : 'border-control-dark bg-panel text-muted-dark hover:border-ink-light hover:text-ink-light',
+                      ]}
+                    >
+                      {fin}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            <!-- Col 3: Single-Select Vehicle Class -->
+            <fieldset class="border border-rule-dark bg-carbon p-4 sm:p-5">
+              <legend class="px-1 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink-light">
+                03 · Vehicle Class
+              </legend>
+              <div class="mt-3 flex flex-col gap-2" role="group" aria-label="Select vehicle class">
+                {tf.vehicleClassOptions.map((cls) => {
+                  const selected = cls === tf.defaultVehicleClass;
+                  return (
+                    <button
+                      type="button"
+                      data-ticket-class-btn={cls}
+                      aria-pressed={selected ? 'true' : 'false'}
+                      class:list={[
+                        'flex min-h-[44px] w-full cursor-pointer items-center justify-between border px-3.5 py-2 text-left font-sans text-xs font-semibold transition-colors',
+                        selected
+                          ? 'border-volt bg-elevated text-volt'
+                          : 'border-control-dark bg-panel text-muted-dark hover:border-ink-light hover:text-ink-light',
+                      ]}
+                    >
+                      <span>{cls}</span>
+                      <span
+                        data-class-dot
+                        aria-hidden="true"
+                        class:list={[
+                          'h-2 w-2',
+                          selected ? 'bg-volt' : 'bg-rule-dark',
+                        ]}
+                      ></span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p class="mt-4 border-t border-rule-dark pt-3 font-mono text-[11px] leading-relaxed text-muted-dark">
+                {c.hoursCompact} · Quoted accurately to bumper &amp; film complexity.
+              </p>
+            </fieldset>
+          </div>
+
+          <!-- Permanently Mounted Error Alert Region (Zero Height When Empty) -->
+          <div
+            id="dgn-form-error"
+            data-dgn-error
+            role="alert"
+            aria-atomic="true"
+            class="text-sm font-medium text-ink-light"
+          ></div>
+
+          <!-- Contact, Vehicle & Optional Reference Photo Intake -->
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-12">
+              <div>
+                <label for="dgn-name" class={labelCls}>
+                  Full Name <span class="text-danger" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="dgn-name"
+                  name="name"
+                  type="text"
+                  required
+                  autocomplete="name"
+                  placeholder={tf.namePlaceholder}
+                  data-err="Please enter your full name."
+                  class={inputCls}
+                />
+              </div>
+
+              <div>
+                <label for="dgn-phone" class={labelCls}>
+                  Phone Number (Text-Preferred) <span class="text-danger" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="dgn-phone"
+                  name="phone"
+                  type="tel"
+                  required
+                  autocomplete="tel"
+                  placeholder={tf.phonePlaceholder}
+                  data-err="Please enter a valid 7–15 digit phone number."
+                  class={inputCls}
+                />
+              </div>
+
+              <div>
+                <label for="dgn-vehicle" class={labelCls}>
+                  Vehicle Year, Make &amp; Model <span class="text-danger" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="dgn-vehicle"
+                  name="vehicle"
+                  type="text"
+                  required
+                  placeholder={tf.vehiclePlaceholder}
+                  data-err="Please enter your vehicle year, make, and model."
+                  class={inputCls}
+                />
+              </div>
+            </div>
+
+            <!-- Left 7 Cols: Notes -->
+            <div class="lg:col-span-7">
+              <label for="dgn-notes" class={labelCls}>
+                Color Reference, Chrome Delete Zones, or Target Dates (Optional)
+              </label>
+              <textarea
+                id="dgn-notes"
+                name="notes"
+                rows="4"
+                placeholder={tf.notesPlaceholder}
+                class={inputCls}
+              ></textarea>
+            </div>
+
+            <!-- Right 5 Cols: Real Drag-and-Drop / Tap Reference Photo Dropzone -->
+            <div class="lg:col-span-5">
+              <span id="dgn-photos-heading" class={labelCls}>Color Inspiration or Paint Photos (Optional · Up to 4)</span>
+              <label
+                for="dgn-photos"
+                data-dgn-dropzone
+                class="flex min-h-[112px] cursor-pointer flex-col items-center justify-center border border-dashed border-control-dark bg-carbon px-4 py-4 text-center transition-colors hover:border-volt focus-within:border-volt focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-volt"
+              >
+                <span data-dgn-photo-cta class="text-sm font-semibold text-ink-light">
+                  Tap or drop vehicle / color swatch photos
+                </span>
+                <span class="mt-1 font-mono text-[11px] text-muted-dark">
+                  Local preview for bay ticket · Or text directly to {c.phoneDisplay}
+                </span>
+                <input
+                  id="dgn-photos"
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  aria-labelledby="dgn-photos-heading"
+                  data-dgn-photo-input
+                  class="sr-only"
+                />
+              </label>
+              <p data-dgn-photo-status aria-live="polite" class="font-mono text-[11px] text-muted-dark"></p>
+              <div data-dgn-photo-grid class="mt-2.5 hidden grid-cols-2 gap-2 sm:grid-cols-4"></div>
+            </div>
+          </div>
+
+          <!-- Bottom Submit Bar with Signature 10px Top-Right Chamfer CTA -->
+          <div class="flex flex-col gap-4 border-t border-rule-dark pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p class="font-mono text-xs text-muted-dark">
+              {c.address} · {c.hoursCompact}
+            </p>
+
+            <button
+              type="submit"
+              data-dgn-submit
+              class="chamfer-submit inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2.5 bg-volt px-8 py-3.5 font-display text-lg font-black uppercase tracking-[0.06em] text-ink-dark transition-colors hover:bg-volt-hover disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            >
+              <span data-dgn-submit-label>{tf.submitLabel}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Permanently Mounted Screen-Reader Receipt Announcement -->
+        <div class="sr-only" aria-live="polite" data-dgn-submit-live></div>
+
+        <!-- Instant Numbered Garland Bay Ticket Confirmation (#DGN-2026-XXX) -->
+        <div
+          data-dgn-success
+          tabindex="-1"
+          class="hidden space-y-6 py-2 focus:outline-none"
+        >
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span
+              data-dgn-ticket-id
+              class="bg-volt px-3 py-1 font-mono text-xs font-bold uppercase tracking-[0.08em] text-ink-dark tabular-nums"
+            >
+              #DGN-2026-000
+            </span>
+            {isPreviewMode && (
+              <span class="border border-rule-dark bg-carbon px-3 py-1 font-mono text-xs text-muted-dark">
+                INTERACTIVE PREVIEW MODE
+              </span>
+            )}
+          </div>
+
+          <div>
+            <h3 class="font-display text-3xl font-black uppercase text-ink-light sm:text-4xl">
+              {tf.successTitle}
+            </h3>
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-dark">
+              {tf.successBody}
+            </p>
+          </div>
+
+          <dl class="grid grid-cols-1 gap-px border border-rule-dark bg-rule-dark font-mono text-xs sm:grid-cols-2 lg:grid-cols-5">
+            <div class="bg-carbon p-4">
+              <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Vehicle</dt>
+              <dd data-dgn-rec-vehicle class="mt-1 font-bold text-ink-light">—</dd>
+            </div>
+            <div class="bg-carbon p-4">
+              <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Disciplines</dt>
+              <dd data-dgn-rec-disciplines class="mt-1 font-bold text-volt">—</dd>
+            </div>
+            <div class="bg-carbon p-4">
+              <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Target Finish</dt>
+              <dd data-dgn-rec-finish class="mt-1 font-bold text-ink-light">—</dd>
+            </div>
+            <div class="bg-carbon p-4">
+              <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Vehicle Class</dt>
+              <dd data-dgn-rec-class class="mt-1 font-bold text-ink-light">—</dd>
+            </div>
+            <div class="bg-carbon p-4">
+              <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Photos Previewed</dt>
+              <dd data-dgn-rec-photos class="mt-1 font-bold text-ink-light tabular-nums">0</dd>
+            </div>
+          </dl>
+
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <button
+              type="button"
+              data-dgn-reset
+              class="min-h-[44px] cursor-pointer border border-control-dark bg-carbon px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.06em] text-ink-light transition-colors hover:border-volt"
+            >
+              Start Another Build Ticket
+            </button>
+            <a
+              href={c.phoneHref}
+              class="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2.5 font-mono text-xs font-bold text-volt hover:underline"
+            >
+              <span>Call / Text {c.phoneDisplay}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script id="dgn-ticket-meta" type="application/json" set:html={ticketMetaJson} />
+
+<script>
+  interface TicketMeta {
+    phoneDisplay: string;
+    isPreviewMode: boolean;
+    defaultDisciplines: string[];
+    defaultFinish: string;
+    defaultVehicleClass: string;
+  }
+
+  const metaNode = document.getElementById('dgn-ticket-meta');
+  const meta: TicketMeta = metaNode?.textContent
+    ? JSON.parse(metaNode.textContent)
+    : {
+        phoneDisplay: '(609) 920-3703',
+        isPreviewMode: true,
+        defaultDisciplines: ['Full Vinyl Wrap'],
+        defaultFinish: 'Satin Nardo Grey',
+        defaultVehicleClass: 'Coupe / Sedan',
+      };
+
+  const reserveSection = document.getElementById('reserve');
+  const form = document.querySelector<HTMLFormElement>('[data-dgn-form]');
+  const successBox = document.querySelector<HTMLElement>('[data-dgn-success]');
+  const submitLive = document.querySelector<HTMLElement>('[data-dgn-submit-live]');
+  const errBox = document.querySelector<HTMLElement>('[data-dgn-error]');
+  const submitBtn = document.querySelector<HTMLButtonElement>('[data-dgn-submit]');
+  const submitLabel = document.querySelector<HTMLElement>('[data-dgn-submit-label]');
+
+  const discBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ticket-disc-btn]'));
+  const discLive = document.querySelector<HTMLElement>('[data-ticket-disc-live]');
+  const finishBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ticket-finish-btn]'));
+  const classBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ticket-class-btn]'));
+
+  const discInput = document.querySelector<HTMLInputElement>('[data-ticket-disciplines-input]');
+  const finishInput = document.querySelector<HTMLInputElement>('[data-ticket-finish-input]');
+  const classInput = document.querySelector<HTMLInputElement>('[data-ticket-class-input]');
+
+  const photoInput = document.querySelector<HTMLInputElement>('[data-dgn-photo-input]');
+  const photoDropzone = document.querySelector<HTMLElement>('[data-dgn-dropzone]');
+  const photoCta = document.querySelector<HTMLElement>('[data-dgn-photo-cta]');
+  const photoStatus = document.querySelector<HTMLElement>('[data-dgn-photo-status]');
+  const photoGrid = document.querySelector<HTMLElement>('[data-dgn-photo-grid]');
+
+  const STRICT_PHONE_RE = /^\+?(?:\(\d{2,4}\)|\d)(?:[\s.-]?(?:\(\d{2,4}\)|\d))*$/;
+  const ERROR_BOX_CLASSES = ['border', 'border-danger', 'bg-danger/15', 'p-3.5'];
+  const DRAG_ACTIVE_CLASSES = ['border-volt', 'bg-elevated'];
+
+  let selectedDisciplines = new Set<string>(meta.defaultDisciplines);
+  let erroredField: HTMLInputElement | null = null;
+  let focusTimer: number | null = null;
+  let attachedPhotos: { name: string; url: string }[] = [];
+
+  const isValidPhone = (raw: string): boolean => {
+    const val = raw.trim();
+    if (!val || !STRICT_PHONE_RE.test(val)) return false;
+    const digits = val.replace(/\D/g, '');
+    return digits.length >= 7 && digits.length <= 15;
+  };
+
+  const cancelPendingFocus = () => {
+    if (focusTimer !== null) {
+      window.clearTimeout(focusTimer);
+      focusTimer = null;
+    }
+  };
+
+  reserveSection?.addEventListener('pointerdown', cancelPendingFocus);
+  reserveSection?.addEventListener('focusin', cancelPendingFocus);
+
+  const clearError = () => {
+    erroredField = null;
+    if (errBox) {
+      errBox.textContent = '';
+      errBox.classList.remove(...ERROR_BOX_CLASSES);
+    }
+    form?.querySelectorAll<HTMLInputElement>('[aria-describedby="dgn-form-error"]').forEach((el) => {
+      el.removeAttribute('aria-describedby');
+    });
+  };
+
+  const showError = (message: string, target?: HTMLInputElement | null) => {
+    erroredField = target || null;
+    if (errBox) {
+      errBox.textContent = message;
+      errBox.classList.add(...ERROR_BOX_CLASSES);
+    }
+    if (target) {
+      target.setAttribute('aria-invalid', 'true');
+      target.setAttribute('aria-describedby', 'dgn-form-error');
+      target.focus();
+    } else if (errBox) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      errBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+    }
+  };
+
+  const setDiscNotice = (msg: string) => {
+    if (!discLive) return;
+    discLive.textContent = msg;
+    discLive.classList.toggle('mt-3', Boolean(msg));
+  };
+
+  const syncDisciplinesUI = (emit = true) => {
+    discBtns.forEach((btn) => {
+      const val = btn.dataset.ticketDiscBtn || '';
+      const active = selectedDisciplines.has(val);
+      const dot = btn.querySelector<HTMLElement>('[data-disc-dot]');
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('border-volt', active);
+      btn.classList.toggle('bg-elevated', active);
+      btn.classList.toggle('text-volt', active);
+      btn.classList.toggle('border-control-dark', !active);
+      btn.classList.toggle('bg-panel', !active);
+      btn.classList.toggle('text-muted-dark', !active);
+      btn.classList.toggle('hover:border-ink-light', !active);
+      btn.classList.toggle('hover:text-ink-light', !active);
+      if (dot) {
+        dot.classList.toggle('bg-volt', active);
+        dot.classList.toggle('bg-rule-dark', !active);
+      }
+    });
+    const list = Array.from(selectedDisciplines);
+    if (discInput) discInput.value = list.join(', ');
+    if (emit) {
+      window.dispatchEvent(new CustomEvent('dgn:disciplines-changed', { detail: { disciplines: list } }));
+    }
+  };
+
+  const toggleDiscipline = (val: string, announceLocal = false) => {
+    if (!val) return;
+    if (selectedDisciplines.has(val)) {
+      if (selectedDisciplines.size > 1) {
+        selectedDisciplines.delete(val);
+        setDiscNotice('');
+      } else if (announceLocal) {
+        setDiscNotice('At least one discipline must remain selected.');
+      }
+    } else {
+      selectedDisciplines.add(val);
+      setDiscNotice('');
+    }
+    syncDisciplinesUI(true);
+  };
+
+  const setFinish = (fin: string) => {
+    if (!fin) return;
+    finishBtns.forEach((btn) => {
+      const active = btn.dataset.ticketFinishBtn === fin;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('border-volt', active);
+      btn.classList.toggle('bg-elevated', active);
+      btn.classList.toggle('text-volt', active);
+      btn.classList.toggle('border-control-dark', !active);
+      btn.classList.toggle('bg-panel', !active);
+      btn.classList.toggle('text-muted-dark', !active);
+      btn.classList.toggle('hover:border-ink-light', !active);
+      btn.classList.toggle('hover:text-ink-light', !active);
+    });
+    if (finishInput) finishInput.value = fin;
+  };
+
+  const setVehicleClass = (cls: string) => {
+    if (!cls) return;
+    classBtns.forEach((btn) => {
+      const active = btn.dataset.ticketClassBtn === cls;
+      const dot = btn.querySelector<HTMLElement>('[data-class-dot]');
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('border-volt', active);
+      btn.classList.toggle('bg-elevated', active);
+      btn.classList.toggle('text-volt', active);
+      btn.classList.toggle('border-control-dark', !active);
+      btn.classList.toggle('bg-panel', !active);
+      btn.classList.toggle('text-muted-dark', !active);
+      btn.classList.toggle('hover:border-ink-light', !active);
+      btn.classList.toggle('hover:text-ink-light', !active);
+      if (dot) {
+        dot.classList.toggle('bg-volt', active);
+        dot.classList.toggle('bg-rule-dark', !active);
+      }
+    });
+    if (classInput) classInput.value = cls;
+  };
+
+  discBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.ticketDiscBtn) toggleDiscipline(btn.dataset.ticketDiscBtn, true);
+    });
+  });
+
+  finishBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.ticketFinishBtn) setFinish(btn.dataset.ticketFinishBtn);
+    });
+  });
+
+  classBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.ticketClassBtn) setVehicleClass(btn.dataset.ticketClassBtn);
+    });
+  });
+
+  // Photo Dropzone + Preview Grid (44x44px accessible remove targets; bfcache-safe pagehide)
+  const revokeAllPhotos = () => {
+    attachedPhotos.forEach((p) => URL.revokeObjectURL(p.url));
+    attachedPhotos = [];
+  };
+
+  const setPhotoStatus = (msg: string) => {
+    if (!photoStatus) return;
+    photoStatus.textContent = msg;
+    photoStatus.classList.toggle('mt-2', Boolean(msg));
+  };
+
+  const renderPhotos = (focusIdx?: number, statusNote?: string) => {
+    if (!photoGrid) return;
+    photoGrid.innerHTML = '';
+    photoGrid.classList.toggle('hidden', attachedPhotos.length === 0);
+    photoGrid.classList.toggle('grid', attachedPhotos.length > 0);
+
+    const atLimit = attachedPhotos.length >= 4;
+    if (photoInput) photoInput.disabled = atLimit;
+    photoDropzone?.classList.toggle('opacity-60', atLimit);
+    photoDropzone?.classList.toggle('cursor-not-allowed', atLimit);
+    photoDropzone?.classList.toggle('cursor-pointer', !atLimit);
+    photoDropzone?.classList.toggle('hover:border-volt', !atLimit);
+    if (photoCta) {
+      photoCta.textContent = atLimit
+        ? 'Maximum 4 reference photos attached'
+        : 'Tap or drop vehicle / color swatch photos';
+    }
+
+    const rmButtons: HTMLButtonElement[] = [];
+    attachedPhotos.forEach((item, index) => {
+      const fig = document.createElement('figure');
+      fig.className = 'relative overflow-hidden border border-rule-dark bg-carbon';
+
+      const img = document.createElement('img');
+      img.src = item.url;
+      img.alt = `Uploaded reference preview ${index + 1}`;
+      img.className = 'aspect-[4/3] h-full w-full object-cover';
+      img.addEventListener('error', () => {
+        const fallback = document.createElement('div');
+        fallback.className =
+          'flex aspect-[4/3] w-full items-center justify-center bg-panel p-2 text-center font-mono text-[10px] text-muted-dark break-all';
+        fallback.textContent = item.name || `Image ${index + 1}`;
+        img.replaceWith(fallback);
+      });
+
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.setAttribute('aria-label', `Remove photo ${item.name}`);
+      rmBtn.className =
+        'group absolute top-0 right-0 flex h-11 w-11 cursor-pointer items-start justify-end p-1.5 focus-visible:outline-offset-[-2px]';
+      const rmGlyph = document.createElement('span');
+      rmGlyph.setAttribute('aria-hidden', 'true');
+      rmGlyph.textContent = '×';
+      rmGlyph.className =
+        'flex h-7 w-7 items-center justify-center border border-control-dark bg-carbon/95 font-mono text-sm font-bold text-ink-light transition-colors group-hover:border-volt group-hover:bg-volt group-hover:text-ink-dark';
+      rmBtn.appendChild(rmGlyph);
+      rmBtn.addEventListener('click', () => {
+        URL.revokeObjectURL(item.url);
+        attachedPhotos = attachedPhotos.filter((_, i) => i !== index);
+        const countMsg =
+          attachedPhotos.length > 0
+            ? `${attachedPhotos.length} of 4 reference photo${attachedPhotos.length === 1 ? '' : 's'} attached.`
+            : 'All reference photos removed.';
+        renderPhotos(index, countMsg);
+      });
+
+      rmButtons.push(rmBtn);
+      fig.appendChild(img);
+      fig.appendChild(rmBtn);
+      photoGrid.appendChild(fig);
+    });
+
+    if (typeof statusNote === 'string') setPhotoStatus(statusNote);
+
+    if (typeof focusIdx === 'number') {
+      if (rmButtons.length > 0) {
+        rmButtons[Math.min(focusIdx, rmButtons.length - 1)]?.focus();
+      } else {
+        photoInput?.focus();
+      }
+    }
+  };
+
+  const addPhotoFiles = (fileList: FileList | File[] | null | undefined) => {
+    const incoming = Array.from(fileList || []);
+    if (incoming.length === 0) return;
+
+    const remaining = Math.max(0, 4 - attachedPhotos.length);
+    if (remaining === 0) {
+      setPhotoStatus('Maximum 4 reference photos already attached.');
+      return;
+    }
+
+    const imageFiles = incoming.filter((f) => f.type.startsWith('image/'));
+    const skippedNonImage = incoming.length - imageFiles.length;
+    const accepted = imageFiles.slice(0, remaining);
+    const skippedOverLimit = Math.max(0, imageFiles.length - accepted.length);
+
+    accepted.forEach((f) => {
+      attachedPhotos.push({ name: f.name, url: URL.createObjectURL(f) });
+    });
+
+    const parts: string[] = [];
+    if (accepted.length > 0) {
+      parts.push(`${attachedPhotos.length} of 4 reference photo${attachedPhotos.length === 1 ? '' : 's'} attached.`);
+    }
+    if (skippedNonImage > 0) {
+      parts.push(`Skipped ${skippedNonImage} non-image file${skippedNonImage === 1 ? '' : 's'}.`);
+    }
+    if (skippedOverLimit > 0) {
+      parts.push('4-photo cap reached.');
+    }
+
+    renderPhotos(undefined, parts.join(' '));
+  };
+
+  photoInput?.addEventListener('change', () => {
+    addPhotoFiles(photoInput.files);
+    photoInput.value = '';
+  });
+
+  if (photoDropzone) {
+    photoDropzone.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      if (attachedPhotos.length < 4) photoDropzone.classList.add(...DRAG_ACTIVE_CLASSES);
+    });
+    photoDropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (attachedPhotos.length < 4) photoDropzone.classList.add(...DRAG_ACTIVE_CLASSES);
+    });
+    photoDropzone.addEventListener('dragleave', (e) => {
+      if (!photoDropzone.contains(e.relatedTarget as Node | null)) {
+        photoDropzone.classList.remove(...DRAG_ACTIVE_CLASSES);
+      }
+    });
+    photoDropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      photoDropzone.classList.remove(...DRAG_ACTIVE_CLASSES);
+      addPhotoFiles(e.dataTransfer?.files);
+    });
+  }
+
+  // Skip object-URL revocation when page enters bfcache so returning back preserves previews
+  window.addEventListener('pagehide', (e) => {
+    if (!e.persisted) revokeAllPhotos();
+  });
+
+  const resetFormState = (overrideFinish?: string) => {
+    cancelPendingFocus();
+    form?.reset();
+    form?.querySelectorAll<HTMLInputElement>('[aria-invalid]').forEach((el) => {
+      el.removeAttribute('aria-invalid');
+    });
+    clearError();
+    setDiscNotice('');
+    selectedDisciplines = new Set(meta.defaultDisciplines);
+    syncDisciplinesUI(true);
+    setFinish(overrideFinish || meta.defaultFinish);
+    setVehicleClass(meta.defaultVehicleClass);
+    revokeAllPhotos();
+    renderPhotos(undefined, '');
+    if (submitLive) submitLive.textContent = '';
+    successBox?.classList.add('hidden');
+    form?.classList.remove('hidden');
+  };
+
+  window.addEventListener('dgn:select-finish', (e) => {
+    const detail = (e as CustomEvent<{ finish?: string; focusForm?: boolean }>).detail;
+    if (!detail?.finish) return;
+    if (form?.classList.contains('hidden')) {
+      resetFormState(detail.finish);
+    } else {
+      setFinish(detail.finish);
+    }
+    if (detail.focusForm) {
+      cancelPendingFocus();
+      focusTimer = window.setTimeout(() => {
+        focusTimer = null;
+        document.getElementById('dgn-name')?.focus({ preventScroll: true });
+      }, 300);
+    }
+  });
+
+  window.addEventListener('dgn:toggle-discipline', (e) => {
+    const disc = (e as CustomEvent<{ discipline?: string }>).detail?.discipline;
+    if (!disc) return;
+    if (form?.classList.contains('hidden')) {
+      resetFormState();
+    }
+    toggleDiscipline(disc, false);
+  });
+
+  if (form && successBox && errBox && submitBtn && submitLabel) {
+    const defaultLabel = form.dataset.submitLabel || 'LOG GARLAND BUILD TICKET';
+    const loadingLabel = form.dataset.submittingLabel || 'LOGGING BAY TICKET...';
+    const isPreview = form.dataset.previewMode === 'true' || meta.isPreviewMode;
+    const requiredFields = Array.from(form.querySelectorAll<HTMLInputElement>('[required]'));
+    const phoneInput = document.getElementById('dgn-phone') as HTMLInputElement | null;
+
+    requiredFields.forEach((field) => {
+      field.addEventListener('input', () => {
+        const isNowValid = field === phoneInput ? isValidPhone(field.value) : Boolean(field.value.trim());
+        if (isNowValid) {
+          field.removeAttribute('aria-invalid');
+          if (erroredField === field) clearError();
+        }
+      });
+    });
+
+    const generateTicketCode = () => {
+      const year = new Date().getFullYear();
+      const num = Math.floor(100 + Math.random() * 900);
+      return `#DGN-${year}-${num}`;
+    };
+
+    const showReceipt = (payload: Record<string, string>) => {
+      const ticketCode = generateTicketCode();
+      const setTxt = (sel: string, val: string) => {
+        const el = successBox.querySelector<HTMLElement>(sel);
+        if (el) el.textContent = val || '—';
+      };
+      setTxt('[data-dgn-ticket-id]', ticketCode);
+      setTxt('[data-dgn-rec-vehicle]', payload.vehicle || '—');
+      setTxt('[data-dgn-rec-disciplines]', payload.disciplines || '—');
+      setTxt('[data-dgn-rec-finish]', payload.target_finish || '—');
+      setTxt('[data-dgn-rec-class]', payload.vehicle_class || '—');
+      setTxt('[data-dgn-rec-photos]', attachedPhotos.length ? `${attachedPhotos.length} previewed` : '0');
+
+      clearError();
+      form.classList.add('hidden');
+      successBox.classList.remove('hidden');
+      if (submitLive) {
+        submitLive.textContent = `Build ticket ${ticketCode} logged for ${payload.vehicle || 'your vehicle'}.`;
+      }
+      successBox.focus({ preventScroll: true });
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submitBtn.disabled) return;
+      clearError();
+
+      for (const field of requiredFields) {
+        const trimmed = field.value.trim();
+        if (!trimmed) {
+          showError(field.dataset.err || 'Please complete all required fields.', field);
+          return;
+        }
+        if (field === phoneInput && !isValidPhone(trimmed)) {
+          showError('Please enter a valid 7–15 digit phone number so we can text or call back.', field);
+          return;
+        }
+      }
+
+      const payload = Object.fromEntries(
+        Array.from(new FormData(form)).map(([k, v]) => [k, String(v).trim()])
+      );
+
+      if (form.querySelector<HTMLInputElement>('input[name="botcheck"]')?.checked) {
+        showReceipt(payload);
+        return;
+      }
+
+      if (isPreview || !payload.access_key || payload.access_key === 'DEMO_MODE') {
+        showReceipt(payload);
+        return;
+      }
+
+      const bodyPayload: Record<string, string> = {
+        ...payload,
+        botcheck: '',
+        photos_previewed_count: String(attachedPhotos.length),
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.setAttribute('aria-busy', 'true');
+      submitLabel.textContent = loadingLabel;
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(bodyPayload),
+        });
+        const json = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
+        if (res.ok && json.success) {
+          showReceipt(payload);
+        } else {
+          showError(json.message || `Unable to submit right now. Please call or text ${meta.phoneDisplay}.`);
+        }
+      } catch {
+        showError(`Network error while logging ticket. Please call or text ${meta.phoneDisplay}.`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.removeAttribute('aria-busy');
+        submitLabel.textContent = defaultLabel;
+      }
+    });
+
+    document.querySelector<HTMLButtonElement>('[data-dgn-reset]')?.addEventListener('click', () => {
+      resetFormState();
+      document.getElementById('dgn-name')?.focus({ preventScroll: true });
+    });
+  }
+</script>

@@ -3,16 +3,27 @@
 @theme {
   --font-display: "Barlow Condensed", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-asphalt: #111214;
-  --color-carbon: #191B1F;
-  --color-industrial: #2A2D34;
-  --color-concrete: #F2F1EC;
-  --color-signal: #FF4D00;
-  --color-signal-hover: #E04300;
-  --color-titanium: #A1A7B3;
-  --color-ink-light: #F5F6F8;
+  --color-carbon: #0F1114;
+  --color-panel: #171A1F;
+  --color-elevated: #20242C;
+  --color-rule-dark: #272B33;
+  --color-control-dark: #6B7485;
+
+  --color-concrete: #EAE8E1;
+  --color-concrete-card: #F5F3EE;
+  --color-rule-concrete: #C9C4B8;
+  --color-control-concrete: #69655B;
+
+  --color-ink-light: #F4F5F7;
+  --color-muted-dark: #A1A8B3;
+  --color-ink-dark: #0F1114;
+  --color-muted-light: #4A4F57;
+
+  --color-volt: #C8F135;
+  --color-volt-hover: #B4DE22;
+  --color-danger: #FF6B57;
 }
 
 :root {
@@ -21,8 +32,8 @@
 
 @layer base {
   html {
-    background-color: #111214;
-    color: #F5F6F8;
+    background-color: #0F1114;
+    color: #F4F5F7;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
@@ -31,8 +42,8 @@
   }
 
   body {
-    background-color: #111214;
-    color: #F5F6F8;
+    background-color: #0F1114;
+    color: #F4F5F7;
     overflow-x: clip;
   }
 
@@ -44,69 +55,56 @@
   }
 
   ::selection {
-    background-color: #FF4D00;
-    color: #090A0B;
+    background-color: #C8F135;
+    color: #0F1114;
   }
 
   :focus-visible {
-    outline: 2px solid #FF4D00;
+    outline: 2px solid #C8F135;
     outline-offset: 2px;
   }
+}
+
+@layer components {
+  .concrete-zone :focus-visible {
+    outline: 2px solid #0F1114;
+    outline-offset: 2px;
+  }
+
+  /* High-contrast focus ring for solid Acid Volt controls (visible against dark surrounds & forced-colors) */
+  .focus-on-volt:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: inset 0 0 0 2px #F4F5F7, inset 0 0 0 4px #0F1114;
+  }
+
+  /* Dual-contrast focus ring for numbered hotspot pins sitting over bright satin paint */
+  .focus-hotspot:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: 0 0 0 2px #0F1114, 0 0 0 4px #C8F135;
+  }
+
+  /* Signature 10px top-right chamfer strictly on primary build-ticket submit CTA */
+  .chamfer-submit {
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  }
+
+  .chamfer-submit:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: inset 0 0 0 2px #F4F5F7, inset 0 0 0 4px #0F1114;
+  }
+}
+
+.hero-plate-img {
+  transition: opacity 280ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-}
 
-/* Motorsport chamfer CTA with unclipped inset double focus ring for keyboard users */
-.chamfer-tr {
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
-}
-
-.chamfer-tr:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px #090A0B, inset 0 0 0 4px #F5F6F8;
-}
-
-/* High-contrast focus ring for solid Signal Orange controls */
-.focus-on-signal:focus-visible {
-  outline: 2px solid #F5F6F8;
-  outline-offset: 2px;
-}
-
-/* Custom accessible Before/After range slider overlay (2px thumb avoids edge inset drift) */
-.ba-range {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  margin: 0;
-  touch-action: pan-y;
-}
-
-.ba-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 2px;
-  height: 100%;
-  background: transparent;
-  cursor: ew-resize;
-}
-
-.ba-range::-moz-range-thumb {
-  width: 2px;
-  height: 100%;
-  border: 0;
-  background: transparent;
-  cursor: ew-resize;
-}
-
-.ba-range:focus-visible {
-  outline: none;
-}
-
-.ba-range:focus-visible ~ .ba-handle-wrap .ba-handle {
-  outline: 2px solid #F5F6F8;
-  outline-offset: 3px;
+  .hero-plate-img,
+  [data-dgn-sticky-bar] {
+    transition: none !important;
+  }
 }

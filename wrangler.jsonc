@@ -1,13 +1,13 @@
 {
-  "name": "dgn-garage",
-  "compatibility_date": "2026-12-12",
+  "name": "dgn-garage-v2",
+  "compatibility_date": "2026-12-15",
   "workers_dev": false,
   "assets": {
     "directory": "./dist"
   },
   "routes": [
     {
-      "pattern": "dgn-garage.cardetailing.hwaqar.me",
+      "pattern": "dgn-garage.v2.cardetailing.hwaqar.me",
       "custom_domain": true
     }
   ]

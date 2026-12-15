@@ -6,7 +6,18 @@ const localImages = import.meta.glob<{ default: ImageMetadata }>(
 );
 
 /**
- * Resolves config image paths like "/images/hero.webp" to static Astro
+ * Shared LCP hero showcase image transform options so BaseLayout <link rel="preload">
+ * and HeroWrapShowcase <Image> emit identical responsive srcset and sizes attributes.
+ */
+export const HERO_IMAGE_OPTS = {
+  widths: [480, 768, 1024, 1440] as number[],
+  sizes: '(min-width: 1440px) 1376px, 100vw',
+  format: 'webp' as const,
+  quality: 84,
+};
+
+/**
+ * Resolves config image paths like "/images/wrap-satin-nardo.webp" to static Astro
  * ImageMetadata from src/assets/images/ so <Image /> optimizes and generates
  * responsive srcset variants. Falls back cleanly to remote URLs or strings.
  */

@@ -1,0 +1,454 @@
+---
+import { clientConfig as c } from '../data/client';
+
+const initialDisc = c.disciplines[0];
+const defaultSelectedTicket = c.ticketForm.defaultDisciplines;
+const configDataJson = JSON.stringify({
+  disciplines: c.disciplines,
+  defaultDisciplines: defaultSelectedTicket,
+}).replace(/</g, '\\u003c');
+---
+
+<section id="configurator" aria-labelledby="configurator-heading" class="scroll-mt-20 border-b border-rule-dark bg-carbon py-16 md:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Top Half: Interactive 4-Discipline Studio Configurator -->
+    <div class="max-w-3xl">
+      <p class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-muted-dark">
+        <span class="h-1.5 w-1.5 bg-volt" aria-hidden="true"></span>
+        <span>{c.configuratorSection.eyebrow}</span>
+      </p>
+      <h2
+        id="configurator-heading"
+        class="mt-2 font-display text-4xl font-black uppercase leading-[0.95] tracking-[0.01em] text-ink-light sm:text-5xl"
+      >
+        {c.configuratorSection.heading}
+      </h2>
+      <p class="mt-3 text-base leading-relaxed text-muted-dark">
+        {c.configuratorSection.subheading}
+      </p>
+    </div>
+
+    <div class="mt-8 border border-rule-dark bg-panel">
+      <!-- 4-Discipline Tab Strip (Clean gap-px grid; anodized elevated active state preserves Volt restraint for primary CTAs) -->
+      <div class="border-b border-rule-dark bg-rule-dark">
+        <div
+          role="tablist"
+          aria-label="DGN Garage studio disciplines"
+          class="grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {c.disciplines.map((disc, idx) => (
+            <button
+              type="button"
+              role="tab"
+              id={`disc-tab-${disc.id}`}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls="disc-spec-panel"
+              tabindex={idx === 0 ? 0 : -1}
+              data-disc-tab={disc.id}
+              class:list={[
+                'relative flex min-h-[54px] w-full cursor-pointer items-center justify-between gap-2 px-4 py-3 text-left font-display text-base font-extrabold uppercase tracking-[0.03em] transition-colors focus-visible:outline-offset-[-2px]',
+                idx === 0
+                  ? 'bg-elevated text-ink-light'
+                  : 'bg-carbon text-muted-dark hover:bg-panel hover:text-ink-light',
+              ]}
+            >
+              <span
+                data-disc-bar
+                aria-hidden="true"
+                class:list={[
+                  'absolute inset-x-0 top-0 h-[3px] transition-colors',
+                  idx === 0 ? 'bg-volt' : 'bg-transparent',
+                ]}
+              ></span>
+              <span>{disc.tabLabel}</span>
+              <span
+                data-disc-badge={disc.ticketValue}
+                class:list={[
+                  'font-mono text-[10px] font-bold uppercase text-volt',
+                  !defaultSelectedTicket.includes(disc.ticketValue) && 'hidden',
+                ]}
+              >
+                [IN TICKET]
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Active Discipline Spec Panel -->
+      <div
+        id="disc-spec-panel"
+        role="tabpanel"
+        aria-labelledby={`disc-tab-${initialDisc.id}`}
+        tabindex="0"
+        data-disc-panel
+        class="p-5 focus-visible:outline-offset-[-2px] sm:p-8"
+      >
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+          <!-- Left Spec Summary & Bullets -->
+          <div class="lg:col-span-7">
+            <div class="flex flex-wrap items-center gap-3">
+              <span data-disc-code class="bg-elevated px-2.5 py-1 font-mono text-xs font-bold text-volt tabular-nums">
+                SPEC {initialDisc.code}
+              </span>
+              <span data-disc-baytime class="font-mono text-xs font-bold uppercase text-ink-light tabular-nums">
+                {initialDisc.bayTime}
+              </span>
+              <span class="font-mono text-xs text-muted-dark">· Custom Quote to Vehicle</span>
+            </div>
+
+            <h3 data-disc-title class="mt-3 font-display text-3xl font-black uppercase leading-none text-ink-light sm:text-4xl">
+              {initialDisc.title}
+            </h3>
+
+            <p data-disc-summary class="mt-3 text-sm leading-relaxed text-muted-dark sm:text-[15px]">
+              {initialDisc.summary}
+            </p>
+
+            <ul data-disc-specs class="mt-5 space-y-2.5 border-t border-rule-dark pt-5">
+              {initialDisc.specs.map((sp) => (
+                <li class="flex items-start gap-3 text-sm leading-snug text-ink-light">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-volt" aria-hidden="true"></span>
+                  <span>{sp}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Right Bay Protocol Ledger & Build Ticket Toggle -->
+          <div class="border border-rule-dark bg-carbon p-5 lg:col-span-5">
+            <dl class="divide-y divide-rule-dark text-sm">
+              <div class="pb-3.5">
+                <dt class="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-dark">
+                  Prep &amp; Disassembly Standard
+                </dt>
+                <dd data-disc-prep class="mt-1 text-ink-light">
+                  {initialDisc.prepStandard}
+                </dd>
+              </div>
+              <div class="py-3.5">
+                <dt class="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-dark">
+                  Post-Heat / Curing Protocol
+                </dt>
+                <dd data-disc-cure class="mt-1 text-ink-light">
+                  {initialDisc.postHeatOrCure}
+                </dd>
+              </div>
+              <div class="pt-3.5">
+                <dt class="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-dark">
+                  Garland Bay Scheduling
+                </dt>
+                <dd class="mt-1 font-mono text-xs text-muted-dark">
+                  {c.streetAddress} · {c.hoursCompact}
+                </dd>
+              </div>
+            </dl>
+
+            <div class="mt-6 flex flex-col gap-2.5 border-t border-rule-dark pt-5">
+              <button
+                type="button"
+                data-disc-ticket-toggle
+                data-ticket-value={initialDisc.ticketValue}
+                aria-pressed={defaultSelectedTicket.includes(initialDisc.ticketValue) ? 'true' : 'false'}
+                class:list={[
+                  'inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 border px-4 py-2.5 font-display text-sm font-extrabold uppercase tracking-[0.06em] transition-colors',
+                  defaultSelectedTicket.includes(initialDisc.ticketValue)
+                    ? 'border-volt bg-elevated text-volt'
+                    : 'border-control-dark bg-panel text-ink-light hover:border-volt',
+                ]}
+              >
+                <span data-disc-toggle-glyph aria-hidden="true">
+                  {defaultSelectedTicket.includes(initialDisc.ticketValue) ? '✓' : '+'}
+                </span>
+                <span data-disc-toggle-label>
+                  {defaultSelectedTicket.includes(initialDisc.ticketValue)
+                    ? 'Added to Build Ticket'
+                    : 'Add to Build Ticket'}
+                </span>
+              </button>
+
+              <a
+                href="#reserve"
+                class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-dark transition-colors hover:text-ink-light"
+              >
+                <span>Open Garland Build Ticket</span>
+                <span class="text-volt" aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="sr-only" aria-live="polite" data-disc-live></p>
+    </div>
+
+    <!-- Bottom Half: Technical Buyer Matrix (Cast Vinyl Wrap vs. Color / Stealth PPF) -->
+    <div class="mt-16 border-t border-rule-dark pt-14">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-2xl">
+          <h3 class="font-display text-3xl font-black uppercase leading-none text-ink-light sm:text-4xl">
+            {c.filmMatrix.heading}
+          </h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-muted-dark sm:text-base">
+            {c.filmMatrix.subheading}
+          </p>
+        </div>
+        <span class="self-start border border-rule-dark bg-panel px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-dark">
+          MATERIAL COMPARISON MATRIX
+        </span>
+      </div>
+
+      <!-- Desktop/Tablet Semantic Table (>= 640px) -->
+      <div class="mt-6 hidden border border-rule-dark bg-panel sm:block">
+        <table class="w-full border-collapse text-left text-sm">
+          <caption class="sr-only">
+            Comparison between Cast Color-Change Vinyl Wrap and Color or Stealth Paint Protection Film (PPF)
+          </caption>
+          <thead>
+            <tr class="border-b border-rule-dark bg-elevated font-mono text-xs uppercase tracking-[0.08em]">
+              <th scope="col" class="w-1/4 px-5 py-4 font-bold text-muted-dark">Spec Axis</th>
+              <th scope="col" class="w-[37.5%] border-l border-rule-dark px-5 py-4 font-bold text-volt">
+                Cast Color-Change Vinyl
+              </th>
+              <th scope="col" class="w-[37.5%] border-l border-rule-dark px-5 py-4 font-bold text-ink-light">
+                Color / Stealth PPF
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-dark">
+            {c.filmMatrix.rows.map((row) => (
+              <tr>
+                <th scope="row" class="px-5 py-4 font-display text-base font-bold uppercase tracking-[0.02em] text-ink-light">
+                  {row.metric}
+                </th>
+                <td class="border-l border-rule-dark px-5 py-4 text-ink-light">
+                  {row.castVinyl}
+                </td>
+                <td class="border-l border-rule-dark px-5 py-4 text-muted-dark">
+                  {row.colorPpf}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Stacked Comparison Cards (< 640px: Zero horizontal overflow at 375px) -->
+      <div class="mt-6 space-y-3 sm:hidden">
+        {c.filmMatrix.rows.map((row) => (
+          <div class="border border-rule-dark bg-panel p-4">
+            <h4 class="font-display text-lg font-extrabold uppercase tracking-[0.02em] text-ink-light">
+              {row.metric}
+            </h4>
+            <dl class="mt-3 space-y-2.5 border-t border-rule-dark pt-3 text-xs">
+              <div>
+                <dt class="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-volt">
+                  Cast Color-Change Vinyl
+                </dt>
+                <dd class="mt-0.5 text-sm text-ink-light">{row.castVinyl}</dd>
+              </div>
+              <div>
+                <dt class="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-dark">
+                  Color / Stealth PPF
+                </dt>
+                <dd class="mt-0.5 text-sm text-muted-dark">{row.colorPpf}</dd>
+              </div>
+            </dl>
+          </div>
+        ))}
+      </div>
+
+      <!-- Texas Sun Wrap-Safe Ceramic Callout -->
+      <div class="mt-4 flex flex-col gap-3 border border-rule-dark border-l-4 border-l-volt bg-panel px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm leading-relaxed text-ink-light">
+          {c.filmMatrix.ceramicTopcoatNote}
+        </p>
+        <button
+          type="button"
+          data-add-ceramic-topcoat
+          aria-pressed={defaultSelectedTicket.includes('Ceramic Coating') ? 'true' : 'false'}
+          class="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 border border-control-dark bg-carbon px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.06em] text-ink-light transition-colors hover:border-volt hover:text-volt"
+        >
+          <span data-ceramic-glyph aria-hidden="true">+</span>
+          <span data-ceramic-label>Bundle Ceramic Topcoat</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script id="dgn-disciplines-data" type="application/json" set:html={configDataJson} />
+
+<script>
+  import type { StudioDiscipline } from '../data/client';
+
+  interface ConfigData {
+    disciplines: StudioDiscipline[];
+    defaultDisciplines: string[];
+  }
+
+  const rawData = document.getElementById('dgn-disciplines-data')?.textContent;
+  const parsed: ConfigData = rawData
+    ? JSON.parse(rawData)
+    : { disciplines: [], defaultDisciplines: ['Full Vinyl Wrap'] };
+  const disciplines = parsed.disciplines;
+
+  const discTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-disc-tab]'));
+  const discPanel = document.querySelector<HTMLElement>('[data-disc-panel]');
+  const codeEl = document.querySelector<HTMLElement>('[data-disc-code]');
+  const bayTimeEl = document.querySelector<HTMLElement>('[data-disc-baytime]');
+  const titleEl = document.querySelector<HTMLElement>('[data-disc-title]');
+  const summaryEl = document.querySelector<HTMLElement>('[data-disc-summary]');
+  const specsList = document.querySelector<HTMLUListElement>('[data-disc-specs]');
+  const prepEl = document.querySelector<HTMLElement>('[data-disc-prep]');
+  const cureEl = document.querySelector<HTMLElement>('[data-disc-cure]');
+  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-disc-ticket-toggle]');
+  const toggleGlyph = document.querySelector<HTMLElement>('[data-disc-toggle-glyph]');
+  const toggleLabel = document.querySelector<HTMLElement>('[data-disc-toggle-label]');
+  const liveEl = document.querySelector<HTMLElement>('[data-disc-live]');
+  const ceramicBundleBtn = document.querySelector<HTMLButtonElement>('[data-add-ceramic-topcoat]');
+  const ceramicGlyph = document.querySelector<HTMLElement>('[data-ceramic-glyph]');
+  const ceramicLabel = document.querySelector<HTMLElement>('[data-ceramic-label]');
+
+  let activeDisciplineId: StudioDiscipline['id'] = disciplines[0]?.id || 'full-wrap';
+  let ticketDisciplines = new Set<string>(parsed.defaultDisciplines);
+
+  const refreshTicketStateUI = () => {
+    const current = disciplines.find((d) => d.id === activeDisciplineId);
+    const inTicket = current ? ticketDisciplines.has(current.ticketValue) : false;
+
+    if (toggleBtn && toggleLabel && current) {
+      toggleBtn.dataset.ticketValue = current.ticketValue;
+      toggleBtn.setAttribute('aria-pressed', String(inTicket));
+      toggleBtn.classList.toggle('border-volt', inTicket);
+      toggleBtn.classList.toggle('bg-elevated', inTicket);
+      toggleBtn.classList.toggle('text-volt', inTicket);
+      toggleBtn.classList.toggle('border-control-dark', !inTicket);
+      toggleBtn.classList.toggle('bg-panel', !inTicket);
+      toggleBtn.classList.toggle('text-ink-light', !inTicket);
+      toggleBtn.classList.toggle('hover:border-volt', !inTicket);
+      if (toggleGlyph) toggleGlyph.textContent = inTicket ? '✓' : '+';
+      toggleLabel.textContent = inTicket ? 'Added to Build Ticket' : 'Add to Build Ticket';
+    }
+
+    discTabs.forEach((tab) => {
+      const badge = tab.querySelector<HTMLElement>('[data-disc-badge]');
+      if (!badge) return;
+      const val = badge.dataset.discBadge || '';
+      badge.classList.toggle('hidden', !ticketDisciplines.has(val));
+    });
+
+    if (ceramicBundleBtn) {
+      const hasCeramic = ticketDisciplines.has('Ceramic Coating');
+      ceramicBundleBtn.setAttribute('aria-pressed', String(hasCeramic));
+      ceramicBundleBtn.classList.toggle('border-volt', hasCeramic);
+      ceramicBundleBtn.classList.toggle('bg-elevated', hasCeramic);
+      ceramicBundleBtn.classList.toggle('text-volt', hasCeramic);
+      ceramicBundleBtn.classList.toggle('border-control-dark', !hasCeramic);
+      ceramicBundleBtn.classList.toggle('bg-carbon', !hasCeramic);
+      ceramicBundleBtn.classList.toggle('text-ink-light', !hasCeramic);
+      if (ceramicGlyph) ceramicGlyph.textContent = hasCeramic ? '✓' : '+';
+      if (ceramicLabel) ceramicLabel.textContent = hasCeramic ? 'Ceramic Topcoat in Ticket' : 'Bundle Ceramic Topcoat';
+    }
+  };
+
+  const activateDiscipline = (id: string, focusTab = false) => {
+    const chosen = disciplines.find((d) => d.id === id);
+    if (!chosen) return;
+    activeDisciplineId = chosen.id;
+
+    discTabs.forEach((tab) => {
+      const active = tab.dataset.discTab === id;
+      const bar = tab.querySelector<HTMLElement>('[data-disc-bar]');
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      tab.classList.toggle('bg-elevated', active);
+      tab.classList.toggle('text-ink-light', active);
+      tab.classList.toggle('bg-carbon', !active);
+      tab.classList.toggle('text-muted-dark', !active);
+      tab.classList.toggle('hover:bg-panel', !active);
+      tab.classList.toggle('hover:text-ink-light', !active);
+      if (bar) {
+        bar.classList.toggle('bg-volt', active);
+        bar.classList.toggle('bg-transparent', !active);
+      }
+      if (active && focusTab) tab.focus();
+    });
+
+    discPanel?.setAttribute('aria-labelledby', `disc-tab-${chosen.id}`);
+    if (codeEl) codeEl.textContent = `SPEC ${chosen.code}`;
+    if (bayTimeEl) bayTimeEl.textContent = chosen.bayTime;
+    if (titleEl) titleEl.textContent = chosen.title;
+    if (summaryEl) summaryEl.textContent = chosen.summary;
+    if (prepEl) prepEl.textContent = chosen.prepStandard;
+    if (cureEl) cureEl.textContent = chosen.postHeatOrCure;
+
+    if (specsList) {
+      specsList.innerHTML = '';
+      chosen.specs.forEach((sp) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-3 text-sm leading-snug text-ink-light';
+        const dot = document.createElement('span');
+        dot.className = 'mt-1.5 h-1.5 w-1.5 shrink-0 bg-volt';
+        dot.setAttribute('aria-hidden', 'true');
+        const txt = document.createElement('span');
+        txt.textContent = sp;
+        li.appendChild(dot);
+        li.appendChild(txt);
+        specsList.appendChild(li);
+      });
+    }
+
+    refreshTicketStateUI();
+  };
+
+  const requestTicketToggle = (val: string) => {
+    const wasInTicket = ticketDisciplines.has(val);
+    window.dispatchEvent(new CustomEvent('dgn:toggle-discipline', { detail: { discipline: val } }));
+    const nowInTicket = ticketDisciplines.has(val);
+    if (liveEl) {
+      if (nowInTicket !== wasInTicket) {
+        liveEl.textContent = nowInTicket
+          ? `Added ${val} to Garland build ticket.`
+          : `Removed ${val} from Garland build ticket.`;
+      } else {
+        liveEl.textContent = 'At least one discipline must remain selected in your Garland build ticket.';
+      }
+    }
+  };
+
+  discTabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.discTab) activateDiscipline(tab.dataset.discTab);
+    });
+    tab.addEventListener('keydown', (e) => {
+      let nextIdx: number | null = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % discTabs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + discTabs.length) % discTabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = discTabs.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        const nextId = discTabs[nextIdx]?.dataset.discTab;
+        if (nextId) activateDiscipline(nextId, true);
+      }
+    });
+  });
+
+  toggleBtn?.addEventListener('click', () => {
+    const val = toggleBtn.dataset.ticketValue;
+    if (val) requestTicketToggle(val);
+  });
+
+  ceramicBundleBtn?.addEventListener('click', () => {
+    requestTicketToggle('Ceramic Coating');
+  });
+
+  window.addEventListener('dgn:disciplines-changed', (e) => {
+    const list = (e as CustomEvent<{ disciplines?: string[] }>).detail?.disciplines;
+    if (Array.isArray(list)) {
+      ticketDisciplines = new Set(list);
+      refreshTicketStateUI();
+    }
+  });
+</script>

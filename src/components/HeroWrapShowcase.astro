@@ -1,0 +1,328 @@
+---
+import { Image } from 'astro:assets';
+import { clientConfig as c } from '../data/client';
+import { HERO_IMAGE_OPTS, resolveImage } from '../lib/images';
+
+const resolvedSwatches = c.hero.swatches.map((sw) => ({
+  ...sw,
+  resolvedSrc: resolveImage(sw.imageSrc),
+}));
+
+const initialSwatch = resolvedSwatches[0];
+const swatchesJson = JSON.stringify(c.hero.swatches).replace(/</g, '\\u003c');
+---
+
+<section id="top" aria-labelledby="hero-heading" class="scroll-mt-20 border-b border-rule-dark bg-carbon">
+  <div class="mx-auto max-w-[1440px] px-0 sm:px-6 lg:px-8 lg:pt-6 lg:pb-10">
+    <!-- Interactive Wrap Finish Showcase Stage -->
+    <div class="border-b border-rule-dark bg-panel sm:border">
+      <!-- Top Studio Telemetry Header Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule-dark bg-carbon px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] sm:px-6">
+        <span class="text-muted-dark">{c.hero.bayLocationStamp}</span>
+        <span class="flex items-center gap-2 text-ink-light tabular-nums">
+          <span class="text-volt" aria-hidden="true">★</span>
+          <span>{c.googleRating}</span>
+          <span class="sr-only">out of 5 stars</span>
+          <span class="text-muted-dark">({c.reviewCountDisplay} Google Reviews)</span>
+        </span>
+      </div>
+
+      <!-- Visual Vehicle Stage + Single Semantic Responsive Hero Copy Block -->
+      <div class="relative overflow-hidden bg-[#0B0D10]">
+        <!-- Tabpanel contains ONLY the switchable vehicle finish plates (inactive plates stay `hidden` until warmed to prevent LCP bandwidth contention) -->
+        <div
+          id="hero-swatch-stage"
+          role="tabpanel"
+          aria-labelledby={`swatch-tab-${initialSwatch.id}`}
+          class="relative aspect-[16/9] w-full overflow-hidden lg:min-h-[540px] lg:max-h-[680px]"
+        >
+          {resolvedSwatches.map((sw, idx) => (
+            <div
+              data-hero-plate={sw.id}
+              aria-hidden={idx === 0 ? 'false' : 'true'}
+              class:list={[
+                'hero-plate-img absolute inset-0 h-full w-full',
+                idx === 0 ? 'z-10 opacity-100' : 'pointer-events-none z-0 hidden opacity-0',
+              ]}
+            >
+              {typeof sw.resolvedSrc === 'string' ? (
+                <Image
+                  src={sw.resolvedSrc}
+                  alt={sw.imageAlt}
+                  width={1344}
+                  height={756}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={idx === 0 ? 'high' : undefined}
+                  decoding="async"
+                  class="h-full w-full object-cover object-[58%_50%]"
+                />
+              ) : (
+                <Image
+                  src={sw.resolvedSrc}
+                  alt={sw.imageAlt}
+                  widths={HERO_IMAGE_OPTS.widths}
+                  sizes={HERO_IMAGE_OPTS.sizes}
+                  format={HERO_IMAGE_OPTS.format}
+                  quality={HERO_IMAGE_OPTS.quality}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={idx === 0 ? 'high' : undefined}
+                  decoding="async"
+                  class="h-full w-full object-cover object-[58%_50%]"
+                />
+              )}
+            </div>
+          ))}
+
+          <!-- Targeted bottom-left desktop editorial scrim (deepened mid-stop for >=8:1 WCAG AAA text contrast on bright Gloss Chalk swatch) -->
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 z-20 hidden bg-gradient-to-r from-carbon/95 via-carbon/75 via-45% to-transparent lg:block"
+          ></div>
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden h-40 bg-gradient-to-t from-carbon/90 to-transparent lg:block"
+          ></div>
+        </div>
+
+        <!-- Single Semantic Hero Copy & CTA Block (Stacks cleanly below photo <1024px; overlays lower-left >=1024px; outside tabpanel!) -->
+        <div class="border-t border-rule-dark bg-carbon p-5 sm:p-7 lg:pointer-events-none lg:absolute lg:inset-0 lg:z-30 lg:flex lg:flex-col lg:justify-end lg:border-t-0 lg:bg-transparent lg:p-8 xl:p-11">
+          <div class="lg:pointer-events-auto lg:max-w-md">
+            <p class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-muted-dark lg:text-ink-light/90">
+              <span class="h-2 w-2 bg-volt" aria-hidden="true"></span>
+              <span>CUSTOM WRAP &amp; PAINT BAY · BY APPOINTMENT</span>
+            </p>
+
+            <h1
+              id="hero-heading"
+              class="mt-2.5 font-display text-[42px] font-black uppercase leading-[0.92] tracking-[-0.01em] text-ink-light sm:text-[54px] lg:mt-3 lg:text-[56px] xl:text-[68px]"
+            >
+              <span class="block">{c.hero.headlineLines[0]}</span>
+              <span class="block text-volt">{c.hero.headlineLines[1]}</span>
+              <span class="block">{c.hero.headlineLines[2]}</span>
+            </h1>
+
+            <p class="mt-3 text-sm leading-[1.6] text-muted-dark sm:text-base lg:mt-4 lg:text-[15px] lg:text-ink-light">
+              {c.hero.subheadline}
+            </p>
+
+            <div class="mt-5 flex flex-col gap-2.5 sm:flex-row lg:mt-6 lg:flex-wrap lg:items-center lg:gap-3">
+              <button
+                type="button"
+                data-hero-spec-cta
+                data-active-finish={initialSwatch.ticketFinishValue}
+                class="focus-on-volt inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 bg-volt px-6 py-3 font-display text-base font-extrabold uppercase tracking-[0.06em] text-ink-dark transition-colors hover:bg-volt-hover sm:w-auto"
+              >
+                <span>{c.hero.primaryCtaLabel}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+
+              <a
+                href={c.phoneHref}
+                class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 border border-control-dark bg-carbon/90 px-5 py-3 font-mono text-xs font-bold text-ink-light tabular-nums transition-colors hover:border-volt sm:w-auto"
+              >
+                <span>{c.hero.secondaryCtaLabel} {c.phoneDisplay}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Finish Telemetry Readout Strip -->
+      <div class="grid grid-cols-1 gap-3 border-t border-rule-dark bg-panel px-4 py-3.5 sm:px-6 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-6">
+          <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-dark">
+            ACTIVE SHOWCASE SPEC
+          </span>
+          <p data-hero-vehicle class="mt-0.5 font-display text-lg font-bold uppercase tracking-[0.02em] text-ink-light">
+            {initialSwatch.vehicleLabel}
+          </p>
+        </div>
+
+        <dl class="grid grid-cols-2 gap-3 font-mono text-xs sm:grid-cols-3 lg:col-span-6">
+          <div>
+            <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Film Gauge</dt>
+            <dd data-hero-thickness class="mt-0.5 font-bold text-ink-light tabular-nums">{initialSwatch.thickness}</dd>
+          </div>
+          <div>
+            <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Bay Turnaround</dt>
+            <dd data-hero-days class="mt-0.5 font-bold text-volt tabular-nums">{initialSwatch.bayDays}</dd>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Topcoat Spec</dt>
+            <dd data-hero-topcoat class="mt-0.5 text-[11px] leading-snug text-muted-dark">{initialSwatch.topcoatNote}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Docked 4-Finish Interactive Swatch Bar (Clean gap-px grid prevents double borders) -->
+      <div class="border-t border-rule-dark bg-rule-dark">
+        <div
+          role="tablist"
+          aria-label="Preview studio vinyl wrap finishes"
+          class="grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {resolvedSwatches.map((sw, idx) => (
+            <button
+              type="button"
+              role="tab"
+              id={`swatch-tab-${sw.id}`}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls="hero-swatch-stage"
+              tabindex={idx === 0 ? 0 : -1}
+              data-swatch-tab={sw.id}
+              class:list={[
+                'group relative flex min-h-[72px] w-full cursor-pointer items-center gap-3.5 px-4 py-3.5 text-left transition-colors focus-visible:outline-offset-[-2px]',
+                idx === 0
+                  ? 'bg-elevated text-ink-light'
+                  : 'bg-carbon text-muted-dark hover:bg-panel hover:text-ink-light',
+              ]}
+            >
+              <span
+                data-swatch-bar
+                aria-hidden="true"
+                class:list={[
+                  'absolute inset-x-0 top-0 h-[3px] transition-colors',
+                  idx === 0 ? 'bg-volt' : 'bg-transparent',
+                ]}
+              ></span>
+
+              <span
+                aria-hidden="true"
+                style={sw.swatchStyle}
+                class="h-9 w-9 shrink-0 border border-ink-light/25 shadow-inner"
+              ></span>
+
+              <span class="flex min-w-0 flex-col">
+                <span class="font-display text-base font-extrabold uppercase tracking-[0.02em] text-ink-light">
+                  {sw.name}
+                </span>
+                <span class="mt-0.5 font-mono text-[11px] text-muted-dark">
+                  {sw.shortSpec}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p class="sr-only" aria-live="polite" data-hero-swatch-live></p>
+    </div>
+  </div>
+</section>
+
+<script id="dgn-swatches-data" type="application/json" set:html={swatchesJson} />
+
+<script>
+  import type { WrapSwatch } from '../data/client';
+
+  const rawSwatches = document.getElementById('dgn-swatches-data')?.textContent;
+  const swatches: WrapSwatch[] = rawSwatches ? JSON.parse(rawSwatches) : [];
+
+  const swatchTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-swatch-tab]'));
+  const plates = Array.from(document.querySelectorAll<HTMLElement>('[data-hero-plate]'));
+  const stagePanel = document.getElementById('hero-swatch-stage');
+  const vehicleEl = document.querySelector<HTMLElement>('[data-hero-vehicle]');
+  const thicknessEl = document.querySelector<HTMLElement>('[data-hero-thickness]');
+  const daysEl = document.querySelector<HTMLElement>('[data-hero-days]');
+  const topcoatEl = document.querySelector<HTMLElement>('[data-hero-topcoat]');
+  const liveEl = document.querySelector<HTMLElement>('[data-hero-swatch-live]');
+  const specCtas = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hero-spec-cta]'));
+
+  let platesWarmed = false;
+  const warmInactivePlates = () => {
+    if (platesWarmed) return;
+    platesWarmed = true;
+    plates.forEach((p) => p.classList.remove('hidden'));
+  };
+
+  window.addEventListener('load', () => {
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
+    if (ric) ric(warmInactivePlates);
+    else window.setTimeout(warmInactivePlates, 600);
+  });
+
+  const activateSwatch = (swatchId: string, focusTab = false, syncTicket = true) => {
+    const chosen = swatches.find((s) => s.id === swatchId);
+    if (!chosen) return;
+    warmInactivePlates();
+
+    swatchTabs.forEach((tab) => {
+      const active = tab.dataset.swatchTab === swatchId;
+      const topBar = tab.querySelector<HTMLElement>('[data-swatch-bar]');
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      tab.classList.toggle('bg-elevated', active);
+      tab.classList.toggle('text-ink-light', active);
+      tab.classList.toggle('bg-carbon', !active);
+      tab.classList.toggle('text-muted-dark', !active);
+      tab.classList.toggle('hover:bg-panel', !active);
+      tab.classList.toggle('hover:text-ink-light', !active);
+      if (topBar) {
+        topBar.classList.toggle('bg-volt', active);
+        topBar.classList.toggle('bg-transparent', !active);
+      }
+      if (active && focusTab) tab.focus();
+    });
+
+    plates.forEach((plate) => {
+      const active = plate.dataset.heroPlate === swatchId;
+      plate.setAttribute('aria-hidden', String(!active));
+      plate.classList.toggle('opacity-100', active);
+      plate.classList.toggle('z-10', active);
+      plate.classList.toggle('opacity-0', !active);
+      plate.classList.toggle('z-0', !active);
+      plate.classList.toggle('pointer-events-none', !active);
+    });
+
+    stagePanel?.setAttribute('aria-labelledby', `swatch-tab-${chosen.id}`);
+    if (vehicleEl) vehicleEl.textContent = chosen.vehicleLabel;
+    if (thicknessEl) thicknessEl.textContent = chosen.thickness;
+    if (daysEl) daysEl.textContent = chosen.bayDays;
+    if (topcoatEl) topcoatEl.textContent = chosen.topcoatNote;
+    specCtas.forEach((btn) => {
+      btn.dataset.activeFinish = chosen.ticketFinishValue;
+    });
+
+    if (liveEl) {
+      liveEl.textContent = `Previewing ${chosen.name}: ${chosen.shortSpec}. Target finish synced to Garland build ticket.`;
+    }
+
+    if (syncTicket) {
+      window.dispatchEvent(
+        new CustomEvent('dgn:select-finish', { detail: { finish: chosen.ticketFinishValue, focusForm: false } })
+      );
+    }
+  };
+
+  swatchTabs.forEach((tab, idx) => {
+    tab.addEventListener('pointerenter', warmInactivePlates, { once: true });
+    tab.addEventListener('focusin', warmInactivePlates, { once: true });
+    tab.addEventListener('click', () => {
+      if (tab.dataset.swatchTab) activateSwatch(tab.dataset.swatchTab, false, true);
+    });
+    tab.addEventListener('keydown', (e) => {
+      let nextIdx: number | null = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % swatchTabs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + swatchTabs.length) % swatchTabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = swatchTabs.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        const nextId = swatchTabs[nextIdx]?.dataset.swatchTab;
+        if (nextId) activateSwatch(nextId, true, true);
+      }
+    });
+  });
+
+  specCtas.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const finish = btn.dataset.activeFinish || swatches[0]?.ticketFinishValue || 'Satin Nardo Grey';
+      window.dispatchEvent(new CustomEvent('dgn:select-finish', { detail: { finish, focusForm: true } }));
+      const target = document.getElementById('reserve');
+      if (target) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>

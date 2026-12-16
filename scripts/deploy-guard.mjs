@@ -11,6 +11,10 @@ const BRANCH_TO_WORKER = {
   'preview/detail-doctor-v2': 'detail-doctor-v2',
   'preview/g-werkz-v2': 'g-werkz-detail-v2',
   'preview/dgn-garage-v2': 'dgn-garage-v2',
+  'preview/demo-v3': 'demo-cardetailing-v3',
+  'preview/detail-doctor-v3': 'detail-doctor-v3',
+  'preview/g-werkz-v3': 'g-werkz-detail-v3',
+  'preview/dgn-garage-v3': 'dgn-garage-v3',
 };
 
 const run = (cmd) => execSync(cmd, { encoding: 'utf8' }).trim();

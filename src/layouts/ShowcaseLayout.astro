@@ -1,7 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import '../styles/global.css';
-import { THUMB_IMAGE_OPTS, allProjects, showcaseMeta, v2Projects } from '../data/projects';
+import { THUMB_IMAGE_OPTS, allVersions, showcaseMeta, v3Versions } from '../data/projects';
 
 interface Props {
   title?: string;
@@ -22,9 +22,13 @@ const {
 const origin = new URL(showcaseMeta.siteUrl).origin;
 const canonicalUrl = `${origin}/`;
 
-const leadV2 = v2Projects[0];
+const leadVersion = v3Versions[0] ?? allVersions[0];
+if (!leadVersion) {
+  throw new Error('ShowcaseLayout requires at least one version entry in src/data/projects.ts.');
+}
+
 const optimizedOg = await getImage({
-  src: leadV2.screenshot,
+  src: leadVersion.screenshot,
   width: 1200,
   height: 630,
   fit: 'cover',
@@ -35,7 +39,7 @@ const ogImageUrl = new URL(optimizedOg.src, origin).href;
 
 const optimizedLeadThumb = preloadHero
   ? await getImage({
-      src: leadV2.screenshot,
+      src: leadVersion.screenshot,
       widths: THUMB_IMAGE_OPTS.widths,
       format: THUMB_IMAGE_OPTS.format,
       quality: THUMB_IMAGE_OPTS.quality,
@@ -55,13 +59,13 @@ const jsonLd = {
   },
   mainEntity: {
     '@type': 'ItemList',
-    numberOfItems: allProjects.length,
-    itemListElement: allProjects.map((project, index) => ({
+    numberOfItems: allVersions.length,
+    itemListElement: allVersions.map((version, index) => ({
       '@type': 'ListItem',
       position: index + 1,
-      name: `${project.name} ${project.edition.toUpperCase()} (${project.city}, ${project.state})`,
-      description: project.positioning,
-      url: project.url,
+      name: `${version.projectName} ${version.edition.toUpperCase()} (${version.city}, ${version.state})`,
+      description: `${version.signatureFeature} — ${version.keyChanges.join('; ')}.`,
+      url: version.url,
     })),
   },
 };
@@ -87,7 +91,7 @@ const noscriptCss = '<style>.showcase-filters,.preview-zoom-hint{display:none!im
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:alt" content={leadV2.screenshotAlt} />
+    <meta property="og:image:alt" content={leadVersion.screenshotAlt} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
@@ -95,7 +99,7 @@ const noscriptCss = '<style>.showcase-filters,.preview-zoom-hint{display:none!im
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
-    <meta name="twitter:image:alt" content={leadV2.screenshotAlt} />
+    <meta name="twitter:image:alt" content={leadVersion.screenshotAlt} />
 
     {optimizedLeadThumb && (
       <link

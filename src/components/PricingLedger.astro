@@ -15,7 +15,7 @@ import { clientConfig as c } from '../data/client';
       >
         {c.pricingSection.heading}
       </h2>
-      <p class="mt-3 text-base leading-relaxed text-[#4D605C]">
+      <p class="mt-3 max-w-[65ch] text-base leading-relaxed text-[#4D605C]">
         {c.pricingSection.subheading}
       </p>
     </div>
@@ -24,7 +24,7 @@ import { clientConfig as c } from '../data/client';
     <div
       role="group"
       aria-label="Vehicle footprint pricing selector"
-      class="mt-7 grid grid-cols-2 gap-1.5 rounded-[6px] border border-[#738882]/60 bg-white p-1.5 md:grid-cols-4"
+      class="mt-7 grid grid-cols-2 gap-1.5 rounded-[6px] border border-[#738882] bg-white p-1.5 md:grid-cols-4"
     >
       {c.vehicleClasses.map((vc, idx) => (
         <button
@@ -34,7 +34,7 @@ import { clientConfig as c } from '../data/client';
           data-class-examples-text={vc.examples}
           aria-pressed={idx === 0 ? 'true' : 'false'}
           class:list={[
-            'cursor-pointer rounded-[4px] border px-3 py-2.5 text-left transition-colors sm:px-4',
+            'min-h-[44px] cursor-pointer rounded-[4px] border px-3 py-2.5 text-left transition-colors sm:px-4',
             idx === 0
               ? 'border-[#0F766E] bg-[#0F766E] text-white'
               : 'border-transparent bg-transparent text-[#0E1A18] hover:bg-[#F2F5F4]',
@@ -63,7 +63,7 @@ import { clientConfig as c } from '../data/client';
       <span data-class-examples class="font-medium text-[#0E1A18]">{c.vehicleClasses[0].examples}</span>
     </p>
 
-    <!-- Clinical 3-Row Tabular Pricing Ledger -->
+    <!-- 3-Row Tabular Pricing Ledger -->
     <div class="mt-5 overflow-hidden rounded-[6px] border border-[#D7E0DD] bg-white lg:mt-6">
       <div
         class="hidden grid-cols-12 border-b border-[#D7E0DD] bg-[#F2F5F4]/80 px-6 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#4D605C] lg:grid"
@@ -95,7 +95,7 @@ import { clientConfig as c } from '../data/client';
                 </span>
               </div>
 
-              <!-- Package Details & Checklist -->
+              <!-- Package Details & 3-Bullet Checklist -->
               <div class="lg:col-span-6">
                 <div class="flex flex-wrap items-center gap-2.5">
                   <h3 class="font-display text-xl font-bold tracking-[-0.02em] text-[#0E1A18] sm:text-2xl">
@@ -108,13 +108,13 @@ import { clientConfig as c } from '../data/client';
                   )}
                 </div>
 
-                <p class="mt-2 text-sm leading-relaxed text-[#4D605C] sm:text-[15px]">
+                <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-[#4D605C] sm:text-[15px]">
                   {pkg.summary}
                 </p>
 
-                <ul class="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2" aria-label={`${pkg.name} included work`}>
+                <ul class="mt-3.5 max-w-[65ch] space-y-2" aria-label={`${pkg.name} included work`}>
                   {pkg.includedSteps.map((step) => (
-                    <li class="flex items-start gap-2 text-[13px] leading-snug text-[#0E1A18]">
+                    <li class="flex items-start gap-2 text-[13px] leading-snug text-[#0E1A18] sm:text-sm">
                       <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F766E]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                         <path d="M4.5 10.5 8 14l7.5-8" stroke-linecap="round" stroke-linejoin="round" />
                       </svg>
@@ -152,7 +152,7 @@ import { clientConfig as c } from '../data/client';
                   data-select-pkg-id={pkg.id}
                   data-select-pkg-value={pkg.formValue}
                   class:list={[
-                    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[4px] px-5 py-2.5 text-sm font-semibold transition-colors',
+                    'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[4px] px-5 py-2.5 text-sm font-semibold transition-colors',
                     pkg.recommended
                       ? 'bg-[#0F766E] text-white hover:bg-[#115E59]'
                       : 'border border-[#738882] bg-white text-[#0E1A18] hover:border-[#0F766E] hover:bg-[#0F766E] hover:text-white',
@@ -175,22 +175,22 @@ import { clientConfig as c } from '../data/client';
           <h3 id="condition-modifiers-heading" class="font-display text-base font-bold text-[#0E1A18]">
             {c.pricingSection.modifierHeading}
           </h3>
-          <p class="mt-1 text-sm text-[#4D605C]">
+          <p class="mt-1 max-w-[65ch] text-sm text-[#4D605C]">
             {c.pricingSection.modifierSubheading}
           </p>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
           <span
             data-modifier-summary
-            class="rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4] px-3 py-1.5 font-mono text-xs font-medium text-[#0E1A18] tabular-nums"
+            class="rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4] px-3 py-2 font-mono text-xs font-medium text-[#0E1A18] tabular-nums"
           >
             Add-ons: $0 selected
           </span>
           <button
             type="button"
             data-clear-modifiers
-            class="hidden cursor-pointer font-sans text-xs font-semibold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
+            class="hidden min-h-[44px] cursor-pointer items-center rounded-[4px] px-3 font-sans text-xs font-semibold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
           >
             Reset
           </button>
@@ -210,7 +210,7 @@ import { clientConfig as c } from '../data/client';
             data-min-add={String(mod.minAdd)}
             data-max-add={String(mod.maxAdd)}
             aria-pressed="false"
-            class="group flex cursor-pointer flex-col items-start rounded-[4px] border border-[#738882]/60 bg-[#F2F5F4]/60 p-3.5 text-left transition-colors hover:border-[#0F766E]"
+            class="group flex min-h-[44px] cursor-pointer flex-col items-start rounded-[4px] border border-[#738882] bg-[#F2F5F4]/60 p-3.5 text-left transition-colors hover:border-[#0F766E]"
           >
             <div class="flex w-full items-start justify-between gap-2">
               <span class="font-display text-sm font-semibold text-[#0E1A18]">
@@ -305,7 +305,7 @@ import { clientConfig as c } from '../data/client';
     btn.setAttribute('aria-pressed', String(isActive));
     btn.classList.toggle('border-[#0F766E]', isActive);
     btn.classList.toggle('bg-[#E6F4F1]/60', isActive);
-    btn.classList.toggle('border-[#738882]/60', !isActive);
+    btn.classList.toggle('border-[#738882]', !isActive);
     btn.classList.toggle('bg-[#F2F5F4]/60', !isActive);
 
     const box = btn.querySelector<HTMLElement>('[data-mod-check]');
@@ -332,7 +332,10 @@ import { clientConfig as c } from '../data/client';
         modSummaryEl.textContent = `Add-ons: +$${modMin}–$${modMax} (${selectedModifiers.size})`;
       }
     }
-    clearModBtn?.classList.toggle('hidden', !hasMods);
+    if (clearModBtn) {
+      clearModBtn.classList.toggle('hidden', !hasMods);
+      clearModBtn.classList.toggle('inline-flex', hasMods);
+    }
 
     const applyUpdate = () => {
       priceNodes.forEach((node) => {

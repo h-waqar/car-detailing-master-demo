@@ -33,31 +33,37 @@ const year = new Date().getFullYear();
 
       <!-- Navigation -->
       <div class="md:col-span-3">
-        <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#4D605C]">
+        <h3 class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#4D605C]">
           Studio Menu
-        </h2>
-        <ul class="mt-3 space-y-2 text-sm">
+        </h3>
+        <ul class="mt-2 text-sm">
           {c.navLinks.map((link) => (
             <li>
-              <a href={link.href} class="text-[#0E1A18] transition-colors hover:text-[#0F766E]">
+              <a
+                href={link.href}
+                class="inline-flex min-h-[44px] items-center text-[#0E1A18] transition-colors hover:text-[#0F766E]"
+              >
                 {link.label}
               </a>
             </li>
           ))}
           <li>
-            <a href="#estimate" class="font-semibold text-[#0F766E] hover:text-[#115E59]">
+            <a
+              href="#estimate"
+              class="inline-flex min-h-[44px] items-center font-semibold text-[#0F766E] hover:text-[#115E59]"
+            >
               3-Step Estimate &rarr;
             </a>
           </li>
         </ul>
       </div>
 
-      <!-- Verified Contact & Hours (Zero Fabricated Social Handles) -->
+      <!-- Verified Contact & Hours (Zero Social Media Links/Handles) -->
       <div class="md:col-span-4">
-        <h2 class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#4D605C]">
+        <h3 class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#4D605C]">
           Downtown Plano Studio
-        </h2>
-        <dl class="mt-3 space-y-2 text-sm text-[#0E1A18]">
+        </h3>
+        <dl class="mt-2 text-sm text-[#0E1A18]">
           <div>
             <dt class="sr-only">Address</dt>
             <dd>
@@ -65,7 +71,7 @@ const year = new Date().getFullYear();
                 href={c.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="underline decoration-[#D7E0DD] underline-offset-4 hover:decoration-[#0F766E]"
+                class="inline-flex min-h-[44px] items-center underline decoration-[#4D605C] underline-offset-4 transition-colors hover:text-[#0F766E] hover:decoration-[#0F766E]"
               >
                 {c.address}
                 <span class="sr-only"> (opens in a new tab)</span>
@@ -75,7 +81,10 @@ const year = new Date().getFullYear();
           <div>
             <dt class="sr-only">Phone</dt>
             <dd>
-              <a href={c.phoneHref} class="font-mono font-medium tabular-nums hover:text-[#0F766E]">
+              <a
+                href={c.phoneHref}
+                class="inline-flex min-h-[44px] items-center font-mono font-medium tabular-nums transition-colors hover:text-[#0F766E]"
+              >
                 {c.phoneDisplay}
               </a>
             </dd>
@@ -83,12 +92,15 @@ const year = new Date().getFullYear();
           <div>
             <dt class="sr-only">Email</dt>
             <dd>
-              <a href={c.emailHref} class="text-[#4D605C] hover:text-[#0F766E]">
+              <a
+                href={c.emailHref}
+                class="inline-flex min-h-[44px] items-center text-[#4D605C] underline decoration-[#4D605C] underline-offset-4 transition-colors hover:text-[#0F766E] hover:decoration-[#0F766E]"
+              >
                 {c.email}
               </a>
             </dd>
           </div>
-          <div class="pt-1 text-xs text-[#4D605C]">
+          <div class="pt-2 text-xs text-[#4D605C]">
             <dt class="sr-only">Hours</dt>
             <dd>{c.hoursDisplay}</dd>
           </div>
@@ -96,9 +108,18 @@ const year = new Date().getFullYear();
       </div>
     </div>
 
-    <div class="mt-10 flex flex-col items-start justify-between gap-2 border-t border-[#D7E0DD] pt-6 font-mono text-[11px] text-[#4D605C] sm:flex-row sm:items-center">
-      <p>&copy; {year} {c.businessName} · {c.city}, {c.state}</p>
-      <p>{c.googleRating}★ Rated · {c.reviewCountDisplay} Verified Google Reviews</p>
+    <div class="mt-8 flex flex-col items-start justify-between gap-2 border-t border-[#D7E0DD] pt-4 font-mono text-[11px] text-[#4D605C] sm:flex-row sm:items-center">
+      <p class="py-2">&copy; {year} {c.businessName} · {c.city}, {c.state}</p>
+      <a
+        href={c.googleReviewsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-[44px] items-center gap-1.5 text-[#0E1A18] underline decoration-[#4D605C] underline-offset-4 transition-colors hover:text-[#0F766E] hover:decoration-[#0F766E]"
+      >
+        <span>{c.reviewsSection.badge}</span>
+        <span aria-hidden="true">&#8599;</span>
+        <span class="sr-only"> (opens in a new tab)</span>
+      </a>
     </div>
   </div>
 </footer>

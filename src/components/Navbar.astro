@@ -8,8 +8,8 @@ import { clientConfig as c } from '../data/client';
     <div class="flex min-w-0 items-center gap-4">
       <a
         href="#top"
-        class="inline-flex items-center gap-2.5 text-[#0E1A18] focus-visible:rounded-[4px]"
-        aria-label={`${c.businessName} — Home`}
+        class="inline-flex min-h-[44px] items-center gap-2.5 text-[#0E1A18] focus-visible:rounded-[4px]"
+        aria-label={`${c.businessName} Home`}
       >
         <span
           class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] bg-[#0F766E] text-white"
@@ -37,7 +37,7 @@ import { clientConfig as c } from '../data/client';
       {c.navLinks.map((link) => (
         <a
           href={link.href}
-          class="text-sm font-medium text-[#4D605C] transition-colors hover:text-[#0E1A18]"
+          class="inline-flex min-h-[44px] items-center text-sm font-medium text-[#4D605C] transition-colors hover:text-[#0E1A18]"
         >
           {link.label}
         </a>
@@ -49,7 +49,7 @@ import { clientConfig as c } from '../data/client';
       <div class="hidden items-center gap-4 md:flex">
         <a
           href={c.phoneHref}
-          class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#0E1A18] tabular-nums transition-colors hover:text-[#0F766E]"
+          class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-medium text-[#0E1A18] tabular-nums transition-colors hover:text-[#0F766E]"
         >
           <svg class="h-3.5 w-3.5 text-[#0F766E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
@@ -59,20 +59,20 @@ import { clientConfig as c } from '../data/client';
 
         <a
           href="#estimate"
-          class="inline-flex items-center justify-center rounded-[4px] bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#115E59]"
+          class="inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#115E59]"
         >
           Start Estimate
         </a>
       </div>
 
-      <!-- Mobile & Tablet Menu Toggle (visible < 1024px so 768px–1023px has full nav access) -->
+      <!-- Mobile & Tablet Menu Toggle (44x44px touch target, visible < 1024px) -->
       <button
         type="button"
         data-mobile-menu-toggle
         aria-expanded="false"
         aria-controls="mobile-nav-drawer"
         aria-label="Open navigation menu"
-        class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[4px] border border-[#738882] bg-white text-[#0E1A18] transition-colors hover:bg-[#F2F5F4] lg:hidden"
+        class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[4px] border border-[#738882] bg-white text-[#0E1A18] transition-colors hover:bg-[#F2F5F4] lg:hidden"
       >
         <svg data-icon-open class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <path d="M4 7h16M4 12h16M4 17h16" />
@@ -95,7 +95,7 @@ import { clientConfig as c } from '../data/client';
         <a
           href={link.href}
           data-mobile-nav-link
-          class="py-3 text-base font-medium text-[#0E1A18] transition-colors hover:text-[#0F766E]"
+          class="flex min-h-[44px] items-center py-2.5 text-base font-medium text-[#0E1A18] transition-colors hover:text-[#0F766E]"
         >
           {link.label}
         </a>
@@ -108,7 +108,7 @@ import { clientConfig as c } from '../data/client';
       <a
         href="#estimate"
         data-mobile-nav-link
-        class="inline-flex w-full items-center justify-center rounded-[4px] bg-[#0F766E] px-4 py-3 text-sm font-semibold text-white"
+        class="inline-flex min-h-[44px] w-full items-center justify-center rounded-[4px] bg-[#0F766E] px-4 py-3 text-sm font-semibold text-white"
       >
         Start 3-Step Estimate
       </a>
@@ -120,12 +120,13 @@ import { clientConfig as c } from '../data/client';
 <nav
   aria-label="Quick actions"
   data-mobile-sticky-bar
+  aria-hidden="false"
   class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-[#D7E0DD] bg-white/95 backdrop-blur-sm transition-transform duration-200 md:hidden"
   style="padding-bottom: env(safe-area-inset-bottom, 0px);"
 >
   <a
     href={c.phoneHref}
-    class="flex items-center justify-center gap-2 border-r border-[#D7E0DD] py-3.5 text-sm font-semibold text-[#0E1A18]"
+    class="flex min-h-[48px] items-center justify-center gap-2 border-r border-[#D7E0DD] py-3.5 text-sm font-semibold text-[#0E1A18]"
   >
     <svg class="h-4 w-4 text-[#0F766E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
@@ -134,7 +135,7 @@ import { clientConfig as c } from '../data/client';
   </a>
   <a
     href="#estimate"
-    class="flex items-center justify-center gap-1.5 bg-[#0F766E] py-3.5 text-sm font-semibold text-white"
+    class="flex min-h-[48px] items-center justify-center gap-1.5 bg-[#0F766E] py-3.5 text-sm font-semibold text-white"
   >
     <span>Start Estimate</span>
     <span aria-hidden="true">&rarr;</span>
@@ -199,17 +200,40 @@ import { clientConfig as c } from '../data/client';
     if (e.matches) setOpen(false);
   });
 
-  // Hide mobile sticky bottom bar while user is actively interacting with #estimate
-  const estimateSection = document.getElementById('estimate');
-  if (stickyBar && estimateSection && 'IntersectionObserver' in window) {
+  // Hide mobile sticky bottom bar with inert + aria-hidden over both #estimate and <footer>
+  const hideTargets = [
+    document.getElementById('estimate'),
+    document.querySelector('footer'),
+  ].filter((el): el is HTMLElement => Boolean(el));
+
+  if (stickyBar && hideTargets.length > 0 && 'IntersectionObserver' in window) {
+    const visibleTargets = new Set<Element>();
+    const syncStickyState = () => {
+      const shouldHide = visibleTargets.size > 0;
+      stickyBar.classList.toggle('translate-y-full', shouldHide);
+      stickyBar.classList.toggle('pointer-events-none', shouldHide);
+      stickyBar.setAttribute('aria-hidden', String(shouldHide));
+      if (shouldHide) {
+        stickyBar.setAttribute('inert', '');
+      } else {
+        stickyBar.removeAttribute('inert');
+      }
+    };
+
     const obs = new IntersectionObserver(
       (entries) => {
-        const visible = entries[0]?.isIntersecting ?? false;
-        stickyBar.classList.toggle('translate-y-full', visible);
-        stickyBar.classList.toggle('pointer-events-none', visible);
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            visibleTargets.add(entry.target);
+          } else {
+            visibleTargets.delete(entry.target);
+          }
+        });
+        syncStickyState();
       },
-      { threshold: 0.15 }
+      { threshold: 0.05 }
     );
-    obs.observe(estimateSection);
+
+    hideTargets.forEach((target) => obs.observe(target));
   }
 </script>

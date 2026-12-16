@@ -10,7 +10,7 @@ const exteriorImg = resolveImage(c.hero.exteriorImageSrc);
 <section id="top" aria-labelledby="hero-heading" class="scroll-mt-16 border-b border-[#D7E0DD] bg-white">
   <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
-      <!-- Left 55%: Headline + Practical Subhead + Interactive 3-Pill Triage Selector -->
+      <!-- Left 55%: Headline + Practical Subhead + Dominant CTAs + Compact Quick-Jump Bar -->
       <div class="lg:col-span-7">
         <div class="inline-flex items-center gap-2 border-l-2 border-[#0F766E] pl-3 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#0F766E] tabular-nums sm:text-xs">
           <span>{c.hero.ratingLine}</span>
@@ -23,42 +23,15 @@ const exteriorImg = resolveImage(c.hero.exteriorImageSrc);
           {c.hero.headline}
         </h1>
 
-        <p class="mt-4 max-w-xl text-base leading-[1.65] text-[#4D605C] sm:text-[17px]">
+        <p class="mt-4 max-w-[65ch] text-base leading-[1.65] text-[#4D605C] sm:text-[17px]">
           {c.hero.subheadline}
         </p>
 
-        <!-- Interactive 3-Pill Clinical Triage Bar -->
-        <div class="mt-6 rounded-[6px] border border-[#D7E0DD] bg-[#F2F5F4] p-3.5 sm:mt-7 sm:p-5">
-          <p class="font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#4D605C]">
-            {c.hero.triageHeading}
-          </p>
-          <div class="mt-2.5 grid grid-cols-1 gap-2 sm:mt-3 sm:grid-cols-3 sm:gap-2.5">
-            {c.hero.triageOptions.map((opt) => (
-              <button
-                type="button"
-                data-hero-triage
-                data-target-section={opt.targetSection}
-                data-package-id={opt.packageId || ''}
-                data-discipline-id={opt.disciplineId || ''}
-                class="group flex cursor-pointer flex-col items-start rounded-[4px] border border-[#738882]/60 bg-white px-3.5 py-2.5 text-left transition-colors hover:border-[#0F766E] hover:bg-[#E6F4F1]/45 sm:py-3"
-              >
-                <span class="flex w-full items-center justify-between gap-2 font-display text-sm font-semibold text-[#0E1A18] group-hover:text-[#0F766E]">
-                  <span>{opt.label}</span>
-                  <span aria-hidden="true" class="font-mono text-xs text-[#0F766E]">&rarr;</span>
-                </span>
-                <span class="mt-0.5 text-xs leading-snug text-[#4D605C] sm:mt-1">
-                  {opt.detail}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-
         <!-- Primary & Direct Call CTAs -->
-        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div class="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:items-center">
           <a
             href="#estimate"
-            class="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#0F766E] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59]"
+            class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] bg-[#0F766E] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59]"
           >
             <span>{c.hero.primaryCtaLabel}</span>
             <span aria-hidden="true">&rarr;</span>
@@ -66,7 +39,7 @@ const exteriorImg = resolveImage(c.hero.exteriorImageSrc);
 
           <a
             href={c.phoneHref}
-            class="inline-flex items-center justify-center gap-2 rounded-[4px] border border-[#738882] bg-white px-6 py-3.5 text-sm font-semibold text-[#0E1A18] transition-colors hover:border-[#0E1A18]"
+            class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] border border-[#738882] bg-white px-6 py-3.5 text-sm font-semibold text-[#0E1A18] transition-colors hover:border-[#0E1A18]"
           >
             <svg class="h-4 w-4 text-[#0F766E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
@@ -78,13 +51,33 @@ const exteriorImg = resolveImage(c.hero.exteriorImageSrc);
           </a>
         </div>
 
+        <!-- Compact Single-Row Understated Quick-Jump Bar -->
+        <div class="mt-5 flex flex-wrap items-center gap-2">
+          <span class="mr-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4D605C]">
+            {c.hero.triageHeading}
+          </span>
+          {c.hero.triageOptions.map((opt) => (
+            <button
+              type="button"
+              data-hero-triage
+              data-target-section={opt.targetSection}
+              data-package-id={opt.packageId || ''}
+              data-discipline-id={opt.disciplineId || ''}
+              class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-[#738882] bg-[#F2F5F4]/70 px-3.5 text-xs font-semibold text-[#0E1A18] transition-colors hover:border-[#0F766E] hover:bg-[#E6F4F1]/60 hover:text-[#0F766E]"
+            >
+              <span>{opt.label}</span>
+              <span aria-hidden="true" class="font-mono text-[#0F766E]">&rarr;</span>
+            </button>
+          ))}
+        </div>
+
         <!-- Single Quiet Studio Metadata Line -->
         <p class="mt-5 border-t border-[#D7E0DD] pt-3.5 font-mono text-[11px] text-[#4D605C] tabular-nums">
           {c.hero.studioMetaLine}
         </p>
       </div>
 
-      <!-- Right 45%: Stacked Clinical Vertical Diptych (Cabin Restoration + Daylight Paint) -->
+      <!-- Right 45%: Stacked Vertical Diptych (Cabin Restoration + Daylight Paint) -->
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
         <figure class="overflow-hidden rounded-[6px] border border-[#D7E0DD] bg-[#F2F5F4]">
           <div class="aspect-[16/9] w-full overflow-hidden bg-[#E6ECEA]">
@@ -152,6 +145,33 @@ const exteriorImg = resolveImage(c.hero.exteriorImageSrc);
           </figcaption>
         </figure>
       </div>
+    </div>
+  </div>
+
+  <!-- Lifted Plano Client Pull-Quote Trust Strip (~20-25% Mobile Depth) -->
+  <div class="border-t border-[#D7E0DD] bg-[#F2F5F4]/60">
+    <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:px-8">
+      <div class="flex items-start gap-3">
+        <span class="mt-0.5 shrink-0 font-mono text-xs tracking-widest text-[#0F766E]" aria-hidden="true">
+          ★★★★★
+        </span>
+        <div class="min-w-0">
+          <p class="max-w-[65ch] text-sm leading-snug text-[#0E1A18]">
+            "{c.featuredQuote.text}"
+          </p>
+          <p class="mt-1 font-mono text-[11px] text-[#4D605C]">
+            {c.featuredQuote.author} · {c.featuredQuote.city} · {c.featuredQuote.vehicle}
+          </p>
+        </div>
+      </div>
+
+      <a
+        href="#reviews"
+        class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 self-start font-mono text-xs font-medium text-[#0F766E] underline decoration-[#4D605C] underline-offset-4 transition-colors hover:text-[#115E59] hover:decoration-[#0F766E] lg:self-center"
+      >
+        <span>{c.featuredQuote.linkLabel}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
     </div>
   </div>
 </section>

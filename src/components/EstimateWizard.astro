@@ -28,14 +28,14 @@ const wizardDataJson = JSON.stringify({
 }).replace(/</g, '\\u003c');
 
 const inputCls =
-  'w-full rounded-[4px] border border-[#738882] bg-[#F2F5F4]/60 px-3.5 py-3 text-sm sm:text-[15px] text-[#0E1A18] placeholder:text-[#4D605C] transition-colors hover:border-[#0E1A18] focus:border-[#0F766E] focus:bg-white focus:outline-2 focus:outline-transparent focus:ring-2 focus:ring-[#0F766E] aria-[invalid=true]:border-red-600 aria-[invalid=true]:focus:border-red-600 aria-[invalid=true]:focus:ring-red-600';
+  'w-full rounded-[4px] border border-[#738882] bg-[#F2F5F4]/60 px-3.5 py-3 text-base text-[#0E1A18] placeholder:text-[#4D605C] transition-colors hover:border-[#0E1A18] focus:border-[#0F766E] focus:bg-white focus:outline-2 focus:outline-transparent focus:ring-2 focus:ring-[#0F766E] aria-[invalid=true]:border-red-600 aria-[invalid=true]:focus:border-red-600 aria-[invalid=true]:focus:ring-red-600';
 const labelCls =
   'mb-1.5 block font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#4D605C]';
 ---
 
 <section id="estimate" aria-labelledby="estimate-heading" class="scroll-mt-16 bg-[#F2F5F4] py-16 md:py-24">
   <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-    <!-- Section Intro (Centered Full-Width Wizard — Distinct From 5/7 Split) -->
+    <!-- Section Intro -->
     <div class="text-center">
       <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#0F766E]">
         {w.label}
@@ -46,7 +46,7 @@ const labelCls =
       >
         {w.heading}
       </h2>
-      <p class="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-[#4D605C]">
+      <p class="mx-auto mt-3 max-w-[65ch] text-base leading-relaxed text-[#4D605C]">
         {w.subheading}
       </p>
     </div>
@@ -62,7 +62,7 @@ const labelCls =
           <ol class="flex items-center gap-2 sm:gap-2.5" aria-label="Estimate wizard steps">
             {[
               { num: 1, title: 'Class & Scope' },
-              { num: 2, title: 'Vehicle & Photos' },
+              { num: 2, title: 'Vehicle & Notes' },
               { num: 3, title: 'Schedule' },
             ].map((st) => (
               <li class="flex items-center">
@@ -72,10 +72,10 @@ const labelCls =
                   data-step-title={st.title}
                   aria-current={st.num === 1 ? 'step' : undefined}
                   class:list={[
-                    'inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[4px] border px-3 py-1.5 font-sans text-xs font-semibold transition-colors',
+                    'inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[4px] border px-3.5 py-2 font-sans text-xs font-semibold transition-colors',
                     st.num === 1
                       ? 'border-[#0F766E] bg-[#0F766E] text-white'
-                      : 'border-[#738882]/60 bg-white text-[#4D605C] hover:border-[#0F766E]',
+                      : 'border-[#738882] bg-white text-[#4D605C] hover:border-[#0F766E]',
                   ]}
                 >
                   <span class="sr-only">Step </span>
@@ -118,9 +118,9 @@ const labelCls =
         class="p-5 sm:p-8"
       >
         <input type="hidden" name="access_key" value={c.web3formsKey} />
-        <input type="hidden" name="subject" value={`New 3-Step Estimate Request — ${c.businessName}`} />
+        <input type="hidden" name="subject" value={`New 3-Step Estimate Request - ${c.businessName}`} />
         <input type="hidden" name="vehicle_class" value="Coupe / Sedan" data-wiz-class-input />
-        <input type="hidden" name="service" value="Full Clinical Restoration" data-wiz-pkg-input />
+        <input type="hidden" name="service" value="Full Restoration Detail" data-wiz-pkg-input />
         <input type="hidden" name="modifiers" value="None" data-wiz-mods-input />
         <input type="hidden" name="estimated_range" value="Est. $240" data-wiz-est-input />
         <input type="hidden" name="dropoff_window" value={w.dropOffWindows[0]} data-wiz-window-input />
@@ -147,10 +147,10 @@ const labelCls =
                   data-wiz-class-btn={vc.id}
                   aria-pressed={idx === 0 ? 'true' : 'false'}
                   class:list={[
-                    'cursor-pointer rounded-[4px] border px-3 py-2.5 text-left font-display text-[13px] font-semibold transition-colors sm:text-sm',
+                    'min-h-[44px] cursor-pointer rounded-[4px] border px-3 py-2.5 text-left font-display text-[13px] font-semibold transition-colors sm:text-sm',
                     idx === 0
                       ? 'border-[#0F766E] bg-[#E6F4F1] text-[#0F766E]'
-                      : 'border-[#738882]/60 bg-white text-[#0E1A18] hover:border-[#0F766E]',
+                      : 'border-[#738882] bg-white text-[#0E1A18] hover:border-[#0F766E]',
                   ]}
                 >
                   <span class="sm:hidden">{vc.shortLabel}</span>
@@ -164,17 +164,17 @@ const labelCls =
             <p id="wiz-pkg-lbl" class={labelCls}>2. Service Tier (Or Let Us Recommend)</p>
             <div role="group" aria-labelledby="wiz-pkg-lbl" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {allPackages.map((pkg) => {
-                const isDefault = pkg.id === 'full-clinical-restoration';
+                const isDefault = pkg.id === 'full-restoration';
                 return (
                   <button
                     type="button"
                     data-wiz-pkg-btn={pkg.id}
                     aria-pressed={isDefault ? 'true' : 'false'}
                     class:list={[
-                      'flex cursor-pointer flex-col items-start rounded-[4px] border p-3.5 text-left transition-colors',
+                      'flex min-h-[44px] cursor-pointer flex-col items-start rounded-[4px] border p-3.5 text-left transition-colors',
                       isDefault
                         ? 'border-[#0F766E] bg-[#E6F4F1]/60'
-                        : 'border-[#738882]/60 bg-white hover:border-[#0F766E]',
+                        : 'border-[#738882] bg-white hover:border-[#0F766E]',
                     ]}
                   >
                     <span class="font-display text-sm font-semibold text-[#0E1A18]">
@@ -197,7 +197,7 @@ const labelCls =
                   type="button"
                   data-wiz-mod-btn={mod.id}
                   aria-pressed="false"
-                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#738882]/60 bg-[#F2F5F4]/60 px-3 py-2 text-xs font-medium text-[#0E1A18] transition-colors hover:border-[#0F766E]"
+                  class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#738882] bg-[#F2F5F4]/60 px-3.5 py-2 text-xs font-medium text-[#0E1A18] transition-colors hover:border-[#0F766E]"
                 >
                   <span>+ {mod.label}</span>
                   <span class="font-mono text-[11px] text-[#0F766E] tabular-nums">
@@ -212,16 +212,38 @@ const labelCls =
             <button
               type="button"
               data-step-next="2"
-              class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-[#0F766E] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] sm:w-auto"
+              class="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-[#0F766E] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] sm:w-auto"
             >
-              <span>Continue to Vehicle &amp; Photos</span>
+              <span>Continue to Vehicle &amp; Notes</span>
               <span aria-hidden="true">&rarr;</span>
             </button>
           </div>
         </div>
 
-        <!-- STEP 2: Vehicle Details & Optional Photo Attachment Preview -->
+        <!-- STEP 2: Selected Scope Recap + Vehicle Details & Notes -->
         <div data-wizard-step="2" class="hidden space-y-5">
+          <!-- Selected Scope Recap Banner -->
+          <div
+            data-step2-recap
+            class="flex flex-col gap-3 rounded-[4px] border border-[#0F766E]/30 bg-[#E6F4F1]/45 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div class="min-w-0">
+              <p class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#0F766E]">
+                Selected Scope
+              </p>
+              <p data-recap-summary class="mt-0.5 text-sm font-medium text-[#0E1A18]">
+                Coupe / Sedan · Full Restoration Detail · No add-ons · Est. $240
+              </p>
+            </div>
+            <button
+              type="button"
+              data-step-prev="1"
+              class="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[4px] border border-[#738882] bg-white px-3.5 text-xs font-semibold text-[#0E1A18] transition-colors hover:border-[#0F766E] hover:text-[#0F766E]"
+            >
+              Edit Selection
+            </button>
+          </div>
+
           <div>
             <label for="wiz-vehicle" class={labelCls}>
               Vehicle Year, Make &amp; Model <span class="text-[#0F766E]" aria-hidden="true">*</span>
@@ -250,43 +272,18 @@ const labelCls =
             ></textarea>
           </div>
 
-          <!-- Client-Side Photo Attachment Dropzone (Keyboard focus-within ring + local preview) -->
-          <div>
-            <span class={labelCls}>Attach Optional Stain / Swirl Photos (Up to 4)</span>
-            <label
-              for="wiz-photos"
-              data-photo-dropzone
-              class="flex cursor-pointer flex-col items-center justify-center rounded-[6px] border border-dashed border-[#738882] bg-[#F2F5F4]/60 px-4 py-6 text-center transition-colors hover:border-[#0F766E] hover:bg-[#E6F4F1]/35 focus-within:border-[#0F766E] focus-within:bg-[#E6F4F1]/35 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#0F766E]"
-            >
-              <svg class="h-6 w-6 text-[#0F766E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="17 8 12 3 7 8" />
-                <line x1="12" y1="3" x2="12" y2="15" />
-              </svg>
-              <span data-photo-cta class="mt-2 text-sm font-medium text-[#0E1A18]">
-                Tap or drop photos of stains, pet hair, or swirls
-              </span>
-              <span class="mt-0.5 font-mono text-[11px] text-[#4D605C]">
-                JPG / PNG / WebP · Local estimate preview (or text photos to {c.phoneDisplay})
-              </span>
-              <input
-                id="wiz-photos"
-                type="file"
-                accept="image/*"
-                multiple
-                data-photo-input
-                class="sr-only"
-              />
-            </label>
-
-            <div data-photo-grid class="mt-3 hidden grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
-          </div>
+          <!-- Crisp 1-Line Photo Texting Note -->
+          <p class="rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4]/60 px-3.5 py-2.5 text-sm text-[#4D605C]">
+            Have stain or swirl photos? Text them straight to{' '}
+            <span class="font-mono font-medium text-[#0E1A18] tabular-nums">{c.phoneDisplay}</span>{' '}
+            after submitting.
+          </p>
 
           <div class="flex flex-col-reverse gap-3 border-t border-[#D7E0DD] pt-5 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
               data-step-prev="1"
-              class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border border-[#738882] bg-white px-4 py-3 text-sm font-semibold text-[#0E1A18] hover:border-[#0E1A18] sm:w-auto"
+              class="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border border-[#738882] bg-white px-4 py-3 text-sm font-semibold text-[#0E1A18] hover:border-[#0E1A18] sm:w-auto"
             >
               <span aria-hidden="true">&larr;</span>
               <span>Back</span>
@@ -294,7 +291,7 @@ const labelCls =
             <button
               type="button"
               data-step-next="3"
-              class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-[#0F766E] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] sm:w-auto"
+              class="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-[#0F766E] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] sm:w-auto"
             >
               <span>Continue to Schedule</span>
               <span aria-hidden="true">&rarr;</span>
@@ -332,6 +329,7 @@ const labelCls =
                 required
                 placeholder={w.contactPlaceholder}
                 data-err="Please enter a phone number or email address."
+                data-err-format="Please enter a valid 10-digit phone number (e.g., 469-555-0184) or email address."
                 class={inputCls}
               />
             </div>
@@ -346,10 +344,10 @@ const labelCls =
                   data-window-btn={win}
                   aria-pressed={idx === 0 ? 'true' : 'false'}
                   class:list={[
-                    'cursor-pointer rounded-[4px] border px-3.5 py-2.5 text-left text-sm transition-colors',
+                    'min-h-[44px] cursor-pointer rounded-[4px] border px-3.5 py-2.5 text-left text-sm transition-colors',
                     idx === 0
                       ? 'border-[#0F766E] bg-[#E6F4F1] font-semibold text-[#0F766E]'
-                      : 'border-[#738882]/60 bg-white font-medium text-[#0E1A18] hover:border-[#0F766E]',
+                      : 'border-[#738882] bg-white font-medium text-[#0E1A18] hover:border-[#0F766E]',
                   ]}
                 >
                   {win}
@@ -362,7 +360,7 @@ const labelCls =
             <button
               type="button"
               data-step-prev="2"
-              class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border border-[#738882] bg-white px-4 py-3 text-sm font-semibold text-[#0E1A18] hover:border-[#0E1A18] sm:w-auto"
+              class="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border border-[#738882] bg-white px-4 py-3 text-sm font-semibold text-[#0E1A18] hover:border-[#0E1A18] sm:w-auto"
             >
               <span aria-hidden="true">&larr;</span>
               <span>Back</span>
@@ -370,7 +368,7 @@ const labelCls =
             <button
               type="submit"
               data-wiz-submit
-              class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-[#0F766E] px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              class="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-[#0F766E] px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               <span data-wiz-submit-label>{w.submitLabel}</span>
               <span aria-hidden="true">&rarr;</span>
@@ -379,7 +377,7 @@ const labelCls =
         </div>
       </form>
 
-      <!-- Instant Itemized Clinical Estimate Receipt (DEMO_MODE) -->
+      <!-- Instant Itemized Estimate Receipt (DEMO_MODE) -->
       <div
         data-wiz-success
         role="status"
@@ -393,7 +391,7 @@ const labelCls =
           </span>
           {c.demoMode && (
             <span class="inline-flex items-center rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4] px-2.5 py-1 font-mono text-[11px] text-[#4D605C]">
-              Interactive Preview Mode
+              Concept Preview · Detail Doctor Plano
             </span>
           )}
         </div>
@@ -402,7 +400,7 @@ const labelCls =
           <h3 class="font-display text-2xl font-bold tracking-[-0.025em] text-[#0E1A18]">
             {w.successTitle}
           </h3>
-          <p class="mt-2 text-sm leading-relaxed text-[#4D605C]">
+          <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-[#4D605C]">
             {w.successBody}
           </p>
         </div>
@@ -410,31 +408,27 @@ const labelCls =
         <dl class="divide-y divide-[#D7E0DD] rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4]/60 font-mono text-xs">
           <div class="flex items-center justify-between gap-4 px-4 py-3">
             <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Vehicle</dt>
-            <dd data-rec-vehicle class="text-right font-medium text-[#0E1A18]">—</dd>
+            <dd data-rec-vehicle class="text-right font-medium text-[#0E1A18]">-</dd>
           </div>
           <div class="flex items-center justify-between gap-4 px-4 py-3">
             <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Footprint</dt>
-            <dd data-rec-class class="text-right font-medium text-[#0E1A18]">—</dd>
+            <dd data-rec-class class="text-right font-medium text-[#0E1A18]">-</dd>
           </div>
           <div class="flex items-center justify-between gap-4 px-4 py-3">
             <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Package</dt>
-            <dd data-rec-pkg class="text-right font-medium text-[#0F766E]">—</dd>
+            <dd data-rec-pkg class="text-right font-medium text-[#0F766E]">-</dd>
           </div>
           <div class="flex items-center justify-between gap-4 px-4 py-3">
             <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Condition Modifiers</dt>
             <dd data-rec-mods class="text-right font-medium text-[#0E1A18]">None</dd>
           </div>
           <div class="flex items-center justify-between gap-4 px-4 py-3">
-            <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Photos Previewed</dt>
-            <dd data-rec-photos class="text-right font-medium text-[#0E1A18] tabular-nums">0</dd>
-          </div>
-          <div class="flex items-center justify-between gap-4 px-4 py-3">
             <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Preferred Window</dt>
-            <dd data-rec-window class="text-right font-medium text-[#0E1A18]">—</dd>
+            <dd data-rec-window class="text-right font-medium text-[#0E1A18]">-</dd>
           </div>
           <div class="flex items-center justify-between gap-4 bg-[#E6F4F1]/60 px-4 py-3">
             <dt class="uppercase tracking-[0.08em] text-[#0F766E]">Estimated Ballpark</dt>
-            <dd data-rec-est class="text-right font-medium text-[#0F766E] tabular-nums">—</dd>
+            <dd data-rec-est class="text-right font-medium text-[#0F766E] tabular-nums">-</dd>
           </div>
         </dl>
 
@@ -442,13 +436,13 @@ const labelCls =
           <button
             type="button"
             data-wiz-reset
-            class="cursor-pointer rounded-[4px] border border-[#738882] bg-white px-5 py-2.5 text-sm font-semibold text-[#0E1A18] hover:border-[#0E1A18]"
+            class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[4px] border border-[#738882] bg-white px-5 py-2.5 text-sm font-semibold text-[#0E1A18] hover:border-[#0E1A18]"
           >
             Start Another Vehicle
           </button>
           <a
             href={c.phoneHref}
-            class="inline-flex items-center justify-center rounded-[4px] px-4 py-2.5 text-sm font-semibold text-[#0F766E] hover:underline"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-[4px] px-4 py-2.5 text-sm font-semibold text-[#0F766E] hover:underline"
           >
             Call / Text <span class="ml-1 font-mono font-medium tabular-nums">{c.phoneDisplay}</span> &rarr;
           </a>
@@ -456,21 +450,22 @@ const labelCls =
       </div>
     </div>
 
-    <!-- Horizontal 4-Column Downtown Plano Drop-Off Bar (Zero Social Clutter) -->
+    <!-- Horizontal 4-Column Downtown Plano Drop-Off Bar (44px Touch Targets, Zero Social Clutter) -->
     <dl class="mt-6 grid grid-cols-1 divide-y divide-[#D7E0DD] overflow-hidden rounded-[6px] border border-[#D7E0DD] bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
       <div class="p-4 sm:border-b sm:border-r sm:border-[#D7E0DD] lg:border-b-0 lg:border-r-0">
         <dt class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4D605C]">
           Downtown Plano Bay
         </dt>
         <dd class="mt-1.5 text-sm font-medium text-[#0E1A18]">
-          <span>{c.address}</span>
+          <span class="block">{c.address}</span>
           <a
             href={c.googleMapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="mt-1 block font-mono text-xs text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
+            class="inline-flex min-h-[44px] items-center gap-1 font-mono text-xs text-[#0F766E] underline decoration-[#4D605C] underline-offset-4 hover:text-[#115E59] hover:decoration-[#0F766E]"
           >
-            Open Google Maps <span aria-hidden="true">&#8599;</span>
+            <span>Open Google Maps</span>
+            <span aria-hidden="true">&#8599;</span>
             <span class="sr-only"> (opens in a new tab)</span>
           </a>
         </dd>
@@ -490,14 +485,14 @@ const labelCls =
         <dt class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4D605C]">
           Direct Call / Text
         </dt>
-        <dd class="mt-1.5">
+        <dd class="mt-0.5">
           <a
             href={c.phoneHref}
-            class="font-mono text-sm font-medium text-[#0E1A18] tabular-nums hover:text-[#0F766E]"
+            class="inline-flex min-h-[44px] items-center font-mono text-sm font-medium text-[#0E1A18] tabular-nums hover:text-[#0F766E]"
           >
             {c.phoneDisplay}
           </a>
-          <span class="mt-1 block text-xs text-[#4D605C]">Fastest for drop-off times</span>
+          <span class="block text-xs text-[#4D605C]">Fastest for drop-off times</span>
         </dd>
       </div>
 
@@ -505,14 +500,14 @@ const labelCls =
         <dt class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4D605C]">
           Direct Email
         </dt>
-        <dd class="mt-1.5">
+        <dd class="mt-0.5">
           <a
             href={c.emailHref}
-            class="break-all text-sm font-medium text-[#0E1A18] underline decoration-[#D7E0DD] underline-offset-4 hover:decoration-[#0F766E]"
+            class="inline-flex min-h-[44px] items-center break-all text-sm font-medium text-[#0E1A18] underline decoration-[#4D605C] underline-offset-4 hover:text-[#0F766E] hover:decoration-[#0F766E]"
           >
             {c.email}
           </a>
-          <span class="mt-1 block text-xs text-[#4D605C]">Plano &amp; North Dallas</span>
+          <span class="block text-xs text-[#4D605C]">Plano &amp; North Dallas</span>
         </dd>
       </div>
     </dl>
@@ -544,6 +539,7 @@ const labelCls =
   const errMsg = document.querySelector<HTMLElement>('[data-wiz-error-msg]');
   const ballparkEl = document.querySelector<HTMLElement>('[data-wizard-ballpark]');
   const mobileStepTitle = document.querySelector<HTMLElement>('[data-mobile-step-title]');
+  const recapSummaryEl = document.querySelector<HTMLElement>('[data-recap-summary]');
 
   const classInput = document.querySelector<HTMLInputElement>('[data-wiz-class-input]');
   const pkgInput = document.querySelector<HTMLInputElement>('[data-wiz-pkg-input]');
@@ -558,15 +554,11 @@ const labelCls =
   const modBtns = document.querySelectorAll<HTMLButtonElement>('[data-wiz-mod-btn]');
   const winBtns = document.querySelectorAll<HTMLButtonElement>('[data-window-btn]');
 
-  const photoInput = document.querySelector<HTMLInputElement>('[data-photo-input]');
-  const photoDropzone = document.querySelector<HTMLElement>('[data-photo-dropzone]');
-  const photoCta = document.querySelector<HTMLElement>('[data-photo-cta]');
-  const photoGrid = document.querySelector<HTMLElement>('[data-photo-grid]');
   const submitBtn = document.querySelector<HTMLButtonElement>('[data-wiz-submit]');
   const submitLabel = document.querySelector<HTMLElement>('[data-wiz-submit-label]');
 
   const DEFAULT_CLASS: ClassId = 'sedan';
-  const DEFAULT_PKG = 'full-clinical-restoration';
+  const DEFAULT_PKG = 'full-restoration';
   const DEFAULT_WINDOW = bundle.defaultWindow || 'Weekday Morning (8:00 – 11:00 AM)';
 
   let currentStep = 1;
@@ -574,13 +566,29 @@ const labelCls =
   let activePkgId = DEFAULT_PKG;
   const activeMods = new Set<string>();
   let activeWindow = DEFAULT_WINDOW;
-  let attachedPhotos: { name: string; url: string }[] = [];
+
+  const isValidContact = (val: string): boolean => {
+    const trimmed = val.trim();
+    if (!trimmed) return false;
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (emailRe.test(trimmed)) return true;
+    const digits = trimmed.replace(/\D/g, '');
+    const hasLetters = /[a-zA-Z]/.test(trimmed);
+    return !hasLetters && digits.length >= 10 && digits.length <= 15;
+  };
 
   const clearError = () => {
     errBox?.classList.add('hidden');
-    form?.querySelectorAll<HTMLInputElement>('[aria-describedby="wiz-error-banner"]').forEach((el) => {
-      el.removeAttribute('aria-describedby');
-    });
+    if (errMsg) errMsg.textContent = '';
+    form
+      ?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        '[aria-invalid], [aria-describedby="wiz-error-banner"]'
+      )
+      .forEach((el) => {
+        el.removeAttribute('aria-invalid');
+        el.removeAttribute('aria-describedby');
+        el.classList.remove('border-red-600', 'focus:border-red-600', 'focus:ring-red-600');
+      });
   };
 
   const showError = (message: string, targetInput?: HTMLInputElement | null) => {
@@ -623,12 +631,19 @@ const labelCls =
       .filter(Boolean);
     const estText = computeEstimateText();
 
-    if (classInput) classInput.value = cls?.label || 'Coupe / Sedan';
-    if (pkgInput) pkgInput.value = pkg?.formValue || 'Full Clinical Restoration';
+    const clsLabel = cls?.label || 'Coupe / Sedan';
+    const pkgLabel = pkg?.name || 'Full Restoration Detail';
+    const modsSummary = modLabels.length ? modLabels.join(', ') : 'No add-ons';
+
+    if (classInput) classInput.value = clsLabel;
+    if (pkgInput) pkgInput.value = pkg?.formValue || pkgLabel;
     if (modsInput) modsInput.value = modLabels.length ? modLabels.join(', ') : 'None';
     if (estInput) estInput.value = estText;
     if (winInput) winInput.value = activeWindow;
     if (ballparkEl) ballparkEl.textContent = estText;
+    if (recapSummaryEl) {
+      recapSummaryEl.textContent = `${clsLabel} · ${pkgLabel} · ${modsSummary} · ${estText}`;
+    }
 
     classBtns.forEach((b) => {
       const active = b.dataset.wizClassBtn === activeClass;
@@ -636,7 +651,7 @@ const labelCls =
       b.classList.toggle('border-[#0F766E]', active);
       b.classList.toggle('bg-[#E6F4F1]', active);
       b.classList.toggle('text-[#0F766E]', active);
-      b.classList.toggle('border-[#738882]/60', !active);
+      b.classList.toggle('border-[#738882]', !active);
       b.classList.toggle('bg-white', !active);
       b.classList.toggle('text-[#0E1A18]', !active);
     });
@@ -646,7 +661,7 @@ const labelCls =
       b.setAttribute('aria-pressed', String(active));
       b.classList.toggle('border-[#0F766E]', active);
       b.classList.toggle('bg-[#E6F4F1]/60', active);
-      b.classList.toggle('border-[#738882]/60', !active);
+      b.classList.toggle('border-[#738882]', !active);
       b.classList.toggle('bg-white', !active);
     });
 
@@ -656,7 +671,7 @@ const labelCls =
       b.classList.toggle('border-[#0F766E]', active);
       b.classList.toggle('bg-[#E6F4F1]', active);
       b.classList.toggle('text-[#0F766E]', active);
-      b.classList.toggle('border-[#738882]/60', !active);
+      b.classList.toggle('border-[#738882]', !active);
       b.classList.toggle('bg-[#F2F5F4]/60', !active);
       b.classList.toggle('text-[#0E1A18]', !active);
     });
@@ -668,7 +683,7 @@ const labelCls =
       x.classList.toggle('bg-[#E6F4F1]', active);
       x.classList.toggle('font-semibold', active);
       x.classList.toggle('text-[#0F766E]', active);
-      x.classList.toggle('border-[#738882]/60', !active);
+      x.classList.toggle('border-[#738882]', !active);
       x.classList.toggle('bg-white', !active);
       x.classList.toggle('font-medium', !active);
       x.classList.toggle('text-[#0E1A18]', !active);
@@ -711,7 +726,7 @@ const labelCls =
       btn.classList.toggle('text-white', isCurrent);
       btn.classList.toggle('bg-[#E6F4F1]', isDone);
       btn.classList.toggle('text-[#0F766E]', isDone);
-      btn.classList.toggle('border-[#738882]/60', !isCurrent && !isDone);
+      btn.classList.toggle('border-[#738882]', !isCurrent && !isDone);
       btn.classList.toggle('bg-white', !isCurrent && !isDone);
       btn.classList.toggle('text-[#4D605C]', !isCurrent && !isDone);
     });
@@ -781,88 +796,9 @@ const labelCls =
     })
   );
 
-  // Client-side photo attachment thumbnails (strictly local object URLs, filtered before slicing)
-  const revokeAllPhotos = () => {
-    attachedPhotos.forEach((p) => URL.revokeObjectURL(p.url));
-    attachedPhotos = [];
-  };
-
-  const renderPhotoThumbs = (focusNextIdx?: number) => {
-    if (!photoGrid) return;
-    photoGrid.innerHTML = '';
-    photoGrid.classList.toggle('hidden', attachedPhotos.length === 0);
-    photoGrid.classList.toggle('grid', attachedPhotos.length > 0);
-
-    const atLimit = attachedPhotos.length >= 4;
-    if (photoInput) photoInput.disabled = atLimit;
-    photoDropzone?.classList.toggle('opacity-60', atLimit);
-    photoDropzone?.classList.toggle('cursor-not-allowed', atLimit);
-    if (photoCta) {
-      photoCta.textContent = atLimit
-        ? 'Maximum 4 preview photos attached'
-        : 'Tap or drop photos of stains, pet hair, or swirls';
-    }
-
-    const rmButtons: HTMLButtonElement[] = [];
-    attachedPhotos.forEach((item, index) => {
-      const fig = document.createElement('figure');
-      fig.className = 'relative overflow-hidden rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4]';
-
-      const img = document.createElement('img');
-      img.src = item.url;
-      img.alt = `Uploaded vehicle preview ${index + 1}`;
-      img.className = 'aspect-[4/3] h-full w-full object-cover';
-
-      const rmBtn = document.createElement('button');
-      rmBtn.type = 'button';
-      rmBtn.textContent = '×';
-      rmBtn.setAttribute('aria-label', `Remove photo ${item.name}`);
-      rmBtn.className =
-        'absolute top-1.5 right-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-[4px] bg-[#0E1A18]/85 font-mono text-xs text-white hover:bg-red-700';
-      rmBtn.addEventListener('click', () => {
-        URL.revokeObjectURL(item.url);
-        attachedPhotos = attachedPhotos.filter((_, i) => i !== index);
-        renderPhotoThumbs(index);
-      });
-
-      rmButtons.push(rmBtn);
-      fig.appendChild(img);
-      fig.appendChild(rmBtn);
-      photoGrid.appendChild(fig);
-    });
-
-    if (typeof focusNextIdx === 'number') {
-      if (rmButtons.length > 0) {
-        rmButtons[Math.min(focusNextIdx, rmButtons.length - 1)]?.focus();
-      } else {
-        photoInput?.focus();
-      }
-    }
-  };
-
-  photoInput?.addEventListener('change', () => {
-    const remaining = Math.max(0, 4 - attachedPhotos.length);
-    const validImages = Array.from(photoInput.files || [])
-      .filter((file) => file.type.startsWith('image/'))
-      .slice(0, remaining);
-
-    validImages.forEach((file) => {
-      attachedPhotos.push({ name: file.name, url: URL.createObjectURL(file) });
-    });
-    photoInput.value = '';
-    renderPhotoThumbs();
-  });
-
-  window.addEventListener('pagehide', revokeAllPhotos);
-
   const resetWizardState = (preserveSelection = false) => {
     form?.reset();
-    form?.querySelectorAll<HTMLInputElement>('[aria-invalid]').forEach((el) => {
-      el.removeAttribute('aria-invalid');
-    });
     clearError();
-    revokeAllPhotos();
-    renderPhotoThumbs();
 
     if (!preserveSelection) {
       activeClass = DEFAULT_CLASS;
@@ -911,7 +847,7 @@ const labelCls =
     window.setTimeout(() => document.getElementById('wiz-vehicle')?.focus({ preventScroll: true }), 300);
   });
 
-  // Form Submission (Enter-key safe on Steps 1–2, DEMO_MODE + Web3Forms safe)
+  // Form Submission (Enter-key safe on Steps 1-2, DEMO_MODE + Web3Forms safe)
   if (form && successBox && errBox && errMsg && submitBtn && submitLabel) {
     const defaultLabel = form.dataset.submitLabel || 'Request Downtown Plano Estimate';
     const loadingLabel = form.dataset.submittingLabel || 'Confirming Estimate...';
@@ -920,13 +856,12 @@ const labelCls =
     const showReceipt = (payload: Record<string, string>) => {
       const setTxt = (sel: string, val: string) => {
         const el = successBox.querySelector<HTMLElement>(sel);
-        if (el) el.textContent = val || '—';
+        if (el) el.textContent = val || '-';
       };
-      setTxt('[data-rec-vehicle]', payload.vehicle || '—');
+      setTxt('[data-rec-vehicle]', payload.vehicle || '-');
       setTxt('[data-rec-class]', payload.vehicle_class || 'Coupe / Sedan');
-      setTxt('[data-rec-pkg]', payload.service || '—');
+      setTxt('[data-rec-pkg]', payload.service || '-');
       setTxt('[data-rec-mods]', payload.modifiers || 'None');
-      setTxt('[data-rec-photos]', attachedPhotos.length ? `${attachedPhotos.length} previewed` : '0');
       setTxt('[data-rec-window]', payload.dropoff_window || activeWindow);
       setTxt('[data-rec-est]', payload.estimated_range || computeEstimateText());
 
@@ -940,7 +875,6 @@ const labelCls =
     form.querySelectorAll<HTMLInputElement>('[required]').forEach((input) => {
       input.addEventListener('input', () => {
         if (input.value.trim()) {
-          input.removeAttribute('aria-invalid');
           clearError();
         }
       });
@@ -969,9 +903,23 @@ const labelCls =
       const nameEl = document.getElementById('wiz-name') as HTMLInputElement | null;
       const contactEl = document.getElementById('wiz-contact') as HTMLInputElement | null;
 
-      for (const field of [nameEl, contactEl]) {
-        if (field && !field.value.trim()) {
-          showError(field.dataset.err || 'Please complete all required fields.', field);
+      if (nameEl && !nameEl.value.trim()) {
+        showError(nameEl.dataset.err || 'Please enter your full name.', nameEl);
+        return;
+      }
+
+      if (contactEl) {
+        const contactVal = contactEl.value.trim();
+        if (!contactVal) {
+          showError(contactEl.dataset.err || 'Please enter a phone number or email address.', contactEl);
+          return;
+        }
+        if (!isValidContact(contactVal)) {
+          showError(
+            contactEl.dataset.errFormat ||
+              'Please enter a valid 10-digit phone number (e.g., 469-555-0184) or email address.',
+            contactEl
+          );
           return;
         }
       }
@@ -994,7 +942,6 @@ const labelCls =
       const bodyPayload: Record<string, string> = {
         ...payload,
         botcheck: '',
-        photos_previewed_count: String(attachedPhotos.length),
       };
       if (payload.contact?.includes('@')) {
         bodyPayload.replyto = payload.contact;

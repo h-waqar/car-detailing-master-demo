@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://g-werkz.v2.cardetailing.hwaqar.me',
+  site: 'https://g-werkz.v3.cardetailing.hwaqar.me',
   output: 'static',
   vite: {
     plugins: [tailwindcss()],

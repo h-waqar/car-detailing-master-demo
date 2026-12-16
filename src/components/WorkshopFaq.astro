@@ -13,7 +13,7 @@ import { clientConfig as c } from '../data/client';
         >
           {c.faqSection.heading}
         </h2>
-        <p class="mt-3 text-base leading-relaxed text-muted">
+        <p class="mt-3 max-w-[65ch] text-base leading-relaxed text-muted">
           {c.faqSection.subheading}
         </p>
 
@@ -46,7 +46,7 @@ import { clientConfig as c } from '../data/client';
                   data-gw-faq-range
                   class:list={[
                     'font-mono text-[11px] font-medium tabular-nums',
-                    idx === 0 ? 'text-white/90' : 'text-muted',
+                    idx === 0 ? 'text-white' : 'text-muted',
                   ]}
                 >
                   {firstCode}–{lastCode}
@@ -57,7 +57,7 @@ import { clientConfig as c } from '../data/client';
         </div>
 
         <div class="mt-6 hidden border-t border-steel-rule pt-5 lg:block">
-          <p class="text-xs leading-relaxed text-muted">{c.faqSection.directPrompt}</p>
+          <p class="max-w-[65ch] text-xs leading-relaxed text-muted">{c.faqSection.directPrompt}</p>
           <a
             href={c.phoneHref}
             class="mt-2 inline-flex min-h-[44px] items-center gap-1.5 font-mono text-sm font-medium text-ink underline decoration-control-edge underline-offset-4 tabular-nums transition-colors hover:decoration-ink"
@@ -68,7 +68,7 @@ import { clientConfig as c } from '../data/client';
         </div>
       </div>
 
-      <!-- Right Open Hairline-Ruled Workshop Reference Sheet (Zero Collapsed Accordions) -->
+      <!-- Right Open Hairline-Ruled Workshop Reference Sheet -->
       <div class="lg:col-span-8">
         {c.faqCategories.map((cat, idx) => (
           <div
@@ -91,7 +91,7 @@ import { clientConfig as c } from '../data/client';
                   <h3 class="font-display text-lg font-bold leading-snug text-ink sm:text-[19px]">
                     {item.question}
                   </h3>
-                  <p class="mt-2.5 text-sm leading-[1.72] text-muted sm:text-[15px]">
+                  <p class="mt-2.5 max-w-[65ch] text-sm leading-[1.72] text-muted sm:text-[15px]">
                     {item.answer}
                   </p>
                 </div>
@@ -102,7 +102,7 @@ import { clientConfig as c } from '../data/client';
 
         <!-- Mobile & Tablet Direct Prompt (<1024px) -->
         <div class="mt-6 rounded-[4px] border border-steel-rule bg-bay-card p-5 lg:hidden">
-          <p class="text-xs leading-relaxed text-muted">{c.faqSection.directPrompt}</p>
+          <p class="max-w-[65ch] text-xs leading-relaxed text-muted">{c.faqSection.directPrompt}</p>
           <a
             href={c.phoneHref}
             class="mt-2 inline-flex min-h-[44px] items-center gap-1.5 font-mono text-sm font-medium text-ink underline decoration-control-edge underline-offset-4 tabular-nums hover:decoration-ink"
@@ -135,7 +135,7 @@ import { clientConfig as c } from '../data/client';
       tab.classList.toggle('hover:border-ink', !active);
       tab.classList.toggle('hover:text-ink', !active);
       if (rangeSpan) {
-        rangeSpan.classList.toggle('text-white/90', active);
+        rangeSpan.classList.toggle('text-white', active);
         rangeSpan.classList.toggle('text-muted', !active);
       }
       if (active && focusTab) tab.focus();

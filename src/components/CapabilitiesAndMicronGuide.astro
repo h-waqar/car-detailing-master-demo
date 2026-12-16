@@ -3,9 +3,8 @@ import { clientConfig as c } from '../data/client';
 
 const micronStagesJson = JSON.stringify(c.micronGuide.stages).replace(/</g, '\\u003c');
 const initialStage = c.micronGuide.stages[1];
-const totalScale = Math.max(
-  ...c.micronGuide.stages.map((s) => s.clearRemainingMicrons + s.ceramicAddedMicrons + s.clearRemovedMicrons)
-);
+const initialRetainedPct = (initialStage.clearRemainingMicrons / initialStage.clearStartMicrons) * 100;
+const initialLeveledPct = (initialStage.clearRemovedMicrons / initialStage.clearStartMicrons) * 100;
 ---
 
 <section id="capabilities" aria-labelledby="capabilities-heading" class="scroll-mt-28 border-b border-steel-rule bg-slate-bay py-16 md:py-24">
@@ -22,7 +21,7 @@ const totalScale = Math.max(
         >
           {c.capabilitiesSection.heading}
         </h2>
-        <p class="mt-3 text-base leading-relaxed text-muted">
+        <p class="mt-3 max-w-[65ch] text-base leading-relaxed text-muted">
           {c.capabilitiesSection.subheading}
         </p>
 
@@ -51,7 +50,7 @@ const totalScale = Math.max(
                 )}
               </div>
 
-              <p class="mt-2.5 text-sm leading-relaxed text-muted">
+              <p class="mt-2.5 max-w-[65ch] text-sm leading-relaxed text-muted">
                 {svc.summary}
               </p>
 
@@ -65,11 +64,11 @@ const totalScale = Math.max(
               </ul>
 
               <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-steel-rule pt-4">
-                <div class="flex items-center gap-3 font-mono text-xs tabular-nums">
-                  <span class="font-medium text-ink">{svc.quoteLabel}</span>
-                  <span class="text-steel-rule" aria-hidden="true">/</span>
-                  <span class="text-muted">Bay Time: {svc.bayTime}</span>
-                </div>
+                <p class="font-mono text-xs tabular-nums">
+                  <span class="font-medium text-ink">{svc.bayTime}</span>
+                  <span class="mx-1.5 text-steel-rule" aria-hidden="true">·</span>
+                  <span class="text-muted">{svc.quoteCue}</span>
+                </p>
 
                 <button
                   type="button"
@@ -82,7 +81,7 @@ const totalScale = Math.max(
                       : 'border border-control-edge bg-slate-bay text-ink hover:border-ink',
                   ]}
                 >
-                  <span>Quote This Scope</span>
+                  <span>Ask About This</span>
                   <span aria-hidden="true">&rarr;</span>
                 </button>
               </div>
@@ -124,7 +123,7 @@ const totalScale = Math.max(
             <h3 class="mt-2 font-display text-2xl font-extrabold tracking-[-0.025em] text-ink">
               {c.micronGuide.heading}
             </h3>
-            <p class="mt-2 text-sm leading-relaxed text-muted">
+            <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted">
               {c.micronGuide.subheading}
             </p>
 
@@ -176,36 +175,67 @@ const totalScale = Math.max(
               </span>
             </div>
 
-            <!-- Proportionally Accurate Cross-Section Clearcoat Bar (Zero Text Clipping on 375px) -->
+            <!-- Proportionally Accurate 45µm Clearcoat Budget Bar + Stacked Gtechniq Topcoat Layer -->
             <div class="mt-5 rounded-[4px] border border-steel-rule bg-slate-bay p-4">
               <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[11px] text-muted">
                 <span data-micron-budget-label>Clearcoat Budget ({initialStage.clearStartMicrons} µm)</span>
-                <span data-micron-remaining-label class="font-medium text-brass tabular-nums">
+                <span data-micron-remaining-label class="font-medium text-ink tabular-nums">
                   {initialStage.clearRemainingMicrons} µm Retained
                 </span>
               </div>
 
-              <!-- Clean Visual Gauge Bar (Proportional to 47µm Max Scale; Machined Steel + Brass + Guards Red) -->
-              <div class="mt-3 flex h-6 w-full overflow-hidden rounded-[2px] border border-steel-rule bg-bay-card" aria-hidden="true">
+              <!-- Optional Gtechniq CSL Topcoat Callout & Physical Layer Atop Retained Clearcoat -->
+              <div
+                data-bar-ceramic-wrap
+                class:list={[
+                  'mt-3 space-y-1.5',
+                  initialStage.ceramicAddedMicrons === 0 && 'hidden',
+                ]}
+              >
+                <div class="flex items-center justify-between font-mono text-[11px]">
+                  <span class="inline-flex items-center gap-1.5 font-medium text-brass">
+                    <span class="h-2 w-2 rounded-[1px] bg-brass" aria-hidden="true"></span>
+                    <span>+{initialStage.ceramicAddedMicrons || 2} µm Gtechniq CSL Seal (Topcoat)</span>
+                  </span>
+                  <span class="text-muted">Bonds atop retained clear</span>
+                </div>
+                <div class="flex h-2 w-full overflow-hidden rounded-[1px] bg-bay-card" aria-hidden="true">
+                  <div
+                    data-bar-ceramic
+                    class="micron-bar h-full min-w-0 shrink-0 bg-brass"
+                    style={`width: ${initialStage.ceramicAddedMicrons > 0 ? initialRetainedPct : 0}%;`}
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Factory Clearcoat Budget Bar (Always 100% of 45µm, Zero Dead Gap; #647082 >= 3.0:1 WCAG 1.4.11) -->
+              <div
+                class="mt-2.5 flex h-6 w-full overflow-hidden rounded-[2px] border border-steel-rule bg-bay-card"
+                aria-hidden="true"
+              >
                 <div
                   data-bar-retained
-                  class="micron-bar min-w-0 shrink-0 bg-[#3B4350]"
-                  style={`width: ${(initialStage.clearRemainingMicrons / totalScale) * 100}%;`}
-                ></div>
-                <div
-                  data-bar-ceramic
-                  class="micron-bar min-w-0 shrink-0 bg-brass"
-                  style={`width: ${(initialStage.ceramicAddedMicrons / totalScale) * 100}%;`}
+                  class="micron-bar min-w-0 shrink-0 bg-[#647082]"
+                  style={`width: ${initialRetainedPct}%;`}
                 ></div>
                 <div
                   data-bar-leveled
                   class="micron-bar min-w-0 shrink-0 bg-guards"
-                  style={`width: ${(initialStage.clearRemovedMicrons / totalScale) * 100}%;`}
+                  style={`width: ${initialLeveledPct}%;`}
                 ></div>
               </div>
 
-              <!-- Structured Legend (2-col on 375px, 3-col on sm+, zero word crush) -->
+              <!-- Color-Matched Bar Legend (1:1 Swatch Mapping) -->
               <div class="mt-3.5 grid grid-cols-2 gap-3 border-t border-steel-rule pt-3 font-mono text-[11px] sm:grid-cols-3">
+                <div class="flex items-start gap-2">
+                  <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-[1px] bg-[#647082]" aria-hidden="true"></span>
+                  <div>
+                    <span class="block text-muted">Clearcoat Retained</span>
+                    <span data-micron-retained class="font-medium text-ink tabular-nums">
+                      {initialStage.clearRemainingMicrons} µm
+                    </span>
+                  </div>
+                </div>
                 <div class="flex items-start gap-2">
                   <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-[1px] bg-guards" aria-hidden="true"></span>
                   <div>
@@ -215,24 +245,23 @@ const totalScale = Math.max(
                     </span>
                   </div>
                 </div>
-                <div class="flex items-start gap-2">
+                <div class="col-span-2 flex items-start gap-2 sm:col-span-1">
                   <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-[1px] bg-brass" aria-hidden="true"></span>
                   <div>
-                    <span class="block text-muted">SiO2 Bond</span>
+                    <span class="block text-muted">Gtechniq CSL</span>
                     <span data-micron-sio2 class="font-medium text-brass tabular-nums">
-                      {initialStage.ceramicAddedMicrons > 0 ? `+${initialStage.ceramicAddedMicrons} µm CSL` : 'Optional'}
+                      {initialStage.ceramicAddedMicrons > 0 ? `+${initialStage.ceramicAddedMicrons} µm Seal` : 'Optional'}
                     </span>
                   </div>
                 </div>
-                <div class="col-span-2 flex items-start gap-2 sm:col-span-1">
-                  <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-[1px] bg-[#3B4350]" aria-hidden="true"></span>
-                  <div>
-                    <span class="block text-muted">Swirl Removal</span>
-                    <span data-micron-defect class="font-medium text-ink">
-                      {initialStage.defectReduction}
-                    </span>
-                  </div>
-                </div>
+              </div>
+
+              <!-- Pure Performance Metric Readout (No Bar Swatch) -->
+              <div class="mt-3 flex items-center justify-between border-t border-steel-rule pt-3 font-mono text-xs">
+                <span class="uppercase tracking-[0.06em] text-muted">Swirl Removal</span>
+                <span data-micron-defect class="font-medium text-ink tabular-nums">
+                  {initialStage.defectReduction}
+                </span>
               </div>
             </div>
 
@@ -251,18 +280,18 @@ const totalScale = Math.max(
                 <dt class="text-xs font-semibold uppercase tracking-[0.06em] text-brass">
                   Erik’s Bay Note
                 </dt>
-                <dd data-micron-note class="mt-1 leading-relaxed text-muted">
+                <dd data-micron-note class="mt-1 max-w-[65ch] leading-relaxed text-muted">
                   {initialStage.erikNote}
                 </dd>
               </div>
             </dl>
 
-            <!-- Factory Orange Peel Honesty Footer -->
-            <p class="mt-5 border-t border-steel-rule pt-4 text-xs leading-relaxed text-muted">
+            <!-- Factory Orange Peel Note -->
+            <p class="mt-5 max-w-[65ch] border-t border-steel-rule pt-4 text-xs leading-relaxed text-muted">
               {c.micronGuide.orangePeelNote}
             </p>
             <p class="sr-only" aria-live="polite" data-micron-live>
-              Showing {initialStage.headline}: approximately {initialStage.clearRemovedMicrons} microns leveled, {initialStage.clearRemainingMicrons} microns clearcoat retained.
+              Showing {initialStage.headline}: approximately {initialStage.clearRemovedMicrons} microns leveled, {initialStage.clearRemainingMicrons} microns clearcoat retained, {initialStage.defectReduction} typical swirl removal.
             </p>
           </div>
         </div>
@@ -290,10 +319,6 @@ const totalScale = Math.max(
 
   const rawData = document.getElementById('gw-micron-data')?.textContent;
   const stages: MicronStage[] = rawData ? JSON.parse(rawData) : [];
-  const totalScale = Math.max(
-    47,
-    ...stages.map((s) => s.clearRemainingMicrons + s.ceramicAddedMicrons + s.clearRemovedMicrons)
-  );
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-micron-tab]'));
   const panel = document.getElementById('micron-readout-panel');
 
@@ -302,8 +327,10 @@ const totalScale = Math.max(
   const budgetLabelEl = document.querySelector<HTMLElement>('[data-micron-budget-label]');
   const remLabelEl = document.querySelector<HTMLElement>('[data-micron-remaining-label]');
   const barRetained = document.querySelector<HTMLElement>('[data-bar-retained]');
+  const barCeramicWrap = document.querySelector<HTMLElement>('[data-bar-ceramic-wrap]');
   const barCeramic = document.querySelector<HTMLElement>('[data-bar-ceramic]');
   const barLeveled = document.querySelector<HTMLElement>('[data-bar-leveled]');
+  const retainedEl = document.querySelector<HTMLElement>('[data-micron-retained]');
   const cutEl = document.querySelector<HTMLElement>('[data-micron-cut]');
   const sio2El = document.querySelector<HTMLElement>('[data-micron-sio2]');
   const defectEl = document.querySelector<HTMLElement>('[data-micron-defect]');
@@ -314,6 +341,11 @@ const totalScale = Math.max(
   const activateStage = (id: string, focusTab = false) => {
     const st = stages.find((s) => s.id === id);
     if (!st) return;
+
+    const baseScale = st.clearStartMicrons || 45;
+    const retainedPct = (st.clearRemainingMicrons / baseScale) * 100;
+    const leveledPct = (st.clearRemovedMicrons / baseScale) * 100;
+    const hasCeramic = st.ceramicAddedMicrons > 0;
 
     tabs.forEach((tab) => {
       const active = tab.dataset.micronTab === id;
@@ -331,20 +363,26 @@ const totalScale = Math.max(
     if (headlineEl) headlineEl.textContent = st.headline;
     if (bayEl) bayEl.textContent = st.bayStay;
     if (budgetLabelEl) budgetLabelEl.textContent = `Clearcoat Budget (${st.clearStartMicrons} µm)`;
-    if (remLabelEl) remLabelEl.textContent = `${st.clearRemainingMicrons} µm Retained`;
+    if (remLabelEl) {
+      remLabelEl.textContent = hasCeramic
+        ? `${st.clearRemainingMicrons} µm Retained + ${st.ceramicAddedMicrons} µm CSL`
+        : `${st.clearRemainingMicrons} µm Retained`;
+    }
 
-    if (barRetained) barRetained.style.width = `${(st.clearRemainingMicrons / totalScale) * 100}%`;
-    if (barCeramic) barCeramic.style.width = `${(st.ceramicAddedMicrons / totalScale) * 100}%`;
-    if (barLeveled) barLeveled.style.width = `${(st.clearRemovedMicrons / totalScale) * 100}%`;
+    if (barRetained) barRetained.style.width = `${retainedPct}%`;
+    if (barLeveled) barLeveled.style.width = `${leveledPct}%`;
+    if (barCeramicWrap) barCeramicWrap.classList.toggle('hidden', !hasCeramic);
+    if (barCeramic) barCeramic.style.width = hasCeramic ? `${retainedPct}%` : '0%';
 
+    if (retainedEl) retainedEl.textContent = `${st.clearRemainingMicrons} µm`;
     if (cutEl) cutEl.textContent = `~${st.clearRemovedMicrons} µm`;
-    if (sio2El) sio2El.textContent = st.ceramicAddedMicrons > 0 ? `+${st.ceramicAddedMicrons} µm CSL` : 'Optional';
+    if (sio2El) sio2El.textContent = hasCeramic ? `+${st.ceramicAddedMicrons} µm Seal` : 'Optional';
     if (defectEl) defectEl.textContent = st.defectReduction;
     if (bestEl) bestEl.textContent = st.bestFor;
     if (noteEl) noteEl.textContent = st.erikNote;
     if (liveEl) {
-      const ceramicNote = st.ceramicAddedMicrons > 0 ? `, plus ${st.ceramicAddedMicrons} microns Gtechniq ceramic added` : '';
-      liveEl.textContent = `Showing ${st.headline}: approximately ${st.clearRemovedMicrons} microns leveled, ${st.clearRemainingMicrons} microns clearcoat retained${ceramicNote}.`;
+      const ceramicNote = hasCeramic ? `, plus ${st.ceramicAddedMicrons} microns Gtechniq CSL topcoat` : '';
+      liveEl.textContent = `Showing ${st.headline}: approximately ${st.clearRemovedMicrons} microns leveled, ${st.clearRemainingMicrons} microns clearcoat retained${ceramicNote}, ${st.defectReduction} typical swirl removal.`;
     }
   };
 

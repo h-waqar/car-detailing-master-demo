@@ -14,8 +14,8 @@ export interface WorkshopService {
   index: string;
   name: string;
   badge?: string;
-  quoteLabel: string;
   bayTime: string;
+  quoteCue: string;
   summary: string;
   bullets: string[];
   formValue: string;
@@ -75,6 +75,12 @@ export interface VerifiedReview {
   text: string;
 }
 
+export interface FeaturedPullQuote {
+  author: string;
+  meta: string;
+  text: string;
+}
+
 export interface FaqCategory {
   id: string;
   label: string;
@@ -85,11 +91,11 @@ export interface FaqCategory {
   }[];
 }
 
-export interface SymptomPrompt {
+export interface BookingServiceChoice {
   id: string;
+  value: string;
   label: string;
-  recommendedService: string;
-  compatibleServices: string[];
+  note: string;
   erikTip: string;
 }
 
@@ -102,6 +108,8 @@ export interface ClientConfig {
   streetAddress: string;
   postalCode: string;
   googleMapsUrl: string;
+  googleReviewsUrl: string;
+  walkInNote: string;
   serviceAreas: string[];
   hoursDisplay: string;
   hoursCompact: string;
@@ -109,6 +117,7 @@ export interface ClientConfig {
   phoneDisplay: string;
   phoneE164: string;
   phoneHref: string;
+  smsHref: string;
   email: string;
   emailHref: string;
   social: {
@@ -134,6 +143,7 @@ export interface ClientConfig {
     heroCaptionSub: string;
   };
   standards: StandardBadge[];
+  featuredPullQuote: FeaturedPullQuote;
   capabilitiesSection: {
     eyebrow: string;
     heading: string;
@@ -150,6 +160,7 @@ export interface ClientConfig {
     stages: MicronStage[];
   };
   inspectionBench: {
+    eyebrow: string;
     heading: string;
     subheading: string;
     swirlImage: string;
@@ -158,6 +169,7 @@ export interface ClientConfig {
     gaugeImage: string;
     gaugeAlt: string;
     gaugeCaption: string;
+    casesHeading: string;
     cases: DiagnosticCase[];
   };
   buildsSection: {
@@ -176,9 +188,9 @@ export interface ClientConfig {
     eyebrow: string;
     heading: string;
     subheading: string;
-    symptomHeading: string;
-    symptoms: SymptomPrompt[];
-    serviceOptions: string[];
+    formCardHeading: string;
+    serviceSelectorLabel: string;
+    serviceChoices: BookingServiceChoice[];
     founderPromiseHeading: string;
     founderPromiseBody: string;
     namePlaceholder: string;
@@ -208,6 +220,9 @@ export const clientConfig: ClientConfig = {
   postalCode: '75006',
   googleMapsUrl:
     'https://www.google.com/maps/search/?api=1&query=3221+Skylane+Dr,+Carrollton,+TX+75006',
+  googleReviewsUrl:
+    'https://www.google.com/maps/search/?api=1&query=G-WERKZ+DETAIL+3221+Skylane+Dr+Carrollton+TX+75006',
+  walkInNote: 'Walk-ins welcome for a 10-minute light check',
   serviceAreas: [
     'Carrollton',
     'Addison',
@@ -216,12 +231,13 @@ export const clientConfig: ClientConfig = {
     'Lewisville',
     'North Dallas',
   ],
-  hoursDisplay: 'Mon–Fri: 8:00 AM – 6:00 PM · Sat: 9:00 AM – 3:00 PM · Sun: Closed',
+  hoursDisplay: 'Mon–Fri 8 AM–6 PM · Sat 9 AM–3 PM · Sun Closed',
   hoursCompact: 'Mon–Fri 8–6 · Sat 9–3 · Sun Closed',
   openingHoursSchema: ['Mo-Fr 08:00-18:00', 'Sa 09:00-15:00'],
   phoneDisplay: '(469) 237-6096',
   phoneE164: '+1-469-237-6096',
   phoneHref: 'tel:+14692376096',
+  smsHref: 'sms:+14692376096',
   email: 'gwerkzdetail@gmail.com',
   emailHref: 'mailto:gwerkzdetail@gmail.com',
   social: {
@@ -244,58 +260,61 @@ export const clientConfig: ClientConfig = {
     accreditationStamp: 'Gtechniq Crystal Serum Light',
     headline: 'Clearcoat-Safe Correction & Gtechniq Ceramic in Carrollton',
     subheadline:
-      'One hands-on workshop bay run by Erik at 3221 Skylane Dr. Air-cooled Porsches, classics, exotics, and daily drivers—measured with ultrasonic gauges before polishing begins.',
+      'One hands-on bay at 3221 Skylane Dr. Porsches, classics, exotics, and dailies, measured before polishing.',
     primaryCtaLabel: 'Book Free Paint Walkaround',
     secondaryCtaLabel: 'Call / Text',
     heroImageSrc: '/images/real-porsche-964.webp',
     heroImageAlt:
       'White custom air-cooled Porsche 911 (964) with orange Fuchs wheels inside Erik’s G-WERKZ DETAIL workshop bay in Carrollton, TX',
-    heroCaptionTitle: 'Porsche 911 (964) — In the Bay',
-    heroCaptionSub: 'Multi-Stage Correction & Gtechniq CSL · 3221 Skylane Dr',
+    heroCaptionTitle: 'Porsche 911 (964) · In My Bay',
+    heroCaptionSub: 'Correction & Gtechniq CSL · 3221 Skylane Dr',
   },
   standards: [
     {
       code: '01',
       title: 'Gtechniq Crystal Serum Light',
-      detail: 'Pro-grade multi-year SiO2 defense built for North Texas UV & bug etch.',
+      detail: 'Indoor-cured multi-year ceramic paint shield.',
     },
     {
       code: '02',
-      title: 'Measured Clearcoat Budget',
-      detail: 'Ultrasonic depth readings before polishing—never chasing unsafe burn-through.',
+      title: 'Measured Clearcoat Depth',
+      detail: 'Ultrasonic checks before polishing begins.',
     },
     {
       code: '03',
-      title: 'Classics, Exotics & Daily Drivers',
-      detail: 'From 1970 air-cooled Beetles and 964s to Huracáns and daily SUVs.',
+      title: 'Classics, Exotics & Dailies',
+      detail: '1970 Beetles, 964s, Huracáns & SUVs.',
     },
     {
       code: '04',
-      title: 'Window Tint & PPF By Quote',
-      detail: 'Bundle heat-rejecting tint or front-end impact film in one Carrollton drop-off.',
+      title: 'Window Tint & PPF',
+      detail: 'Heat film or rock-chip PPF in one visit.',
     },
   ],
+  featuredPullQuote: {
+    author: 'Heather L.',
+    meta: '5 months ago',
+    text: 'Every inch of the vehicle was meticulously cleaned and polished. Amazing paint gloss, spotless interior.',
+  },
   capabilitiesSection: {
-    eyebrow: 'Carrollton Workshop Capabilities',
-    heading: 'Quoted to Your Paint — No Fixed-Tier Guesswork',
+    eyebrow: 'Carrollton Workshop Scope',
+    heading: 'Quoted to Your Paint, Not Fixed Tiers',
     subheading:
-      'Soft single-stage classic paint and hard German ceramic clearcoat never get the same pad or price. Every vehicle starts with a walkaround assessment with Erik.',
-    addonsHeading: 'Also Handled In-House by Quote',
+      'Stop by 3221 Skylane Dr for a 10-minute light check and written quote.',
+    addonsHeading: 'Also In-House by Quote',
   },
   services: [
     {
       id: 'paint-correction',
       index: '01',
       name: 'Multi-Stage Paint Correction',
-      quoteLabel: 'Custom Quote',
-      bayTime: '1–3 Days',
+      bayTime: '1–3 Days in Bay',
+      quoteCue: 'Written Quote After Walkaround',
       summary:
-        'Controlled rotary and dual-action compounding plus fine jeweling to strip swirl marks, hard water spots, garage overspray, brush trails, and respray sanding haze while keeping healthy clearcoat intact.',
+        'Controlled polishing to remove swirls, water spots, and overspray safely.',
       bullets: [
-        'Panel-by-panel ultrasonic paint thickness inspection under 5000K lamps',
-        'Matched pad & compound combinations per paint hardness',
-        'Isopropyl alcohol oil wipe to confirm permanent defect removal',
-        'Ready for ceramic sealant, Gtechniq coating, or PPF',
+        'Ultrasonic depth check under bay inspection lights',
+        'Matched pads and panel wipe for permanent clarity',
       ],
       formValue: 'Multi-Stage Paint Correction',
     },
@@ -304,31 +323,27 @@ export const clientConfig: ClientConfig = {
       index: '02',
       name: 'Gtechniq Ceramic Coating',
       badge: 'Most Requested',
-      quoteLabel: 'Custom Quote',
-      bayTime: '2–3 Days',
+      bayTime: '2–3 Days in Bay',
+      quoteCue: 'Written Quote After Walkaround',
       summary:
-        'Chemical decon, gloss-prep machine polishing, and indoor-cured Gtechniq Crystal Serum Light shielding paint, trim, glass, and wheel faces against brutal 105°F Texas sun and road grime.',
+        'Decon, gloss polish, and indoor-cured Gtechniq Crystal Serum Light.',
       bullets: [
-        'Full foam pre-wash, iron fallout dissolution & clay bar prep',
-        'Dedicated gloss enhancement or multi-stage correction beforehand',
-        'Multi-year Gtechniq SiO2 chemical bond with tight water beading',
-        'Optional wheel-face, brake caliper, trim & windshield coating',
+        'Foam wash, iron decon, clay, and gloss polish prep',
+        'Multi-year ceramic bond; wheels, trim & glass optional',
       ],
-      formValue: 'Ceramic Coating',
+      formValue: 'Gtechniq Ceramic Coating',
     },
     {
       id: 'full-detail',
       index: '03',
       name: 'Full Interior & Exterior Detail',
-      quoteLabel: 'Custom Quote',
-      bayTime: '1 Day',
+      bayTime: '1 Day in Bay',
+      quoteCue: 'Written Quote After Walkaround',
       summary:
-        'Patient inside-and-out restoration for weekend cruisers and daily drivers—deep iron decon, steam-sanitized cabin crevices, dry satin leather conditioning, and durable hydrophobic sealant.',
+        'Inside-and-out reset for weekend builds and daily drivers.',
       bullets: [
-        'Safe snow-foam pre-wash, chemical decon & clay decontamination',
-        'Steam-sanitized carpets, vents, switches & tight seat tracks',
-        'pH-balanced leather cleaning with factory satin conditioning',
-        'Wheel-barrel scrub, crisp trim dressing & hydrophobic SiO2 topper',
+        'Safe foam hand wash, iron decon, and ceramic sealant',
+        'Steam-cleaned cabin crevices and matte leather care',
       ],
       formValue: 'Full Interior & Exterior Detail',
     },
@@ -336,179 +351,172 @@ export const clientConfig: ClientConfig = {
   addonServices: [
     {
       label: 'Window Tint',
-      note: 'UV & infrared heat rejection for DFW summers',
-      formValue: 'Window Tint',
+      note: 'Heat-rejecting film',
+      formValue: 'Window Tint or PPF',
     },
     {
-      label: 'Paint Protection Film (PPF)',
-      note: '10-mil self-healing rock-chip armor on high-impact zones',
-      formValue: 'Paint Protection Film (PPF)',
+      label: 'Paint Protection Film',
+      note: 'Self-healing chip armor',
+      formValue: 'Window Tint or PPF',
     },
     {
-      label: 'Water Spots, Overspray & Pinstripes',
-      note: 'Targeted defect rescue without repainting panels',
+      label: 'Water Spots & Overspray',
+      note: 'Targeted defect rescue',
       formValue: 'Multi-Stage Paint Correction',
     },
   ],
   micronGuide: {
-    eyebrow: 'Clearcoat Preservation Math',
+    eyebrow: 'Clearcoat Math',
     heading: '1-Stage vs. 2-Stage vs. Gtechniq Ceramic',
     subheading:
-      'Factory paint totals roughly 100–160 µm, yet the protective clearcoat on top is only 35–50 µm thick. Compare how much clear we spend at each stage.',
+      'Factory clearcoat is only 35–50 µm thick. Compare what each stage spends.',
     orangePeelNote:
-      'Erik’s honesty rule: Flattening factory orange peel requires wet-sanding 10–20 µm of clearcoat. Unless your car has a thick custom respray, we advise keeping that UV clearcoat budget on the car.',
+      'Wet-sanding factory orange peel spends 10–20 µm of clearcoat; I advise keeping that UV protection.',
     stages: [
       {
         id: 'stage-1',
         tabLabel: '1-Stage Polish',
-        headline: 'Single-Stage Gloss Enhancement',
+        headline: 'Single-Stage Gloss Polish',
         clearStartMicrons: 45,
         clearRemovedMicrons: 2,
         clearRemainingMicrons: 43,
         ceramicAddedMicrons: 0,
-        defectReduction: '55–70% swirls cleared',
+        defectReduction: '55–70%',
         bayStay: '1 Day',
-        bestFor: 'Newer vehicles, well-kept daily drivers, or prep prior to sealing.',
+        bestFor: 'Newer cars, clean dailies, or coating prep.',
         erikNote:
-          'Uses one refined foam/polish pass to clear dealer wash haze and restore metallic pop while preserving over 95% of your factory clearcoat.',
+          'One refined pass clears wash haze while keeping 95%+ of factory clearcoat.',
       },
       {
         id: 'stage-2',
         tabLabel: '2-Stage Correction',
-        headline: 'Two-Stage Compound & Jeweling Polish',
+        headline: 'Two-Stage Cut & Jewel',
         clearStartMicrons: 45,
         clearRemovedMicrons: 6,
         clearRemainingMicrons: 39,
         ceramicAddedMicrons: 0,
-        defectReduction: '85–95% defects leveled',
+        defectReduction: '85–95%',
         bayStay: '2 Days',
-        bestFor: 'Heavily swirled dark paint, etched sprinkler water spots, classics & overspray.',
+        bestFor: 'Swirled dark paint, etched water spots, and classics.',
         erikNote:
-          'Step 1 levels deeper scratches and etching; Step 2 refines out compounding haze to crisp clarity—leaving ~39 µm of healthy UV clearcoat.',
+          'Step 1 levels scratches and etching; Step 2 jewels clarity, leaving ~39 µm clear.',
       },
       {
         id: 'gtechniq-csl',
         tabLabel: 'Corrected + Gtechniq',
-        headline: 'Leveled Clearcoat + Gtechniq Crystal Serum Light',
+        headline: 'Corrected + Gtechniq CSL',
         clearStartMicrons: 45,
         clearRemovedMicrons: 5,
         clearRemainingMicrons: 40,
         ceramicAddedMicrons: 2,
-        defectReduction: '85–95% + SiO2 locked',
-        bayStay: '2–3 Days (Indoor Cure)',
-        bestFor: 'Owners keeping their Porsche, classic, or daily SUV long-term in Texas heat.',
+        defectReduction: '85–95%',
+        bayStay: '2–3 Days',
+        bestFor: 'Porsches, classics, or dailies kept in Texas sun.',
         erikNote:
-          'Once your paint is leveled clean under 5000K lights, Gtechniq CSL cross-links onto the clearcoat to resist UV oxidation, bug acids, and wash marring for years.',
+          'After bay-light leveling, Gtechniq CSL bonds atop clearcoat against UV and bugs.',
       },
     ],
   },
   inspectionBench: {
-    heading: 'Diagnosed Under 5000K Lights & Ultrasonic Gauges',
+    eyebrow: 'Diagnostic Reference · Typical Paint Inspection',
+    heading: 'How I Inspect Paint Before Polishing',
     subheading:
-      'Every Carrollton walkaround pairs swirl-lamp inspection with live panel thickness readings (118 µm shown on steel/aluminum) so Erik chooses the safest cut for your finish.',
+      'Every walkaround pairs bay inspection lights with ultrasonic depth checks.',
     swirlImage: '/images/inspect-swirl-before.webp',
     swirlAlt:
-      'Guards Red Porsche 911 hood and fender under a 5000K workshop inspection lamp displaying circular wash swirls and etched hard-water spot rings',
-    swirlCaption: '5000K DEFECT LAMP · CIRCULAR SWIRLS & MINERAL WATER ETCHING',
+      'Red Porsche 911 hood under workshop inspection lights illustrating typical circular wash swirls and etched hard-water spots',
+    swirlCaption: 'SWIRL & WATER-SPOT REFERENCE',
     gaugeImage: '/images/craft-depth-gauge.webp',
     gaugeAlt:
-      'Technician in black nitrile gloves holding a digital ultrasonic paint depth gauge reading 118 microns on a classic white Porsche 911 fender',
-    gaugeCaption: 'ULTRASONIC GAUGE · 118 µm READING',
+      'Digital ultrasonic paint depth gauge illustrating an example 118 micron reading on a white Porsche 911 fender',
+    gaugeCaption: 'EXAMPLE READING: 118 µm',
+    casesHeading: 'Common Defects I Measure',
     cases: [
       {
         id: 'swirls',
         code: '01',
         label: 'Circular Wash Swirls',
-        depthNote: '1–2 µm clearcoat depth',
-        fixNote: 'Leveled cleanly in a single refined DA polishing pass—bringing back deep gloss while preserving 95%+ of factory clearcoat.',
+        depthNote: '1–2 µm',
+        fixNote:
+          'Leveled in one refined pass while keeping over 95% of factory clearcoat.',
         recommendedService: 'Multi-Stage Paint Correction',
-        ctaLabel: 'Quote swirl removal with Erik',
+        ctaLabel: 'Quote swirl removal',
         telemetry: [
-          { label: 'Defect Depth', value: '1–2 µm', accent: 'brass' },
-          { label: 'Recommended Cut', value: '1-Stage DA Polish' },
-          { label: 'Clear Retained', value: '~43 µm (95%+)', accent: 'brass' },
-          { label: 'Suggested Seal', value: 'Gtechniq CSL', accent: 'red' },
+          { label: 'Depth', value: '1–2 µm', accent: 'brass' },
+          { label: 'Cut', value: '1-Stage Polish' },
+          { label: 'Retained', value: '~43 µm (95%+)', accent: 'brass' },
+          { label: 'Seal', value: 'Gtechniq CSL', accent: 'red' },
         ],
       },
       {
         id: 'water-spots',
         code: '02',
-        label: 'Etched Hard-Water Spots & Haze',
-        depthNote: '4–6 µm clearcoat etching',
-        fixNote: 'Needs chemical mineral strip followed by two-stage compounding and jeweling to erase baked-in sprinkler rings permanently.',
+        label: 'Etched Water Spots & Haze',
+        depthNote: '4–6 µm',
+        fixNote:
+          'Mineral decon plus two-stage compounding to erase baked-in sprinkler rings.',
         recommendedService: 'Multi-Stage Paint Correction',
-        ctaLabel: 'Quote water-spot rescue with Erik',
+        ctaLabel: 'Quote water-spot rescue',
         telemetry: [
-          { label: 'Etch Depth', value: '4–6 µm', accent: 'brass' },
-          { label: 'Recommended Cut', value: '2-Stage Cut & Jewel' },
-          { label: 'Panel Reading', value: '118 µm Verified', accent: 'brass' },
-          { label: 'Suggested Seal', value: 'Gtechniq CSL', accent: 'red' },
+          { label: 'Depth', value: '4–6 µm', accent: 'brass' },
+          { label: 'Cut', value: '2-Stage Cut' },
+          { label: 'Example', value: '118 µm', accent: 'brass' },
+          { label: 'Seal', value: 'Gtechniq CSL', accent: 'red' },
         ],
       },
     ],
   },
   buildsSection: {
-    heading: 'Real Carrollton Work & Verified Owner Reviews',
-    subheading:
-      'Client vehicles from 3221 Skylane Dr paired directly with verified North Dallas Google reviews—follow @gwerkzdetail for weekly bay updates.',
+    heading: 'Real Carrollton Builds & Google Reviews',
+    subheading: 'Real builds from 3221 Skylane Dr and local owner reviews.',
   },
   builds: [
     {
       id: 'huracan-evo',
       vehicle: 'Lamborghini Huracán EVO Spyder',
-      tag: 'Real G-WERKZ Client Build',
+      tag: 'Real Carrollton Bay Build',
       src: '/images/real-huracan-evo.webp',
-      alt: 'Racing red Lamborghini Huracán EVO Spyder freshly detailed by G-WERKZ DETAIL in Carrollton, TX',
-      scope: 'Full Studio Detail & Single-Stage Gloss Polish',
-      bayNote: 'Hand decon, trim care & swirl-free red finish ready for North Dallas sun.',
+      alt: 'Racing red Lamborghini Huracán EVO Spyder freshly detailed inside Erik’s G-WERKZ DETAIL bay in Carrollton, TX',
+      scope: 'Full Detail & Single-Stage Polish',
+      bayNote: 'Hand decon and swirl-free red finish done in my bay.',
     },
     {
-      id: 'classic-beetle',
-      vehicle: '1970 Air-Cooled Classic Cruiser',
-      tag: 'Classic Paint Rescue',
-      src: '/images/craft-classic-beetle.webp',
-      alt: 'Freshly corrected and ceramic-coated 1970 cream-ivory classic Volkswagen Beetle gleaming inside an independent Texas detailing workshop',
-      scope: 'Water-Spot Removal, Correction & Ceramic',
-      bayNote: 'Delicate vintage paint recovery & chrome brightening without thinning panel edges.',
-    },
-    {
-      id: 'porsche-macan',
-      vehicle: 'Porsche Macan — Daily Driver Protection',
-      tag: 'Daily Driver Ceramic',
-      src: '/images/craft-daily-suv.webp',
-      alt: 'Volcano Grey Porsche Macan freshly detailed and ceramic coated inside a warm-lit independent Carrollton detailing bay',
-      scope: 'Full Interior/Exterior Detail + Gtechniq',
-      bayNote: 'Built for I-35E & PGBT commutes—cuts two-bucket hand-wash time in half.',
+      id: 'porsche-964',
+      vehicle: 'Air-Cooled Porsche 911 (964)',
+      tag: 'Real Carrollton Bay Build',
+      src: '/images/real-porsche-964.webp',
+      alt: 'White air-cooled Porsche 911 (964) with orange Fuchs wheels inside Erik’s G-WERKZ DETAIL workshop in Carrollton, TX',
+      scope: 'Multi-Stage Correction & Gtechniq CSL',
+      bayNote: 'Measured every classic panel and sealed with Gtechniq CSL.',
     },
   ],
   reviews: [
     {
       author: 'Gerardo S.',
       vehicle: '1970 VW Beetle · Correction & Ceramic',
-      dateLabel: 'Verified Google Review',
+      dateLabel: '1 year ago',
       rating: 5,
-      text: 'Erik knocked it out of the park! I reached out about water spots on my 1970 Beetle on a time crunch and he got it right in. After an honest assessment he told me what my car could benefit from—zero pressure. Went with paint correction and ceramic coat and I’m truly happy with the results.',
+      text: 'Erik knocked it out of the park! I reached out about water spots on my 1970 Beetle on a time crunch and he got it right in. After an honest assessment he told me what my car could benefit from, zero pressure. Went with paint correction and ceramic coat and I’m truly happy with the results.',
     },
     {
       author: 'Heather L.',
       vehicle: 'Full Detail & Polish · Carrollton, TX',
-      dateLabel: 'Verified Google Review',
+      dateLabel: '5 months ago',
       rating: 5,
-      text: 'The attention to detail was incredible. Every inch of the vehicle was meticulously cleaned and polished—amazing paint gloss, spotless interior, and you can tell real care went into the work. Thank you for making my car look better than the day I bought it!',
+      text: 'The attention to detail was incredible. Every inch of the vehicle was meticulously cleaned and polished. Amazing paint gloss, spotless interior, and you can tell real care went into the work. Thank you for making my car look better than the day I bought it!',
     },
     {
       author: 'Juan F.',
       vehicle: 'Repeat Client · Details & Corrections',
-      dateLabel: 'Verified Google Review',
+      dateLabel: '1 year ago',
       rating: 5,
-      text: 'G-WERKZ is the place to go for high-quality details and paint corrections. Erik has been working on my cars for years, from maintenance washes to buffing out unwanted pinstripes. Always reliable, fair pricing, and top-tier quality—10/10 recommend.',
+      text: 'G-WERKZ is the place to go for high-quality details and paint corrections. Erik has been working on my cars for years, from maintenance washes to buffing out unwanted pinstripes. Always reliable, fair pricing, and top-tier quality. 10/10 recommend.',
     },
   ],
   faqSection: {
-    heading: 'Honest Answers from the Bay',
-    subheading:
-      'What Carrollton, Addison, and North Dallas drivers ask Erik before dropping off their keys.',
-    directPrompt: 'Want to talk through water spots, swirls, or tint directly?',
+    heading: 'Common Questions From My Bay',
+    subheading: 'What local drivers ask before dropping off keys.',
+    directPrompt: 'Quick paint question?',
   },
   faqCategories: [
     {
@@ -517,15 +525,15 @@ export const clientConfig: ClientConfig = {
       items: [
         {
           code: 'Q01',
-          question: 'Why does Erik inspect and polish paint before laying Gtechniq ceramic?',
+          question: 'Why inspect and polish paint before Gtechniq ceramic?',
           answer:
-            'Gtechniq Crystal Serum Light forms a hard SiO2 layer directly over the surface you prep. Even fresh dealer deliveries show rail dust and towel haze—we map your clearcoat thickness on Skylane Dr first and run either a light gloss polish or multi-stage cut so defects aren’t sealed underneath.',
+            'Gtechniq Crystal Serum Light locks in whatever sits underneath. I measure your clearcoat on Skylane Dr first and polish out swirls before sealing.',
         },
         {
           code: 'Q02',
-          question: 'Can you fix hard water spots, garage overspray, or trail pinstripes on classics?',
+          question: 'Can you fix water spots, overspray, or pinstripes on classics?',
           answer:
-            'Yes—classic single-stage paint, vintage 964s, and modern clearcoats are our bread and butter. Ultrasonic thickness checks on every panel tell us exactly how much safe margin exists before compounding out mineral etching, overspray, or brush pinstripes.',
+            'Yes. Classic single-stage paint, vintage Porsches, and modern clearcoats are my daily work. Panel depth checks show safe margin before I level defects.',
         },
       ],
     },
@@ -535,107 +543,98 @@ export const clientConfig: ClientConfig = {
       items: [
         {
           code: 'Q03',
-          question: 'How does Gtechniq Crystal Serum Light handle I-35E commutes and Texas summers?',
+          question: 'How does Gtechniq CSL handle highway miles and Texas sun?',
           answer:
-            'North Texas heat bakes lovebugs, tar, and sprinkler minerals right into exposed paint. Curing Gtechniq CSL indoors creates a chemical-resistant hydrophobic top layer across paint, exterior trim, and wheel faces that shields against UV fade and rinses clean with gentle two-bucket washes.',
+            'Texas sun bakes lovebugs and sprinkler minerals into bare paint. Indoor-cured Gtechniq CSL shields paint, trim, and wheels and rinses clean with safe hand washes.',
         },
         {
           code: 'Q04',
-          question: 'What is the curing and washing schedule after I pick up my car?',
+          question: 'How should I wash my car after ceramic pickup?',
           answer:
-            'Keep the car out of brush car washes and avoid soap for the first 7 days while the SiO2 network finishes cross-linking. After that, stick to pH-neutral hand washes with clean microfiber wash mitts—Erik hands you exact aftercare notes at pickup.',
+            'Skip brush car washes and hold off on soap for 7 days while it cures. After that, stick to safe hand washes with pH-neutral soap.',
         },
       ],
     },
     {
       id: 'shop-pricing',
-      label: 'Carrollton Drop-Off & Pricing',
+      label: 'Drop-Off & Quotes',
       items: [
         {
           code: 'Q05',
-          question: 'Why do you quote after a walkaround instead of rigid flat packages?',
+          question: 'Why quote after a walkaround instead of flat packages?',
           answer:
-            'A 1970 Beetle with etched water spots, a clean Porsche needing gloss prep, and a daily Macan needing full interior decon take completely different bay hours. A 10-minute light check at 3221 Skylane Dr (or quick text photos) ensures you only pay for work your car actually benefits from.',
+            'A classic with baked water spots and a clean daily need different bay hours. A 10-minute light check lets me quote only what you need.',
         },
         {
           code: 'Q06',
-          question: 'Where is your Carrollton shop, and can I bundle window tint or PPF?',
+          question: 'Where is your shop, and can I bundle tint or PPF?',
           answer:
-            'We are at 3221 Skylane Dr, Carrollton, TX 75006—minutes from Addison, Plano, Farmers Branch, Lewisville, and North Dallas (Mon–Fri 8 AM–6 PM, Sat 9 AM–3 PM, closed Sun). Window tint and rock-chip PPF can be quoted and scheduled in the same visit.',
+            'I am at 3221 Skylane Dr, Carrollton, TX 75006, near Addison and Plano. Walk-ins are welcome for a light check, and I bundle tint or PPF.',
         },
       ],
     },
   ],
   booking: {
-    eyebrow: 'Walkaround & Photo Assessment',
-    heading: 'Send Your Car to Erik',
-    subheading:
-      'Pick what bothers you most, share your vehicle and optional defect photos, and Erik will text or call back with honest options and Carrollton bay dates.',
-    symptomHeading: 'Not sure what your paint needs? Tap what you see:',
-    symptoms: [
+    eyebrow: 'Walkaround & Quote',
+    heading: 'Bring Your Car By or Send Details',
+    subheading: 'Send your vehicle info and I will text back with open Carrollton bay dates.',
+    formCardHeading: 'Request Your Bay Walkaround',
+    serviceSelectorLabel: 'What are we looking at?',
+    serviceChoices: [
       {
-        id: 'swirls',
-        label: 'Swirls or dull haze in sunlight',
-        recommendedService: 'Multi-Stage Paint Correction',
-        compatibleServices: ['Multi-Stage Paint Correction', 'Ceramic Coating'],
-        erikTip: 'Erik’s starting point: 1-stage or 2-stage DA correction after measuring clearcoat depth.',
+        id: 'not-sure',
+        value: 'Not Sure — Check It With Erik',
+        label: 'Not Sure — Check It With Erik',
+        note: '',
+        erikTip: 'I will inspect your paint under bay lights and write clear options.',
       },
       {
-        id: 'water-spots',
-        label: 'Water spots, overspray or pinstripes',
-        recommendedService: 'Multi-Stage Paint Correction',
-        compatibleServices: ['Multi-Stage Paint Correction'],
-        erikTip: 'Erik’s starting point: Targeted chemical decon + clearcoat-safe machine leveling.',
+        id: 'correction',
+        value: 'Multi-Stage Paint Correction',
+        label: 'Paint Correction',
+        note: '',
+        erikTip: 'Clearcoat depth check first, then a matched 1-stage or 2-stage polish.',
       },
       {
-        id: 'new-car',
-        label: 'Just bought it — protect it right',
-        recommendedService: 'Ceramic Coating',
-        compatibleServices: ['Ceramic Coating', 'Paint Protection Film (PPF)'],
-        erikTip: 'Erik’s starting point: Light dealer-haze polish + Gtechniq Crystal Serum Light (optional front PPF).',
+        id: 'ceramic',
+        value: 'Gtechniq Ceramic Coating',
+        label: 'Gtechniq Ceramic Coating',
+        note: '',
+        erikTip: 'Decon, gloss polish, and indoor-cured Gtechniq Crystal Serum Light.',
       },
       {
-        id: 'full-reset',
-        label: 'Interior & exterior deep reset',
-        recommendedService: 'Full Interior & Exterior Detail',
-        compatibleServices: ['Full Interior & Exterior Detail'],
-        erikTip: 'Erik’s starting point: Full steam-sanitized cabin, leather care, iron decon & SiO2 topper.',
+        id: 'full-detail',
+        value: 'Full Interior & Exterior Detail',
+        label: 'Full Interior & Exterior Detail',
+        note: '',
+        erikTip: 'Safe hand wash, steam-cleaned cabin crevices, leather care, and ceramic sealant.',
       },
       {
         id: 'tint-ppf',
-        label: 'Window tint or rock-chip PPF',
-        recommendedService: 'Window Tint',
-        compatibleServices: ['Window Tint', 'Paint Protection Film (PPF)'],
-        erikTip: 'Erik’s starting point: Custom Carrollton quote for heat-rejecting tint or front-end PPF.',
+        value: 'Window Tint or PPF',
+        label: 'Window Tint or PPF',
+        note: '',
+        erikTip: 'Quoted to your vehicle and easy to bundle in one Carrollton visit.',
       },
-    ],
-    serviceOptions: [
-      'Ceramic Coating',
-      'Multi-Stage Paint Correction',
-      'Full Interior & Exterior Detail',
-      'Window Tint',
-      'Paint Protection Film (PPF)',
-      'Not Sure — Check It In Person With Erik',
     ],
     founderPromiseHeading: 'Work Directly With Erik',
     founderPromiseBody:
-      'Bring your vehicle by 3221 Skylane Dr for a 10-minute inspection under bay lights, or attach photos here. We tell you plainly what your clearcoat can take and leave the decision to you.',
+      'Drop by 3221 Skylane Dr for a 10-minute light check, or text sunlight photos.',
     namePlaceholder: 'Carlos Mendez',
     contactPlaceholder: '(469) 555-0148 or email@domain.com',
-    vehiclePlaceholder: 'e.g., 1991 Porsche 964 / 2023 BMW X5 / Daily SUV',
-    notesPlaceholder:
-      'Mention paint color, swirl/water-spot concerns, desired tint/PPF, or target drop-off days...',
-    submitLabel: 'Send Walkaround Request to Erik',
+    vehiclePlaceholder: 'e.g., 1991 Porsche 964 / Daily SUV',
+    notesPlaceholder: 'Paint color, swirls or water spots, tint/PPF, or target days...',
+    submitLabel: 'Send Request to Erik',
     submittingLabel: 'Sending to Erik...',
     successTitle: 'Walkaround Request Logged',
     successBody:
-      'Erik has your vehicle details and will call or text shortly with honest recommendations and upcoming Carrollton bay openings. Need a quicker answer? Reach the bay directly at (469) 237-6096.',
+      'I have your vehicle details and will text or call back shortly with clear options and bay openings. Call or text me at (469) 237-6096.',
   },
   seo: {
-    title: 'G-WERKZ DETAIL | Paint Correction & Gtechniq Ceramic Coating — Carrollton, TX',
+    title: 'G-WERKZ DETAIL | Paint Correction & Gtechniq Ceramic in Carrollton, TX',
     description:
-      'Hands-on clearcoat-safe paint correction, Gtechniq ceramic coatings, full detailing, window tint & PPF by Erik in Carrollton, TX (3221 Skylane Dr). 5.0★ (55+ Google reviews).',
-    siteUrl: 'https://g-werkz.v2.cardetailing.hwaqar.me',
+      'Clearcoat-safe paint correction, Gtechniq ceramic coatings, full detailing, window tint & PPF by Erik in Carrollton, TX (3221 Skylane Dr). 5.0★ (55+ Google reviews).',
+    siteUrl: 'https://g-werkz.v3.cardetailing.hwaqar.me',
     ogImage: '/images/real-porsche-964.webp',
   },
 };

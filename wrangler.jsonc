@@ -1,6 +1,6 @@
 {
-  "name": "demo-cardetailing-v2",
-  "compatibility_date": "2026-12-15",
+  "name": "demo-cardetailing-v3",
+  "compatibility_date": "2026-12-16",
   "workers_dev": false,
   "preview_urls": false,
   "assets": {
@@ -8,7 +8,7 @@
   },
   "routes": [
     {
-      "pattern": "demo.v2.cardetailing.hwaqar.me",
+      "pattern": "demo.v3.cardetailing.hwaqar.me",
       "custom_domain": true
     }
   ]

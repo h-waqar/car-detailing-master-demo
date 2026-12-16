@@ -4,7 +4,7 @@ export interface NavItem {
 }
 
 export interface IntentPillar {
-  id: 'enhance' | 'protect' | 'maintain' | 'bespoke';
+  id: 'correct' | 'shield' | 'preserve' | 'tailor';
   numeral: 'I' | 'II' | 'III' | 'IV';
   name: string;
   subtitle: string;
@@ -212,22 +212,22 @@ export const clientConfig: ClientConfig = {
   navLinks: [
     { label: 'Capabilities', href: '#capabilities' },
     { label: 'PPF vs. Ceramic', href: '#protection-matrix' },
-    { label: 'Selected Work', href: '#selected-work' },
+    { label: 'Recent Commissions', href: '#selected-work' },
     { label: 'FAQ', href: '#faq' },
   ],
-  headerCtaLabel: 'Begin Your Project',
+  headerCtaLabel: 'Reserve Studio Time',
   hero: {
     locationLine: 'Burnet Rd Atelier · Austin, Texas',
     headlineLead: 'Preservation,',
     headlineItalic: 'measured in microns.',
     subheadline:
-      'Multi-stage paint correction, tucked-edge 10-mil Paint Protection Film, and Carfax-registered ceramic coatings executed inside our climate-controlled Austin studio.',
-    primaryCtaLabel: 'Begin Your Project',
+      'Measured paint correction, tucked-edge 10-mil Paint Protection Film, and Carfax-logged ceramic coatings inside our climate-controlled Austin bay.',
+    primaryCtaLabel: 'Reserve Studio Time',
     secondaryCtaLabel: 'Compare PPF vs. Ceramic',
     imageSrc: '/images/apex-hero-touring.webp',
     imageAlt:
       'Chalk silver Porsche 911 GT3 Touring photographed in natural architectural daylight inside Apex Ceramic Studio in Austin, Texas',
-    imageCaption: 'Plate 00 · Porsche 911 GT3 Touring · Chalk · Full-Front 10-mil PPF & 9H Ceramic',
+    imageCaption: 'Plate 00 · 911 GT3 Touring · Chalk · Full-Front 10-mil PPF',
     credentials: [
       'Carfax-Registered Warranties',
       'Climate-Controlled Burnet Rd Bay',
@@ -235,114 +235,114 @@ export const clientConfig: ClientConfig = {
     marques: ['Porsche', 'Rivian', 'Ferrari', 'Aston Martin', 'BMW M', 'Mercedes-AMG'],
   },
   pillarsSection: {
-    eyebrow: 'Four Disciplines of Preservation',
-    heading: 'Structured Around How You Drive and Keep the Car',
+    eyebrow: 'Four Disciplines',
+    heading: 'Built Around How You Drive',
     subheading:
-      'Every commission begins under calibrated sun-match lighting and ultrasonic depth readings—never a pre-packed wash menu.',
+      'Every build starts under 95+ CRI lighting and ultrasonic paint gauges — never a wash menu.',
   },
   pillars: [
     {
-      id: 'enhance',
+      id: 'correct',
       numeral: 'I',
-      name: 'Enhance',
-      subtitle: 'Multi-Stage Paint Correction',
-      whoFor: 'Vehicles showing dealer prep haze, rotary holograms, or years of wash swirling.',
+      name: 'Correct',
+      subtitle: 'Paint Correction',
+      whoFor: 'Dealer haze, buffer trails, or wash swirls.',
       startingRange: '$599+',
       bayStay: '1–3 Days',
       description:
-        'Controlled machine leveling that restores sharp metallic depth while keeping generous factory UV clearcoat on every panel.',
+        'Measured leveling that restores metallic clarity while preserving factory UV clearcoat.',
       briefService: 'Multi-Stage Paint Correction',
     },
     {
-      id: 'protect',
+      id: 'shield',
       numeral: 'II',
-      name: 'Protect',
+      name: 'Shield',
       subtitle: '10-mil PPF & 9H Ceramic',
-      whoFor: 'New-delivery sports cars, Rivians, and daily drivers facing highway gravel and Central Texas UV.',
+      whoFor: 'New deliveries and daily drivers facing highway gravel.',
       startingRange: '$1,250+',
       bayStay: '2–5 Days',
       description:
-        'Pattern-extended, tucked-edge self-healing urethane film paired with indoor-cured SiO2 ceramic across paint, glass, and wheels.',
-      briefService: 'PPF — Front / Track / Full',
+        'Tucked-edge self-healing urethane film paired with indoor-cured ceramic on paint, glass, and wheels.',
+      briefService: 'PPF (Front / Track / Full)',
     },
     {
-      id: 'maintain',
+      id: 'preserve',
       numeral: 'III',
-      name: 'Maintain',
-      subtitle: 'Preservation Wash & Topper',
-      whoFor: 'Existing ceramic and PPF clients keeping hydrophobic performance sharp season after season.',
+      name: 'Preserve',
+      subtitle: 'Preservation Wash',
+      whoFor: 'Coated and wrapped cars keeping hydrophobic tension sharp.',
       startingRange: '$240+',
       bayStay: '3–4 Hours',
       description:
-        'Deionized rinse, pH-neutral two-bucket hand decon, seam inspection, and annual SiO2 rejuvenation without abrasive pads.',
-      briefService: 'Maintenance / Preservation Wash',
+        'Deionized rinse, pH-neutral hand decon, seam check, and annual coating refresh.',
+      briefService: 'Preservation Wash & Care',
     },
     {
-      id: 'bespoke',
+      id: 'tailor',
       numeral: 'IV',
-      name: 'Bespoke',
-      subtitle: 'Concours & Collector Prep',
-      whoFor: 'Auction consignments, air-cooled restorations, and full-body satin stealth transformations.',
+      name: 'Tailor',
+      subtitle: 'Concours Prep',
+      whoFor: 'Auction entries, air-cooled cars, and satin stealth wraps.',
       startingRange: 'By Spec',
       bayStay: '4–7 Days',
       description:
-        'Wheel-off suspension detailing, dry-ice undercarriage consultation, custom bulk film wrapping, and documented paint-depth dossiers.',
-      briefService: 'Bespoke Concours Prep',
+        'Wheel-off suspension detailing, bulk film wrapping, and documented paint-depth dossiers.',
+      briefService: 'Tailored Concours Prep',
     },
   ],
   matrixSection: {
-    eyebrow: 'Technical Protection Architecture',
-    heading: 'PPF vs. Ceramic Coating — And Why Most Collectors Pair Both',
+    eyebrow: 'Protection Specs',
+    heading: 'PPF vs. Ceramic — Why Collectors Pair Both',
     subheading:
-      'Film absorbs physical impact; ceramic chemically shields surfaces and simplifies washing. Compare exact specs before selecting coverage.',
+      'Film stops gravel; ceramic shields chemistry and eases washing. Compare specs below.',
     rows: [
       {
-        axis: 'Layer Thickness',
-        ppf: '8–10 mil (~200–250 µm) aliphatic TPU',
-        ceramic: '1–3 µm cross-linked SiO2 glass matrix',
-        combo: '10-mil impact front + 2 µm ceramic nose-to-tail',
+        axis: 'Thickness',
+        ppf: '8–10 mil (~200–250 µm) TPU',
+        ceramic: '1–3 µm cross-linked SiO2',
+        combo: '10-mil front + 2 µm ceramic',
       },
       {
-        axis: 'Rock-Chip & Gravel Defense',
-        ppf: 'High — stops highway stone strikes & road rash',
-        ceramic: 'None against physical gravel impacts',
-        combo: 'Full front & rocker impact armor + easy cleanup',
+        axis: 'Rock Chips',
+        ppf: 'High: stops highway stones',
+        ceramic: 'None against gravel strikes',
+        combo: 'Full front & rocker shield',
       },
       {
-        axis: 'Self-Healing Swirl Recovery',
-        ppf: 'Yes — heat-activated elastomeric topcoat',
-        ceramic: 'Resists micro-marring; does not heat-heal',
-        combo: 'Heat-healing film zones + slick coated panels',
+        axis: 'Self-Healing',
+        ppf: 'Heat-activated elastomeric topcoat',
+        ceramic: 'Resists marring; no heat-heal',
+        combo: 'Self-healing film + slick paint',
       },
       {
-        axis: 'UV, Bug Acid & Chemical Bond',
-        ppf: 'Strong UV barrier; benefits from ceramic topper',
-        ceramic: 'Exceptional chemical resistance & UV deflection',
-        combo: 'Complete chemical & thermal protection in Texas sun',
+        axis: 'UV & Chemical',
+        ppf: 'Strong UV barrier',
+        ceramic: 'High chemical & UV defense',
+        combo: 'Full thermal & chemical shield',
       },
       {
-        axis: 'Documented Warranty',
-        ppf: '10-Year manufacturer + Carfax entry',
-        ceramic: '5–9 Year studio warranty + Carfax entry',
-        combo: 'Unified 10-Yr PPF + 7-Yr Ceramic documentation',
+        axis: 'Warranty',
+        ppf: '10-Yr film + Carfax',
+        ceramic: '5–9 Yr studio + Carfax',
+        combo: 'Unified 10-Yr PPF + 7-Yr Ceramic',
       },
       {
-        axis: 'Washing & Maintenance',
-        ppf: 'Standard hand wash; slight seam care',
-        ceramic: 'Rapid rinsing & tight water beading',
-        combo: 'Fastest wash cycle across wrapped & bare panels',
+        axis: 'Washing',
+        ppf: 'Hand wash with seam care',
+        ceramic: 'Fast rinsing & tight beading',
+        combo: 'Quickest wash, every panel',
       },
     ],
-    zoneHeading: 'Interactive PPF Coverage Map',
+    zoneHeading: 'PPF Coverage Map',
     zoneSubheading:
-      'Select a coverage package to inspect exact panels wrapped in tucked-edge 10-mil film and estimated Austin bay stay.',
+      'Pick a tier or tap the car diagram to inspect panels and bay stay.',
     tiers: [
       {
         id: 'partial-front',
         label: 'Partial Front',
         startingPrice: 'From $1,250',
         bayStay: '2 Days',
-        summary: 'Entry impact shield guarding the leading bumper, lower hood edge, and mirror caps.',
+        summary: 'Entry impact shield guarding the front bumper, leading hood edge, and mirrors.',
         panels: ['Front Bumper', 'Leading 24" of Hood', 'Front Fender Tips', 'Side Mirrors', 'Headlights'],
         activeZones: ['bumper', 'hood-partial', 'fenders-partial', 'mirrors'],
         briefNote: 'Partial Front PPF (From $1,250 · 2 Days)',
@@ -352,8 +352,8 @@ export const clientConfig: ClientConfig = {
         label: 'Full Front',
         startingPrice: 'From $2,150',
         bayStay: '3 Days',
-        summary: 'Zero visible mid-hood seam. Wraps the entire hood and front fenders cleanly around panel edges.',
-        panels: ['Complete Hood (Wrapped Edges)', 'Full Front Fenders', 'Front Bumper', 'Side Mirrors', 'Headlights & Fog Lamps'],
+        summary: 'Zero mid-hood seam. Wraps the entire hood and fenders around panel edges.',
+        panels: ['Complete Hood', 'Full Front Fenders', 'Front Bumper', 'Side Mirrors', 'Headlights'],
         activeZones: ['bumper', 'hood-partial', 'hood-full', 'fenders-partial', 'fenders-full', 'mirrors'],
         briefNote: 'Full Front PPF (From $2,150 · 3 Days)',
       },
@@ -362,8 +362,8 @@ export const clientConfig: ClientConfig = {
         label: 'Track Pack',
         startingPrice: 'From $2,950',
         bayStay: '3–4 Days',
-        summary: 'Built for wider rear tires and spirited Texas driving—adds rocker panels, A-pillars, and rear splash zones.',
-        panels: ['Full Front Coverage', 'Full Rocker Panels & Side Skirts', 'A-Pillars & Leading Roof Strip', 'Rear Wheel Arch Splash Zones'],
+        summary: 'Built for wide tires and spirited Texas roads, adding rockers, A-pillars, and rear splash zones.',
+        panels: ['Full Front Coverage', 'Rocker Panels & Skirts', 'A-Pillars & Leading Roof', 'Rear Wheel Splash Zones'],
         activeZones: ['bumper', 'hood-partial', 'hood-full', 'fenders-partial', 'fenders-full', 'mirrors', 'rockers', 'apillars', 'rear-splash'],
         briefNote: 'Track Pack PPF (From $2,950 · 3–4 Days)',
       },
@@ -372,55 +372,55 @@ export const clientConfig: ClientConfig = {
         label: 'Full Body / Stealth',
         startingPrice: 'From $6,400',
         bayStay: '5 Days',
-        summary: 'Total bumper-to-bumper 10-mil armor in optical gloss or velvety satin stealth across every painted surface.',
-        panels: ['Every Exterior Painted Panel', 'Doors, Roof & Rear Quarters', 'Trunk / Tailgate & Rear Bumper', 'Full Tucked Edges + Ceramic Topcoat Ready'],
+        summary: 'Complete bumper-to-bumper 10-mil armor in optical gloss or velvety satin stealth across every painted panel.',
+        panels: ['Every Painted Exterior Panel', 'Doors, Roof & Rear Quarters', 'Trunk & Rear Bumper', 'Tucked Edges + Ceramic Ready'],
         activeZones: ['bumper', 'hood-partial', 'hood-full', 'fenders-partial', 'fenders-full', 'mirrors', 'rockers', 'apillars', 'rear-splash', 'doors', 'roof', 'quarters', 'rear-bumper'],
         briefNote: 'Full Body / Stealth PPF (From $6,400 · 5 Days)',
       },
     ],
   },
   archiveSection: {
-    eyebrow: 'Selected Austin Commissions',
+    eyebrow: 'Recent Commissions',
     heading: 'Documented Panel by Panel',
     subheading:
-      'Representative protection and correction commissions completed at 4812 Burnet Rd, paired with actual paint-depth and turnaround specs.',
+      'Completed at 4812 Burnet Rd with logged paint depth and turnaround.',
     cases: [
       {
         id: 'porsche-gt3rs',
         plateNumber: 'Plate 01',
         vehicle: 'Porsche 911 GT3 RS (991)',
         finishColor: 'Jet Black → Satin Stealth PPF',
-        scope: 'Full-Body 10-mil Satin Stealth PPF + 2-Stage Prep + 7-Yr Ceramic',
+        scope: 'Full Satin Stealth PPF + 2-Stage Prep + 7-Yr Ceramic',
         depthReading: '142 → 138 µm',
         bayDays: '5 Days',
         narrative:
-          'Converting factory Jet Black into uniform satin stealth begins beneath the film. Two measured leveling passes cleared transport wash haze—leaving 138 µm of total OEM paint build intact—before wrapping every panel, louvers, and hood return in 10-mil self-healing satin urethane.',
+          'Two measured passes cleared transport haze, keeping 138 µm of OEM paint before wrapping every panel and louver in 10-mil satin film.',
         src: '/images/case-porsche-gt3rs.webp',
         alt: 'Jet Black Porsche 911 GT3 RS finished in full-body Satin Stealth PPF with yellow ceramic brake calipers photographed in golden evening light',
       },
       {
         id: 'rivian-r1t',
         plateNumber: 'Plate 02',
-        vehicle: '2024 Rivian R1T Quad-Motor',
+        vehicle: '2024 Rivian R1T',
         finishColor: 'Forest Green Metallic',
-        scope: 'Track Pack 10-mil PPF + 7-Yr Ceramic + Trim Seal',
+        scope: 'Track Pack PPF + 7-Yr Ceramic + Trim Seal',
         depthReading: '128 µm Verified',
         bayDays: '4 Days',
         narrative:
-          'Built for Central Texas gravel roads and weekend drives alike. We wrapped the full front clip, extended rocker panels, and lower wheel arches in self-healing 10-mil urethane, then sealed the Forest Green clearcoat and matte cladding in hydrophobic SiO2.',
+          'Built for Hill Country gravel. We wrapped the front clip, rockers, and lower arches in 10-mil urethane, then sealed paint and trim.',
         src: '/images/case-rivian.webp',
         alt: 'Forest Green 2024 Rivian R1T Quad-Motor with yellow brake calipers gleaming in warm golden daylight after Track Pack PPF and ceramic coating',
       },
       {
         id: 'aston-vantage',
         plateNumber: 'Plate 03',
-        vehicle: '2023 Aston Martin Vantage V8',
+        vehicle: '2023 Aston Martin Vantage',
         finishColor: 'Cobalt Blue Metallic',
-        scope: '2-Stage Jeweling Correction + Full-Front PPF + 7-Yr Ceramic',
+        scope: '2-Stage Jeweling + Full-Front PPF + 7-Yr Ceramic',
         depthReading: '154 → 149 µm',
         bayDays: '4 Days',
         narrative:
-          'Aston Martin’s sculpted aluminum clamshell magnifies even minor rotary buffer trails under direct Texas sun. Fine two-stage jeweling cleared wash haze across the bonnet and front quarters without thinning body-line edges, followed by full-front film and a 9H SiO2 seal.',
+          'Two-stage jeweling cleared rotary haze from the aluminum bonnet without thinning crease lines, followed by full-front film and ceramic.',
         src: '/images/case-aston-vantage.webp',
         alt: 'Cobalt Blue Metallic 2023 Aston Martin Vantage V8 coupe in clean twilight coastal light after two-stage paint correction and ceramic coating',
       },
@@ -430,28 +430,28 @@ export const clientConfig: ClientConfig = {
       {
         figure: 'Fig. 01',
         title: 'Hydrophobic Contact Angle',
-        caption: 'Tight uniform water beading across hood & fender seams post-cure.',
+        caption: 'Uniform beading across coated seams.',
         src: '/images/strip-beading.webp',
         alt: 'Macro daylight photo of tight uniform water beads resting across a ceramic-coated silver-grey car hood and fender seam',
       },
       {
         figure: 'Fig. 02',
         title: 'Wrapped Hood & Headlamp Seam',
-        caption: 'Extended 10-mil PPF folded around fender returns and headlamp bezels.',
+        caption: 'Tucked 10-mil film around fender edges.',
         src: '/images/strip-ppf-edge.webp',
         alt: 'Close-up of a metallic silver-blue Porsche 911 hood, fender-to-bumper seam, and headlamp bezel showing crisp gloss and tight edge finish',
       },
       {
         figure: 'Fig. 03',
         title: 'Satin Stealth & PCCB Seal',
-        caption: 'Satin-wrapped wheel arches paired with ceramic-coated center-lock wheels.',
+        caption: 'Satin arches and coated center-locks.',
         src: '/images/strip-wheel-gold.webp',
         alt: 'Close-up of a satin green Porsche GT3 RS fender arch and satin-gold center-lock forged wheel with drilled brake rotor',
       },
       {
         figure: 'Fig. 04',
         title: 'Vintage Fender & Acrylic Lens',
-        caption: 'Controlled single-stage aluminum refinement and covered headlamp clarity.',
+        caption: 'Single-stage aluminum and lens clarity.',
         src: '/images/strip-gallery-fender.webp',
         alt: 'Overhead editorial macro of a classic silver sports car fender and clear covered headlamp resting over warm limestone gallery tiles',
       },
@@ -459,9 +459,9 @@ export const clientConfig: ClientConfig = {
   },
   cinemaProof: {
     eyebrow: 'Optical Leveling Study',
-    heading: 'Corrected Clearcoat Under 95+ CRI Inspection',
+    heading: 'Corrected Clearcoat at 95+ CRI',
     subheading:
-      'Drag the hairline divider—or use arrow keys—to compare oxidized, micro-marred Riviera Blue paint before and after two-stage machine refinement without glazes or fillers.',
+      'Drag the divider or use arrow keys to compare oxidized Riviera Blue paint before and after two-stage leveling, without fillers.',
     beforeImage: '/images/cinema-swirl-before.webp',
     afterImage: '/images/cinema-swirl-after.webp',
     beforeAlt:
@@ -479,9 +479,9 @@ export const clientConfig: ClientConfig = {
   ethosSection: {
     eyebrow: 'Studio Philosophy',
     manifestoQuote:
-      'Factory paint leaves the line with transport haze. Locking it under ceramic without measuring and leveling first is a mistake we refuse to make.',
+      'Factory paint arrives with transport haze. Sealing it before measuring and leveling is a shortcut we refuse to take.',
     manifestoSub:
-      'At 4812 Burnet Rd, we take in fewer vehicles per week so every hood, fender return, and ultrasonic reading gets calm, unhurried attention.',
+      'We limit weekly Austin bay slots so every seam and thickness reading gets unhurried care.',
     quotesHeading: 'Client Notes from Austin & Westlake',
     quotes: [
       {
@@ -489,111 +489,75 @@ export const clientConfig: ClientConfig = {
         neighborhood: 'Westlake, TX',
         vehicle: '2024 Porsche 911 Carrera T',
         scope: 'Full-Front PPF + 7-Yr Ceramic',
-        text: 'They sent panel thickness readings before touching a polisher and wrapped every front-end seam completely out of sight. Even in direct noon glare, you cannot find an exposed film edge anywhere on the hood.',
+        text: 'They shared micron readings before polishing and hid every front seam. Even at noon, no film edge shows.',
       },
       {
         author: 'Nadia P.',
         neighborhood: 'Austin, TX',
         vehicle: '2024 Rivian R1S',
         scope: 'Full Satin Stealth PPF',
-        text: 'Turning Forest Green into satin stealth completely changed the character of the R1S. Trim alignment around the badges and cameras is spotless, and weekend road grime rinses clean in minutes.',
+        text: 'Satin stealth transformed the Forest Green finish. Alignment around badges and cameras is spotless, and grime rinses right off.',
       },
       {
         author: 'Kenji S.',
         neighborhood: 'Lakeway, TX',
         vehicle: '2023 Aston Martin Vantage',
         scope: '2-Stage Jeweling + Ceramic',
-        text: 'British Racing Green shows every wash mark—previous detailing had hazed the entire clamshell. Two careful stages restored sharp reflection depth without thinning the clearcoat, and the pickup walkaround was completely transparent.',
+        text: 'Previous washes hazed the aluminum clamshell. Two careful stages restored deep clarity without thinning clearcoat, with a transparent handoff.',
       },
     ],
   },
   faqSection: {
     eyebrow: 'Concierge Reference',
-    heading: 'Film Longevity, Clearcoat Safety & Burnet Rd Drop-Off',
+    heading: 'Film, Clearcoat & Austin Drop-Off',
     subheading:
-      'Select a topic below for straightforward specifications on film longevity, curing schedules, and Austin studio drop-off.',
+      'Direct answers on wrapped seams, paint safety, and scheduling.',
     categories: [
       {
         id: 'ppf-film',
         label: 'PPF & Film',
         items: [
           {
-            question: 'Are your PPF edges visible, or do you wrap around panels?',
+            question: 'Do you wrap PPF around panel edges?',
             answer:
-              'We extend digital templates wherever panel geometry permits so film wraps cleanly around hoods, fenders, and doors. High-stress seams are post-heated and allowed to settle overnight inside our bay before delivery.',
+              'We extend digital patterns to tuck film around hoods, fenders, and doors wherever geometry allows. High-stress seams are post-heated and rest overnight before delivery.',
           },
           {
-            question: 'Will clear PPF yellow under Central Texas UV exposure?',
+            question: 'Will clear or satin PPF yellow in Texas sun?',
             answer:
-              'Modern 10-mil aliphatic TPU films feature UV-stabilized topcoats engineered specifically to resist yellowing and cracking, backed by a 10-year manufacturer warranty logged to your VIN.',
-          },
-          {
-            question: 'Can Satin Stealth PPF be installed over gloss factory paint?',
-            answer:
-              'Yes. Full-body Stealth PPF converts any factory gloss color into a uniform satin sheen while providing the exact same 10-mil self-healing rock-chip protection as gloss film.',
+              'Modern 10-mil aliphatic urethane uses UV-stabilized topcoats that resist yellowing and convert gloss paint to satin stealth, backed by a 10-year VIN-logged warranty.',
           },
         ],
       },
       {
-        id: 'ceramic-coating',
-        label: 'Ceramic Coating',
+        id: 'ceramic-correction',
+        label: 'Ceramic & Correction',
         items: [
           {
-            question: 'How long do your 9H SiO2 coatings actually last in Austin?',
+            question: 'Why polish a new car before ceramic coating?',
             answer:
-              'Our studio-grade multi-layer coatings are warrantied for 5 to 9 years and registered with Carfax. Longevity depends on gentle hand maintenance—skipping automatic spinning-brush tunnels preserves hydrophobic tension for years.',
+              'Transport glue, rail dust, and dealer washes leave micro-haze on new clearcoat. A single measured polish clears that veil before ceramic seals it.',
           },
           {
-            question: 'Should ceramic coating go on top of new Paint Protection Film?',
+            question: 'How do you keep factory clearcoat safe?',
             answer:
-              'Yes. Applying a PPF-formulated SiO2 coating over film dramatically cuts bug staining, tree-sap etching, and water spotting while keeping both wrapped and painted panels matching in gloss and slickness.',
-          },
-          {
-            question: 'Do you coat wheels, brake calipers, and interior leather too?',
-            answer:
-              'We offer high-temperature ceramic for wheel faces, full wheel-off barrel and caliper packages, hydrophobic windshield glass coatings, and dye-transfer-resistant matte leather sealants.',
-          },
-        ],
-      },
-      {
-        id: 'paint-correction',
-        label: 'Paint Correction',
-        items: [
-          {
-            question: 'Why does a brand-new car still need polishing before coating?',
-            answer:
-              'Transport wrap adhesive, rail dust, and dealership prep washes almost always leave micro-haze on new clearcoat. A dedicated single-stage refinement clears that veil before ceramic locks the surface in place.',
-          },
-          {
-            question: 'How do you make sure paint correction doesn’t remove too much clearcoat?',
-            answer:
-              'We measure every panel with calibrated ultrasonic thickness gauges before polishing and again after test spots. If a deep scratch sits too close to the basecoat, we advise improving it safely rather than risking clearcoat failure.',
-          },
-          {
-            question: 'What is the difference between 1-stage and 2-stage paint correction?',
-            answer:
-              'A 1-stage gloss refinement clears light wash haze (~60–70% defect reduction) in a single polished pass. Two-stage correction pairs a dedicated cutting pass with a fine jeweling pass to eliminate 85–95% of deeper swirls and oxidation.',
+              'We take ultrasonic depth readings before polishing and after test spots. If a deep scratch sits near basecoat, we refine it safely instead of cutting too far.',
           },
         ],
       },
       {
         id: 'austin-dropoff',
-        label: 'Austin Drop-Off & Care',
+        label: 'Austin Studio & Care',
         items: [
           {
-            question: 'Where is your Austin studio and how long will you keep my vehicle?',
+            question: 'Can my car ship straight from the dealer?',
             answer:
-              'Our climate-controlled studio is located at 4812 Burnet Rd, Suite 104, Austin, TX 78756 (Mon–Fri 8 AM–6 PM, Sat 9 AM–3 PM). Ceramic projects typically require 2–3 days; full-front or full-body PPF projects run 3–5 days.',
+              'Yes. Many Austin and Westlake owners send enclosed transport straight to Burnet Rd so film and coating go on before highway miles.',
           },
           {
-            question: 'Can my new vehicle be transported directly from the dealership?',
+            question: 'What is the turnaround and curing schedule?',
             answer:
-              'Yes—many Westlake and Austin clients schedule enclosed carrier delivery straight to Burnet Rd so the car is wrapped and coated before accumulating its first highway miles.',
-          },
-          {
-            question: 'What is the post-pickup curing and washing protocol?',
-            answer:
-              'Keep the vehicle dry if possible for 48 hours and avoid soap washes for 7 full days while SiO2 cross-links and PPF edges finish settling. We include a printed care card and complimentary 2-week edge check with every PPF build.',
+              'Ceramic takes 2–3 days; PPF runs 3–5 days. Keep paint dry for 48 hours and avoid soap for 7 days; every PPF build includes a 2-week edge check.',
           },
         ],
       },
@@ -601,36 +565,36 @@ export const clientConfig: ClientConfig = {
   },
   briefForm: {
     eyebrow: 'Studio Consultation Brief',
-    heading: 'Tell Us About Your Car',
+    heading: 'Share Your Vehicle',
     subheading:
-      'Share your vehicle, delivery timeline, and protection goals. Our Burnet Rd team replies within one business day with itemized scope options and bay availability.',
+      'Share your car and goals. Our Austin desk replies within one business day with scope and bay dates.',
     ownershipOptions: ['Taking Delivery Soon', 'Current Daily / Weekend', 'Collector / Concours'],
     serviceOptions: [
-      'PPF — Front / Track / Full',
+      'PPF (Front / Track / Full)',
       '9H Ceramic Coating',
       'Multi-Stage Paint Correction',
-      'Maintenance / Preservation Wash',
-      'Bespoke Concours Prep',
+      'Preservation Wash & Care',
+      'Tailored Concours Prep',
     ],
     channelOptions: ['Text', 'Call', 'Email'],
     defaultOwnership: 'Taking Delivery Soon',
-    defaultServices: ['PPF — Front / Track / Full', '9H Ceramic Coating'],
+    defaultServices: ['PPF (Front / Track / Full)', '9H Ceramic Coating'],
     defaultChannel: 'Text',
     namePlaceholder: 'Lauren Caldwell',
     vehiclePlaceholder: 'e.g., 2025 Porsche 911 GT3 / Rivian R1S / Ferrari 296',
     notesPlaceholder:
-      'Mention paint color, desired PPF coverage (Full Front / Track / Stealth), delivery date, or specific swirl concerns...',
+      'Mention paint color, desired PPF coverage (Full Front / Track / Stealth), delivery date, or swirl concerns...',
     submitLabel: 'Submit Consultation Brief',
-    submittingLabel: 'Preparing Dossier...',
-    successTitle: 'Consultation Dossier Logged',
+    submittingLabel: 'Submitting Brief...',
+    successTitle: 'Consultation Brief Logged',
     successBody:
-      'Your vehicle brief has been received by our Austin studio desk. Expect a direct response via your preferred channel with recommended scope, bay days, and Burnet Rd openings—or call us directly at (512) 555-0194.',
+      'Your vehicle brief has been received by our Austin studio desk. Expect a direct reply via your chosen channel with scope options and Burnet Rd openings, or call (512) 555-0194.',
   },
   seo: {
-    title: 'Apex Ceramic Studio | Paint Protection Film, Ceramic Coating & Correction — Austin, TX',
+    title: 'Apex Ceramic Studio | Paint Protection Film, Ceramic Coating & Correction | Austin, TX',
     description:
-      '10-mil tucked-edge Paint Protection Film (PPF), Carfax-registered 9H ceramic coatings, and measured multi-stage paint correction at 4812 Burnet Rd, Austin, TX. 4.9★ (148 reviews).',
-    siteUrl: 'https://demo.v2.cardetailing.hwaqar.me',
+      '10-mil tucked-edge Paint Protection Film (PPF), Carfax-registered ceramic coatings, and measured multi-stage paint correction at 4812 Burnet Rd, Austin, TX. 4.9★ (148 reviews).',
+    siteUrl: 'https://demo.v3.cardetailing.hwaqar.me',
     ogImage: '/images/apex-hero-touring.webp',
   },
 };

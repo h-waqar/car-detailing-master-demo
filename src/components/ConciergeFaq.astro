@@ -16,12 +16,12 @@ const faq = c.faqSection;
       >
         {faq.heading}
       </h2>
-      <p class="mt-3 text-base leading-relaxed text-muted">
+      <p class="mt-3 max-w-[65ch] text-base leading-relaxed text-muted">
         {faq.subheading}
       </p>
     </div>
 
-    {/* 4-Category Tab Bar */}
+    {/* 3-Category Tab Bar */}
     <div
       role="tablist"
       aria-label="Concierge FAQ categories"
@@ -71,7 +71,7 @@ const faq = c.faqSection;
                 <h3 class="font-display text-xl font-medium leading-snug text-ink sm:text-[22px]">
                   {item.question}
                 </h3>
-                <p class="mt-2.5 text-sm leading-[1.75] text-muted sm:text-[15px]">
+                <p class="mt-2.5 max-w-[65ch] text-sm leading-[1.75] text-muted sm:text-[15px]">
                   {item.answer}
                 </p>
               </div>

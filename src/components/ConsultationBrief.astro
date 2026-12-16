@@ -35,7 +35,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       >
         {bf.heading}
       </h2>
-      <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+      <p class="mx-auto mt-3 max-w-[65ch] text-sm leading-relaxed text-muted sm:text-base">
         {bf.subheading}
       </p>
     </div>
@@ -51,7 +51,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         class="space-y-7"
       >
         <input type="hidden" name="access_key" value={c.web3formsKey} />
-        <input type="hidden" name="subject" value={`New Consultation Brief — ${c.businessName}`} />
+        <input type="hidden" name="subject" value={`New Consultation Brief | ${c.businessName}`} />
         <input type="hidden" name="ownership_status" value={bf.defaultOwnership} data-brief-ownership-input />
         <input type="hidden" name="services" value={bf.defaultServices.join(', ')} data-brief-services-input />
         <input type="hidden" name="preferred_channel" value={bf.defaultChannel} data-brief-channel-input />
@@ -62,16 +62,22 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         </p>
 
         {/* 1. Ownership Timing Selector */}
-        <fieldset>
-          <legend class={labelCls}>Ownership Status</legend>
-          <div class="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div>
+          <span id="apex-ownership-label" class={labelCls}>Ownership Status</span>
+          <div
+            role="radiogroup"
+            aria-labelledby="apex-ownership-label"
+            class="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-3"
+          >
             {bf.ownershipOptions.map((opt) => {
               const active = opt === bf.defaultOwnership;
               return (
                 <button
                   type="button"
+                  role="radio"
+                  aria-checked={active ? 'true' : 'false'}
+                  tabindex={active ? 0 : -1}
                   data-ownership-btn={opt}
-                  aria-pressed={active ? 'true' : 'false'}
                   class:list={[
                     'min-h-[44px] cursor-pointer border px-3.5 py-2.5 text-center text-xs font-medium transition-colors',
                     active
@@ -84,11 +90,11 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
               );
             })}
           </div>
-        </fieldset>
+        </div>
 
         {/* 2. Protection & Restoration Scope Checkboxes */}
         <fieldset>
-          <legend class={labelCls}>Services of Interest (Select One or More)</legend>
+          <legend class={labelCls}>Services of Interest</legend>
           <div class="mt-1.5 flex flex-wrap gap-2">
             {bf.serviceOptions.map((svc) => {
               const active = bf.defaultServices.includes(svc);
@@ -166,16 +172,22 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
               />
             </div>
 
-            <fieldset>
-              <legend class={labelCls}>Preferred Contact Channel</legend>
-              <div class="grid grid-cols-3 gap-px border border-control-edge bg-control-edge">
+            <div>
+              <span id="apex-channel-label" class={labelCls}>Preferred Contact Channel</span>
+              <div
+                role="radiogroup"
+                aria-labelledby="apex-channel-label"
+                class="grid grid-cols-3 gap-px border border-control-edge bg-control-edge"
+              >
                 {bf.channelOptions.map((ch) => {
                   const active = ch === bf.defaultChannel;
                   return (
                     <button
                       type="button"
+                      role="radio"
+                      aria-checked={active ? 'true' : 'false'}
+                      tabindex={active ? 0 : -1}
                       data-channel-btn={ch}
-                      aria-pressed={active ? 'true' : 'false'}
                       class:list={[
                         'min-h-[46px] cursor-pointer text-xs font-medium transition-colors focus-visible:outline-offset-[-2px]',
                         active
@@ -188,7 +200,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   );
                 })}
               </div>
-            </fieldset>
+            </div>
 
             <div class="sm:col-span-2">
               <label for="apex-contact" data-contact-label class={labelCls}>
@@ -208,40 +220,9 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
           </div>
         </div>
 
-        {/* 4. Optional Reference Photo Dropzone */}
+        {/* 4. Project Notes */}
         <div>
-          <span id="apex-photos-heading" class={labelCls}>
-            Reference or Paint Condition Photos (Optional · Up to 4)
-          </span>
-          <label
-            for="apex-photos"
-            data-apex-dropzone
-            class="flex min-h-[104px] cursor-pointer flex-col items-center justify-center border border-dashed border-control-edge bg-limestone/60 px-4 py-5 text-center transition-colors hover:border-oxblood focus-within:border-oxblood focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-oxblood"
-          >
-            <span data-apex-photo-cta class="text-sm font-medium text-ink">
-              Tap or drop delivery photos, paint swirls, or finish references
-            </span>
-            <span id="apex-photos-hint" class="mt-1 font-mono text-[11px] text-muted">
-              Up to 4 JPG/PNG/WebP photos · 10 MB max each · Local preview or text to {c.phoneDisplay}
-            </span>
-            <input
-              id="apex-photos"
-              type="file"
-              accept="image/*"
-              multiple
-              aria-labelledby="apex-photos-heading"
-              aria-describedby="apex-photos-hint"
-              data-apex-photo-input
-              class="sr-only"
-            />
-          </label>
-          <p data-apex-photo-status aria-live="polite" class="font-mono text-[11px] text-muted"></p>
-          <div data-apex-photo-grid class="mt-3 hidden grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
-        </div>
-
-        {/* 5. Project Notes */}
-        <div>
-          <label for="apex-notes" class={labelCls}>Project Notes &amp; Target Dates (Optional)</label>
+          <label for="apex-notes" class={labelCls}>Project Notes (Optional)</label>
           <textarea
             id="apex-notes"
             name="notes"
@@ -249,12 +230,15 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
             placeholder={bf.notesPlaceholder}
             class={inputCls}
           ></textarea>
+          <p class="mt-2 font-mono text-[11px] text-muted">
+            Need to share delivery or paint photos? Reply to our confirmation text or email after submitting.
+          </p>
         </div>
 
         {/* Submit Row */}
         <div class="flex flex-col gap-4 border-t border-hairline pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p class="font-mono text-[11px] text-muted">
-            {c.address} · {c.hoursCompact}
+            {c.streetAddress}, {c.city} · {c.hoursCompact}
           </p>
 
           <button
@@ -271,7 +255,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       {/* Screen-Reader Receipt Announcement */}
       <div class="sr-only" aria-live="polite" data-apex-submit-live></div>
 
-      {/* Editorial Confirmation Dossier */}
+      {/* Editorial Confirmation Receipt */}
       <div
         data-apex-success
         tabindex="-1"
@@ -280,14 +264,14 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       >
         <div class="flex flex-wrap items-center gap-2.5">
           <span
-            data-apex-dossier-id
+            data-apex-brief-id
             class="border border-oxblood bg-oxblood-tint px-3 py-1 font-mono text-xs font-medium text-oxblood tabular-nums"
           >
             #APX-2026-000000
           </span>
           {isPreviewMode && (
             <span class="border border-hairline bg-limestone px-3 py-1 font-mono text-xs text-muted">
-              Interactive Preview Mode
+              Studio Demo · Sample Inquiry
             </span>
           )}
         </div>
@@ -296,7 +280,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
           <h3 id="apex-success-heading" class="font-display text-3xl font-medium text-ink">
             {bf.successTitle}
           </h3>
-          <p class="mt-2 text-sm leading-relaxed text-muted">
+          <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted">
             {bf.successBody}
           </p>
         </div>
@@ -304,23 +288,19 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         <dl class="divide-y divide-hairline border border-hairline bg-limestone/60 font-mono text-xs">
           <div class="flex items-start justify-between gap-4 px-4 py-3">
             <dt class="shrink-0 uppercase tracking-[0.08em] text-muted">Vehicle</dt>
-            <dd data-apex-rec-vehicle class="min-w-0 break-words text-right font-medium text-ink">—</dd>
+            <dd data-apex-rec-vehicle class="min-w-0 break-words text-right font-medium text-ink">-</dd>
           </div>
           <div class="flex items-start justify-between gap-4 px-4 py-3">
             <dt class="shrink-0 uppercase tracking-[0.08em] text-muted">Ownership</dt>
-            <dd data-apex-rec-ownership class="min-w-0 break-words text-right font-medium text-ink">—</dd>
+            <dd data-apex-rec-ownership class="min-w-0 break-words text-right font-medium text-ink">-</dd>
           </div>
           <div class="flex items-start justify-between gap-4 px-4 py-3">
             <dt class="shrink-0 uppercase tracking-[0.08em] text-muted">Scope</dt>
-            <dd data-apex-rec-services class="min-w-0 break-words text-right font-medium text-oxblood">—</dd>
+            <dd data-apex-rec-services class="min-w-0 break-words text-right font-medium text-oxblood">-</dd>
           </div>
           <div class="flex items-start justify-between gap-4 px-4 py-3">
             <dt class="shrink-0 uppercase tracking-[0.08em] text-muted">Reply Via</dt>
-            <dd data-apex-rec-channel class="min-w-0 break-words text-right font-medium text-ink">—</dd>
-          </div>
-          <div class="flex items-start justify-between gap-4 px-4 py-3">
-            <dt class="shrink-0 uppercase tracking-[0.08em] text-muted">Photos Previewed</dt>
-            <dd data-apex-rec-photos class="min-w-0 break-words text-right font-medium text-ink tabular-nums">0</dd>
+            <dd data-apex-rec-channel class="min-w-0 break-words text-right font-medium text-ink">-</dd>
           </div>
         </dl>
 
@@ -363,7 +343,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         phoneDisplay: '(512) 555-0194',
         isPreviewMode: true,
         defaultOwnership: 'Taking Delivery Soon',
-        defaultServices: ['PPF — Front / Track / Full', '9H Ceramic Coating'],
+        defaultServices: ['PPF (Front / Track / Full)', '9H Ceramic Coating'],
         defaultChannel: 'Text',
       };
 
@@ -388,24 +368,15 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const contactInput = document.getElementById('apex-contact') as HTMLInputElement | null;
   const notesInput = document.getElementById('apex-notes') as HTMLTextAreaElement | null;
 
-  const photoInput = document.querySelector<HTMLInputElement>('[data-apex-photo-input]');
-  const photoDropzone = document.querySelector<HTMLElement>('[data-apex-dropzone]');
-  const photoCta = document.querySelector<HTMLElement>('[data-apex-photo-cta]');
-  const photoStatus = document.querySelector<HTMLElement>('[data-apex-photo-status]');
-  const photoGrid = document.querySelector<HTMLElement>('[data-apex-photo-grid]');
-
   const STRICT_EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
   const STRICT_PHONE_RE = /^\+?(?:\(\d{2,4}\)|\d)(?:[\s.-]?(?:\(\d{2,4}\)|\d))*$/;
-  const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
   const ERROR_BOX_CLASSES = ['mb-5', 'border', 'border-oxblood', 'bg-oxblood-tint', 'p-3.5'];
-  const DRAG_ACTIVE_CLASSES = ['border-oxblood', 'bg-oxblood-tint/40'];
 
   let selectedServices = new Set<string>(meta.defaultServices);
   let activeChannel: 'Text' | 'Call' | 'Email' = meta.defaultChannel;
   let erroredField: HTMLInputElement | null = null;
   let focusTimer: number | null = null;
   let errorTimerId: number | null = null;
-  let attachedPhotos: { name: string; url: string }[] = [];
 
   const isValidEmail = (raw: string): boolean => {
     const val = raw.trim();
@@ -493,10 +464,11 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     }
   };
 
-  const setOwnership = (val: string) => {
+  const setOwnership = (val: string, focusSelected = false) => {
     ownershipBtns.forEach((btn) => {
       const active = btn.dataset.ownershipBtn === val;
-      btn.setAttribute('aria-pressed', String(active));
+      btn.setAttribute('aria-checked', String(active));
+      btn.tabIndex = active ? 0 : -1;
       btn.classList.toggle('border-oxblood', active);
       btn.classList.toggle('bg-oxblood-tint', active);
       btn.classList.toggle('text-oxblood', active);
@@ -504,6 +476,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       btn.classList.toggle('bg-gallery', !active);
       btn.classList.toggle('text-ink', !active);
       btn.classList.toggle('hover:border-ink', !active);
+      if (active && focusSelected) btn.focus();
     });
     if (ownershipInput) ownershipInput.value = val;
   };
@@ -539,17 +512,19 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     if (servicesInput) servicesInput.value = Array.from(selectedServices).join(', ');
   };
 
-  const setChannel = (ch: 'Text' | 'Call' | 'Email') => {
+  const setChannel = (ch: 'Text' | 'Call' | 'Email', focusSelected = false) => {
     activeChannel = ch;
     channelBtns.forEach((btn) => {
       const active = btn.dataset.channelBtn === ch;
-      btn.setAttribute('aria-pressed', String(active));
+      btn.setAttribute('aria-checked', String(active));
+      btn.tabIndex = active ? 0 : -1;
       btn.classList.toggle('bg-oxblood', active);
       btn.classList.toggle('text-white', active);
       btn.classList.toggle('focus-on-oxblood', active);
       btn.classList.toggle('bg-gallery', !active);
       btn.classList.toggle('text-ink', !active);
       btn.classList.toggle('hover:bg-limestone', !active);
+      if (active && focusSelected) btn.focus();
     });
     if (channelInput) channelInput.value = ch;
     if (contactLabel) {
@@ -576,9 +551,21 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     }
   };
 
-  ownershipBtns.forEach((btn) => {
+  ownershipBtns.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
       if (btn.dataset.ownershipBtn) setOwnership(btn.dataset.ownershipBtn);
+    });
+    btn.addEventListener('keydown', (e) => {
+      let nextIdx: number | null = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % ownershipBtns.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + ownershipBtns.length) % ownershipBtns.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = ownershipBtns.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        const nextVal = ownershipBtns[nextIdx]?.dataset.ownershipBtn;
+        if (nextVal) setOwnership(nextVal, true);
+      }
     });
   });
 
@@ -601,165 +588,23 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     });
   });
 
-  channelBtns.forEach((btn) => {
+  channelBtns.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
       const ch = btn.dataset.channelBtn as 'Text' | 'Call' | 'Email' | undefined;
       if (ch) setChannel(ch);
     });
-  });
-
-  // Photo Dropzone + Preview Grid
-  const revokeAllPhotos = () => {
-    attachedPhotos.forEach((p) => URL.revokeObjectURL(p.url));
-    attachedPhotos = [];
-  };
-
-  const setPhotoStatus = (msg: string) => {
-    if (!photoStatus) return;
-    photoStatus.textContent = msg;
-    photoStatus.classList.toggle('mt-2', Boolean(msg));
-  };
-
-  const renderPhotos = (focusIdx?: number, statusNote?: string) => {
-    if (!photoGrid) return;
-    photoGrid.innerHTML = '';
-    photoGrid.classList.toggle('hidden', attachedPhotos.length === 0);
-    photoGrid.classList.toggle('grid', attachedPhotos.length > 0);
-
-    const atLimit = attachedPhotos.length >= 4;
-    if (photoInput) photoInput.disabled = atLimit;
-    photoDropzone?.classList.toggle('bg-stone-tint/60', atLimit);
-    photoDropzone?.classList.toggle('bg-limestone/60', !atLimit);
-    photoDropzone?.classList.toggle('cursor-not-allowed', atLimit);
-    photoDropzone?.classList.toggle('cursor-pointer', !atLimit);
-    photoDropzone?.classList.toggle('hover:border-oxblood', !atLimit);
-    if (photoCta) {
-      photoCta.textContent = atLimit
-        ? 'Maximum 4 reference photos attached'
-        : 'Tap or drop delivery photos, paint swirls, or finish references';
-    }
-
-    const rmButtons: HTMLButtonElement[] = [];
-    attachedPhotos.forEach((item, index) => {
-      const fig = document.createElement('figure');
-      fig.className = 'relative overflow-hidden border border-hairline bg-limestone';
-
-      const img = document.createElement('img');
-      img.src = item.url;
-      img.alt = `Uploaded reference preview ${index + 1}`;
-      img.className = 'aspect-[4/3] h-full w-full object-cover';
-      img.addEventListener('error', () => {
-        const fallback = document.createElement('div');
-        fallback.className =
-          'flex aspect-[4/3] w-full items-center justify-center bg-limestone p-2 text-center font-mono text-[10px] text-muted break-all';
-        fallback.textContent = item.name || `Image ${index + 1}`;
-        img.replaceWith(fallback);
-      });
-
-      const rmBtn = document.createElement('button');
-      rmBtn.type = 'button';
-      rmBtn.setAttribute('aria-label', `Remove photo ${item.name}`);
-      rmBtn.className =
-        'group absolute top-0 right-0 flex h-11 w-11 cursor-pointer items-start justify-end p-1.5 focus-visible:outline-offset-[-2px]';
-      const glyph = document.createElement('span');
-      glyph.setAttribute('aria-hidden', 'true');
-      glyph.textContent = '×';
-      glyph.className =
-        'flex h-7 w-7 items-center justify-center border border-control-edge bg-gallery/95 font-mono text-sm font-medium text-ink transition-colors group-hover:border-oxblood group-hover:bg-oxblood group-hover:text-white';
-      rmBtn.appendChild(glyph);
-      rmBtn.addEventListener('click', () => {
-        URL.revokeObjectURL(item.url);
-        attachedPhotos = attachedPhotos.filter((_, i) => i !== index);
-        const countMsg =
-          attachedPhotos.length > 0
-            ? `${attachedPhotos.length} of 4 reference photo${attachedPhotos.length === 1 ? '' : 's'} attached.`
-            : 'All reference photos removed.';
-        renderPhotos(index, countMsg);
-      });
-
-      rmButtons.push(rmBtn);
-      fig.appendChild(img);
-      fig.appendChild(rmBtn);
-      photoGrid.appendChild(fig);
-    });
-
-    if (typeof statusNote === 'string') setPhotoStatus(statusNote);
-
-    if (typeof focusIdx === 'number') {
-      if (rmButtons.length > 0) {
-        rmButtons[Math.min(focusIdx, rmButtons.length - 1)]?.focus();
-      } else {
-        photoInput?.focus();
-      }
-    }
-  };
-
-  const addPhotoFiles = (fileList: FileList | File[] | null | undefined) => {
-    const incoming = Array.from(fileList || []);
-    if (incoming.length === 0) return;
-
-    const remaining = Math.max(0, 4 - attachedPhotos.length);
-    if (remaining === 0) {
-      setPhotoStatus('Maximum 4 reference photos already attached.');
-      return;
-    }
-
-    const imageFiles = incoming.filter((f) => f.type.startsWith('image/'));
-    const skippedNonImage = incoming.length - imageFiles.length;
-    const withinSize = imageFiles.filter((f) => f.size <= MAX_PHOTO_BYTES);
-    const skippedOversized = imageFiles.length - withinSize.length;
-    const accepted = withinSize.slice(0, remaining);
-    const skippedOverLimit = Math.max(0, withinSize.length - accepted.length);
-
-    accepted.forEach((f) => {
-      attachedPhotos.push({ name: f.name, url: URL.createObjectURL(f) });
-    });
-
-    const parts: string[] = [];
-    if (accepted.length > 0) {
-      parts.push(`${attachedPhotos.length} of 4 reference photo${attachedPhotos.length === 1 ? '' : 's'} attached.`);
-    }
-    if (skippedNonImage > 0) {
-      parts.push(`Skipped ${skippedNonImage} non-image file${skippedNonImage === 1 ? '' : 's'}.`);
-    }
-    if (skippedOversized > 0) {
-      parts.push(`Skipped ${skippedOversized} file${skippedOversized === 1 ? '' : 's'} over 10 MB.`);
-    }
-    if (skippedOverLimit > 0) {
-      parts.push('4-photo cap reached.');
-    }
-
-    renderPhotos(undefined, parts.join(' '));
-  };
-
-  photoInput?.addEventListener('change', () => {
-    addPhotoFiles(photoInput.files);
-    photoInput.value = '';
-  });
-
-  if (photoDropzone) {
-    photoDropzone.addEventListener('dragenter', (e) => {
-      e.preventDefault();
-      if (attachedPhotos.length < 4) photoDropzone.classList.add(...DRAG_ACTIVE_CLASSES);
-    });
-    photoDropzone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      if (attachedPhotos.length < 4) photoDropzone.classList.add(...DRAG_ACTIVE_CLASSES);
-    });
-    photoDropzone.addEventListener('dragleave', (e) => {
-      if (!photoDropzone.contains(e.relatedTarget as Node | null)) {
-        photoDropzone.classList.remove(...DRAG_ACTIVE_CLASSES);
+    btn.addEventListener('keydown', (e) => {
+      let nextIdx: number | null = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % channelBtns.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + channelBtns.length) % channelBtns.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = channelBtns.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        const nextCh = channelBtns[nextIdx]?.dataset.channelBtn as 'Text' | 'Call' | 'Email' | undefined;
+        if (nextCh) setChannel(nextCh, true);
       }
     });
-    photoDropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      photoDropzone.classList.remove(...DRAG_ACTIVE_CLASSES);
-      addPhotoFiles(e.dataTransfer?.files);
-    });
-  }
-
-  window.addEventListener('pagehide', (e) => {
-    if (!e.persisted) revokeAllPhotos();
   });
 
   const resetFormState = () => {
@@ -774,8 +619,6 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     selectedServices = new Set(meta.defaultServices);
     syncServicesUI();
     setChannel(meta.defaultChannel);
-    revokeAllPhotos();
-    renderPhotos(undefined, '');
     if (submitLive) submitLive.textContent = '';
     successBox?.classList.add('hidden');
     form?.classList.remove('hidden');
@@ -818,7 +661,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
   if (form && successBox && errBox && submitBtn && submitLabel) {
     const defaultLabel = form.dataset.submitLabel || 'Submit Consultation Brief';
-    const loadingLabel = form.dataset.submittingLabel || 'Preparing Dossier...';
+    const loadingLabel = form.dataset.submittingLabel || 'Submitting Brief...';
     const isPreview = form.dataset.previewMode === 'true' || meta.isPreviewMode;
     const requiredFields = Array.from(form.querySelectorAll<HTMLInputElement>('[required]'));
 
@@ -833,7 +676,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       });
     });
 
-    const generateDossierId = () => {
+    const generateBriefId = () => {
       const year = new Date().getFullYear();
       const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
       const bytes = new Uint8Array(6);
@@ -849,23 +692,22 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     };
 
     const showReceipt = (payload: Record<string, string>) => {
-      const dossierId = generateDossierId();
+      const briefId = generateBriefId();
       const setTxt = (sel: string, val: string) => {
         const el = successBox.querySelector<HTMLElement>(sel);
-        if (el) el.textContent = val || '—';
+        if (el) el.textContent = val || '-';
       };
-      setTxt('[data-apex-dossier-id]', dossierId);
-      setTxt('[data-apex-rec-vehicle]', payload.vehicle || '—');
-      setTxt('[data-apex-rec-ownership]', payload.ownership_status || '—');
-      setTxt('[data-apex-rec-services]', payload.services || '—');
-      setTxt('[data-apex-rec-channel]', `${payload.preferred_channel || 'Text'} (${payload.contact || '—'})`);
-      setTxt('[data-apex-rec-photos]', attachedPhotos.length ? `${attachedPhotos.length} previewed` : '0');
+      setTxt('[data-apex-brief-id]', briefId);
+      setTxt('[data-apex-rec-vehicle]', payload.vehicle || '-');
+      setTxt('[data-apex-rec-ownership]', payload.ownership_status || '-');
+      setTxt('[data-apex-rec-services]', payload.services || '-');
+      setTxt('[data-apex-rec-channel]', `${payload.preferred_channel || 'Text'} (${payload.contact || '-'})`);
 
       clearError();
       form.classList.add('hidden');
       successBox.classList.remove('hidden');
       if (submitLive) {
-        submitLive.textContent = `Consultation dossier ${dossierId} logged for ${payload.vehicle || 'your vehicle'}.`;
+        submitLive.textContent = `Consultation brief ${briefId} logged for ${payload.vehicle || 'your vehicle'}.`;
       }
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       briefSection?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
@@ -911,7 +753,6 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       const bodyPayload: Record<string, string> = {
         ...payload,
         botcheck: '',
-        photos_previewed_count: String(attachedPhotos.length),
       };
       if (activeChannel === 'Email' && payload.contact && isValidEmail(payload.contact)) {
         bodyPayload.replyto = payload.contact;

@@ -12,26 +12,26 @@ const year = new Date().getFullYear();
         {c.shortWordmark}
       </p>
       <p class="mt-2 font-display text-base italic text-espresso-muted">
-        Measured paint preservation at 4812 Burnet Rd, Austin.
+        Measured paint preservation at {c.streetAddress}, {c.city}.
       </p>
 
       <nav
         aria-label="Footer navigation"
-        class="mt-6 flex flex-wrap items-center justify-center gap-x-7 gap-y-1 text-sm"
+        class="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm"
       >
         {c.navLinks.map((link) => (
           <a
             href={link.href}
-            class="inline-flex min-h-[44px] items-center text-espresso-muted transition-colors hover:text-espresso-ink"
+            class="inline-flex min-h-[44px] items-center px-2 text-espresso-muted transition-colors hover:text-espresso-ink"
           >
             {link.label}
           </a>
         ))}
         <a
           href="#brief"
-          class="inline-flex min-h-[44px] items-center gap-1.5 text-espresso-accent transition-colors hover:text-espresso-ink"
+          class="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-espresso-accent transition-colors hover:text-espresso-ink"
         >
-          <span>Begin Your Project</span>
+          <span>{c.headerCtaLabel}</span>
           <span aria-hidden="true">&rarr;</span>
         </a>
       </nav>
@@ -40,7 +40,7 @@ const year = new Date().getFullYear();
     {/* Austin Studio Directory Row */}
     <div class="grid grid-cols-1 gap-6 py-8 text-center font-mono text-xs text-espresso-muted md:grid-cols-3 md:text-left">
       <div>
-        <p class="text-[10px] uppercase tracking-[0.14em] text-espresso-accent">Burnet Rd Studio</p>
+        <p class="text-[10px] uppercase tracking-[0.14em] text-espresso-accent">{c.city} Studio</p>
         <p class="mt-1 text-espresso-ink">
           <a
             href={c.googleMapsUrl}

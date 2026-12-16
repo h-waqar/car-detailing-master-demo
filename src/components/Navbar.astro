@@ -20,11 +20,11 @@ import { clientConfig as c } from '../data/client';
     </a>
 
     {/* Desktop Navigation */}
-    <nav aria-label="Primary navigation" class="hidden items-center gap-8 lg:flex">
+    <nav aria-label="Primary navigation" class="hidden items-center gap-5 lg:flex">
       {c.navLinks.map((link) => (
         <a
           href={link.href}
-          class="inline-flex min-h-[44px] items-center text-sm font-medium text-muted transition-colors hover:text-ink"
+          class="inline-flex min-h-[44px] items-center px-2 text-sm font-medium text-muted transition-colors hover:text-ink"
         >
           {link.label}
         </a>
@@ -110,12 +110,12 @@ import { clientConfig as c } from '../data/client';
 <nav
   aria-label="Quick actions"
   data-apex-sticky-bar
-  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-hairline bg-limestone/95 backdrop-blur-sm transition-transform duration-200 motion-reduce:transition-none md:hidden"
+  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-control-edge bg-limestone/95 backdrop-blur-sm transition-transform duration-200 motion-reduce:transition-none md:hidden"
   style="padding-bottom: env(safe-area-inset-bottom, 0px);"
 >
   <a
     href={c.phoneHref}
-    class="flex min-h-[48px] items-center justify-center border-r border-hairline py-3 font-mono text-xs font-medium text-ink tabular-nums focus-visible:outline-offset-[-2px]"
+    class="flex min-h-[48px] items-center justify-center border-r border-control-edge py-3 font-mono text-xs font-medium text-ink tabular-nums focus-visible:outline-offset-[-2px]"
   >
     {c.phoneDisplay}
   </a>

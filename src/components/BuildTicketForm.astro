@@ -13,11 +13,11 @@ const ticketMetaJson = JSON.stringify({
 }).replace(/</g, '\\u003c');
 
 const inputCls =
-  'w-full border border-control-dark bg-carbon px-3.5 py-3 text-sm sm:text-[15px] text-ink-light placeholder:text-muted-dark transition-colors hover:border-ink-light/80 focus:border-volt focus:outline-2 focus:outline-transparent focus:ring-2 focus:ring-volt aria-[invalid=true]:border-danger aria-[invalid=true]:focus:border-danger aria-[invalid=true]:focus:ring-danger';
+  'w-full border border-control-dark bg-carbon px-3.5 py-3 text-base text-ink-light placeholder:text-muted-dark transition-colors hover:border-ink-light/80 focus:border-volt focus:outline-2 focus:outline-transparent focus:ring-2 focus:ring-volt aria-[invalid=true]:border-danger aria-[invalid=true]:focus:border-danger aria-[invalid=true]:focus:ring-danger';
 const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em] text-ink-light';
 ---
 
-<!-- Full-Width Framed Paddock Build Ticket (Zero 5/7 Split!) -->
+<!-- Full-Width Framed Paddock Build Ticket -->
 <section
   id="reserve"
   tabindex="-1"
@@ -29,31 +29,30 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       <!-- Ticket Header Bar -->
       <div class="flex flex-col justify-between gap-4 border-b border-rule-dark bg-carbon px-5 py-5 sm:px-8 lg:flex-row lg:items-center">
         <div>
-          <p class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-muted-dark">
-            <span class="h-1.5 w-1.5 bg-volt" aria-hidden="true"></span>
-            <span>{tf.headerLocation}</span>
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-volt">
+            {tf.headerLocation}
           </p>
           <h2
             id="reserve-heading"
-            class="mt-1.5 font-display text-4xl font-black uppercase leading-[0.95] text-ink-light sm:text-5xl"
+            class="mt-1.5 font-display text-4xl font-black leading-[0.98] text-ink-light sm:text-5xl"
           >
             {tf.heading}
           </h2>
-          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-dark">
+          <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted-dark">
             {tf.subheading}
           </p>
         </div>
 
-        <!-- Direct Call/Text Strip (Calmed border preserves Volt punch for primary submit CTA) -->
+        <!-- Direct Call/Text Strip -->
         <a
           href={c.phoneHref}
           class="group inline-flex min-h-[60px] shrink-0 flex-col justify-center border border-control-dark bg-panel px-5 py-3 transition-colors hover:border-volt hover:bg-volt"
         >
           <span class="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-muted-dark transition-colors group-hover:text-ink-dark">
-            DIRECT GARLAND BAY LINE
+            GARLAND BAY LINE
           </span>
-          <span class="mt-0.5 font-mono text-lg font-bold text-ink-light tabular-nums transition-colors group-hover:text-ink-dark">
-            CALL OR TEXT {c.phoneDisplay}
+          <span class="mt-0.5 font-mono text-base font-bold text-ink-light tabular-nums transition-colors group-hover:text-ink-dark">
+            Call or Text {c.phoneDisplay}
           </span>
         </a>
       </div>
@@ -67,117 +66,131 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
           data-submit-label={tf.submitLabel}
           data-submitting-label={tf.submittingLabel}
           novalidate
-          class="space-y-8"
+          class="space-y-6"
         >
           <input type="hidden" name="access_key" value={c.web3formsKey} />
-          <input type="hidden" name="subject" value={`New Garland Build Ticket — ${c.businessName}`} />
+          <input type="hidden" name="subject" value={`New Garland Build Ticket | ${c.businessName}`} />
           <input type="hidden" name="disciplines" value={tf.defaultDisciplines.join(', ')} data-ticket-disciplines-input />
           <input type="hidden" name="target_finish" value={tf.defaultFinish} data-ticket-finish-input />
-          <input type="hidden" name="vehicle_class" value={tf.defaultVehicleClass} data-ticket-class-input />
           <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-          <!-- 3-Column Interactive Spec Selector Grid (Consistent anodized elevated active styling) -->
-          <div class="grid grid-cols-1 gap-6 border-b border-rule-dark pb-8 lg:grid-cols-3">
-            <!-- Col 1: Multi-Select Studio Disciplines (Bi-directionally synced with Configurator) -->
-            <fieldset class="border border-rule-dark bg-carbon p-4 sm:p-5">
-              <legend class="px-1 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink-light">
-                01 · Disciplines (Select 1+)
-              </legend>
-              <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Select studio disciplines">
-                {tf.disciplineOptions.map((opt) => {
-                  const selected = tf.defaultDisciplines.includes(opt);
-                  return (
+          <!-- Compact Synced Scope & Finish Summary Bar with On-Demand Editor Drawer -->
+          <div class="border border-rule-dark bg-carbon p-4 sm:p-5">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div class="min-w-0">
+                <span class="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-muted-dark">
+                  SYNCED BUILD SCOPE
+                </span>
+                <div
+                  data-ticket-summary-chips
+                  class="mt-2 flex flex-wrap items-center gap-2"
+                  aria-label="Selected disciplines and target finish"
+                >
+                  {tf.defaultDisciplines.map((disc) => (
                     <button
                       type="button"
-                      data-ticket-disc-btn={opt}
-                      aria-pressed={selected ? 'true' : 'false'}
-                      class:list={[
-                        'inline-flex min-h-[44px] cursor-pointer items-center gap-2 border px-3 py-2 text-left font-sans text-xs font-semibold transition-colors',
-                        selected
-                          ? 'border-volt bg-elevated text-volt'
-                          : 'border-control-dark bg-panel text-muted-dark hover:border-ink-light hover:text-ink-light',
-                      ]}
+                      data-summary-disc-chip={disc}
+                      aria-label={`Remove ${disc} from build ticket`}
+                      class="inline-flex min-h-[40px] cursor-pointer items-center gap-2 border border-volt bg-elevated px-3 py-1.5 font-sans text-xs font-semibold text-volt transition-colors hover:bg-panel"
                     >
-                      <span
-                        data-disc-dot
-                        aria-hidden="true"
-                        class:list={[
-                          'h-1.5 w-1.5 shrink-0',
-                          selected ? 'bg-volt' : 'bg-rule-dark',
-                        ]}
-                      ></span>
-                      <span>{opt}</span>
+                      <span>{disc}</span>
+                      <span aria-hidden="true" class="font-mono text-sm leading-none">&times;</span>
                     </button>
-                  );
-                })}
+                  ))}
+                  <button
+                    type="button"
+                    data-summary-finish-chip
+                    aria-label={`Remove target finish ${tf.defaultFinish}`}
+                    class="inline-flex min-h-[40px] cursor-pointer items-center gap-2 border border-control-dark bg-panel px-3 py-1.5 font-sans text-xs font-semibold text-ink-light transition-colors hover:border-volt hover:text-volt"
+                  >
+                    <span>Finish: {tf.defaultFinish}</span>
+                    <span aria-hidden="true" class="font-mono text-sm leading-none text-muted-dark">&times;</span>
+                  </button>
+                </div>
               </div>
-              <p data-ticket-disc-live aria-live="polite" class="font-mono text-[11px] text-muted-dark"></p>
-            </fieldset>
 
-            <!-- Col 2: Single-Select Target Finish (Synced with Hero Swatches) -->
-            <fieldset class="border border-rule-dark bg-carbon p-4 sm:p-5">
-              <legend class="px-1 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink-light">
-                02 · Target Film / Finish
-              </legend>
-              <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2" role="group" aria-label="Select target film finish">
-                {tf.finishOptions.map((fin) => {
-                  const selected = fin === tf.defaultFinish;
-                  return (
-                    <button
-                      type="button"
-                      data-ticket-finish-btn={fin}
-                      aria-pressed={selected ? 'true' : 'false'}
-                      class:list={[
-                        'min-h-[44px] cursor-pointer border px-3 py-2 text-left font-sans text-xs font-semibold transition-colors',
-                        selected
-                          ? 'border-volt bg-elevated text-volt'
-                          : 'border-control-dark bg-panel text-muted-dark hover:border-ink-light hover:text-ink-light',
-                      ]}
-                    >
-                      {fin}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
+              <button
+                type="button"
+                data-ticket-scope-toggle
+                aria-expanded="false"
+                aria-controls="dgn-scope-drawer"
+                class="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 border border-control-dark bg-panel px-4 py-2 font-mono text-xs font-bold text-ink-light transition-colors hover:border-volt hover:text-volt"
+              >
+                <span data-scope-toggle-label>Edit Scope / Finish</span>
+                <span data-scope-toggle-chevron aria-hidden="true">+</span>
+              </button>
+            </div>
 
-            <!-- Col 3: Single-Select Vehicle Class -->
-            <fieldset class="border border-rule-dark bg-carbon p-4 sm:p-5">
-              <legend class="px-1 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink-light">
-                03 · Vehicle Class
-              </legend>
-              <div class="mt-3 flex flex-col gap-2" role="group" aria-label="Select vehicle class">
-                {tf.vehicleClassOptions.map((cls) => {
-                  const selected = cls === tf.defaultVehicleClass;
-                  return (
-                    <button
-                      type="button"
-                      data-ticket-class-btn={cls}
-                      aria-pressed={selected ? 'true' : 'false'}
-                      class:list={[
-                        'flex min-h-[44px] w-full cursor-pointer items-center justify-between border px-3.5 py-2 text-left font-sans text-xs font-semibold transition-colors',
-                        selected
-                          ? 'border-volt bg-elevated text-volt'
-                          : 'border-control-dark bg-panel text-muted-dark hover:border-ink-light hover:text-ink-light',
-                      ]}
-                    >
-                      <span>{cls}</span>
-                      <span
-                        data-class-dot
-                        aria-hidden="true"
+            <p data-ticket-disc-live aria-live="polite" class="font-mono text-[11px] text-muted-dark"></p>
+
+            <!-- Expandable Full Discipline & Finish Selector Grid (100% Live 2-Way Synced) -->
+            <div
+              id="dgn-scope-drawer"
+              data-ticket-scope-drawer
+              class="mt-4 hidden grid-cols-1 gap-5 border-t border-rule-dark pt-5 lg:grid-cols-2"
+            >
+              <!-- Disciplines -->
+              <fieldset>
+                <legend class="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink-light">
+                  01 · Disciplines (Select 1+)
+                </legend>
+                <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Select studio disciplines">
+                  {tf.disciplineOptions.map((opt) => {
+                    const selected = tf.defaultDisciplines.includes(opt);
+                    return (
+                      <button
+                        type="button"
+                        data-ticket-disc-btn={opt}
+                        aria-pressed={selected ? 'true' : 'false'}
                         class:list={[
-                          'h-2 w-2',
-                          selected ? 'bg-volt' : 'bg-rule-dark',
+                          'inline-flex min-h-[44px] cursor-pointer items-center gap-2 border px-3 py-2 text-left font-sans text-xs font-semibold transition-colors',
+                          selected
+                            ? 'border-volt bg-elevated text-volt'
+                            : 'border-control-dark bg-panel text-muted-dark hover:border-ink-light hover:text-ink-light',
                         ]}
-                      ></span>
-                    </button>
-                  );
-                })}
-              </div>
-              <p class="mt-4 border-t border-rule-dark pt-3 font-mono text-[11px] leading-relaxed text-muted-dark">
-                {c.hoursCompact} · Quoted accurately to bumper &amp; film complexity.
-              </p>
-            </fieldset>
+                      >
+                        <span
+                          data-disc-dot
+                          aria-hidden="true"
+                          class:list={[
+                            'h-1.5 w-1.5 shrink-0',
+                            selected ? 'bg-volt' : 'bg-rule-dark',
+                          ]}
+                        ></span>
+                        <span>{opt}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              <!-- Target Finish -->
+              <fieldset>
+                <legend class="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink-light">
+                  02 · Target Film / Finish
+                </legend>
+                <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label="Select target film finish">
+                  {tf.finishOptions.map((fin) => {
+                    const selected = fin === tf.defaultFinish;
+                    return (
+                      <button
+                        type="button"
+                        data-ticket-finish-btn={fin}
+                        aria-pressed={selected ? 'true' : 'false'}
+                        class:list={[
+                          'min-h-[44px] cursor-pointer border px-3 py-2 text-left font-sans text-xs font-semibold transition-colors',
+                          selected
+                            ? 'border-volt bg-elevated text-volt'
+                            : 'border-control-dark bg-panel text-muted-dark hover:border-ink-light hover:text-ink-light',
+                        ]}
+                      >
+                        {fin}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            </div>
           </div>
 
           <!-- Permanently Mounted Error Alert Region (Zero Height When Empty) -->
@@ -189,9 +202,9 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
             class="text-sm font-medium text-ink-light"
           ></div>
 
-          <!-- Contact, Vehicle & Optional Reference Photo Intake -->
-          <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-12">
+          <!-- Streamlined Contact, Vehicle & Notes Intake -->
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label for="dgn-name" class={labelCls}>
                   Full Name <span class="text-danger" aria-hidden="true">*</span>
@@ -219,7 +232,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   required
                   autocomplete="tel"
                   placeholder={tf.phonePlaceholder}
-                  data-err="Please enter a valid 7–15 digit phone number."
+                  data-err="Please enter a valid 10-digit phone number."
                   class={inputCls}
                 />
               </div>
@@ -238,48 +251,46 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   class={inputCls}
                 />
               </div>
+
+              <div>
+                <label for="dgn-vehicle-class" class={labelCls}>
+                  Vehicle Class
+                </label>
+                <select
+                  id="dgn-vehicle-class"
+                  name="vehicle_class"
+                  class={inputCls}
+                >
+                  {tf.vehicleClassOptions.map((cls) => (
+                    <option value={cls} selected={cls === tf.defaultVehicleClass}>
+                      {cls}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            <!-- Left 7 Cols: Notes -->
-            <div class="lg:col-span-7">
+            <div>
               <label for="dgn-notes" class={labelCls}>
                 Color Reference, Chrome Delete Zones, or Target Dates (Optional)
               </label>
               <textarea
                 id="dgn-notes"
                 name="notes"
-                rows="4"
+                rows="3"
                 placeholder={tf.notesPlaceholder}
                 class={inputCls}
               ></textarea>
-            </div>
-
-            <!-- Right 5 Cols: Real Drag-and-Drop / Tap Reference Photo Dropzone -->
-            <div class="lg:col-span-5">
-              <span id="dgn-photos-heading" class={labelCls}>Color Inspiration or Paint Photos (Optional · Up to 4)</span>
-              <label
-                for="dgn-photos"
-                data-dgn-dropzone
-                class="flex min-h-[112px] cursor-pointer flex-col items-center justify-center border border-dashed border-control-dark bg-carbon px-4 py-4 text-center transition-colors hover:border-volt focus-within:border-volt focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-volt"
-              >
-                <span data-dgn-photo-cta class="text-sm font-semibold text-ink-light">
-                  Tap or drop vehicle / color swatch photos
-                </span>
-                <span class="mt-1 font-mono text-[11px] text-muted-dark">
-                  Local preview for bay ticket · Or text directly to {c.phoneDisplay}
-                </span>
-                <input
-                  id="dgn-photos"
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  aria-labelledby="dgn-photos-heading"
-                  data-dgn-photo-input
-                  class="sr-only"
-                />
-              </label>
-              <p data-dgn-photo-status aria-live="polite" class="font-mono text-[11px] text-muted-dark"></p>
-              <div data-dgn-photo-grid class="mt-2.5 hidden grid-cols-2 gap-2 sm:grid-cols-4"></div>
+              <p class="mt-2 font-mono text-xs text-muted-dark">
+                Have color inspo or paint photos? Text them to{' '}
+                <a
+                  href={c.smsHref}
+                  class="font-bold text-ink-light underline decoration-control-dark underline-offset-4 transition-colors hover:text-volt hover:decoration-volt"
+                >
+                  {c.phoneDisplay}
+                </a>{' '}
+                with your ticket ID after logging.
+              </p>
             </div>
           </div>
 
@@ -292,7 +303,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
             <button
               type="submit"
               data-dgn-submit
-              class="chamfer-submit inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2.5 bg-volt px-8 py-3.5 font-display text-lg font-black uppercase tracking-[0.06em] text-ink-dark transition-colors hover:bg-volt-hover disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              class="chamfer-submit inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2.5 bg-volt px-8 py-3.5 font-display text-lg font-black tracking-[0.02em] text-ink-dark transition-colors hover:bg-volt-hover disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               <span data-dgn-submit-label>{tf.submitLabel}</span>
               <span aria-hidden="true">&rarr;</span>
@@ -303,7 +314,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         <!-- Permanently Mounted Screen-Reader Receipt Announcement -->
         <div class="sr-only" aria-live="polite" data-dgn-submit-live></div>
 
-        <!-- Instant Numbered Garland Bay Ticket Confirmation (#DGN-2026-XXX) -->
+        <!-- Instant Numbered Garland Bay Ticket Confirmation -->
         <div
           data-dgn-success
           tabindex="-1"
@@ -314,52 +325,55 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
               data-dgn-ticket-id
               class="bg-volt px-3 py-1 font-mono text-xs font-bold uppercase tracking-[0.08em] text-ink-dark tabular-nums"
             >
-              #DGN-2026-000
+              #DGN-PREVIEW
             </span>
             {isPreviewMode && (
               <span class="border border-rule-dark bg-carbon px-3 py-1 font-mono text-xs text-muted-dark">
-                INTERACTIVE PREVIEW MODE
+                Concept Preview · DGN Garage Garland
               </span>
             )}
           </div>
 
           <div>
-            <h3 class="font-display text-3xl font-black uppercase text-ink-light sm:text-4xl">
+            <h3 class="font-display text-3xl font-black leading-tight text-ink-light sm:text-4xl">
               {tf.successTitle}
             </h3>
-            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-dark">
+            <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted-dark">
               {tf.successBody}
             </p>
           </div>
 
-          <dl class="grid grid-cols-1 gap-px border border-rule-dark bg-rule-dark font-mono text-xs sm:grid-cols-2 lg:grid-cols-5">
+          <dl class="grid grid-cols-1 gap-px border border-rule-dark bg-rule-dark font-mono text-xs sm:grid-cols-2 lg:grid-cols-4">
             <div class="bg-carbon p-4">
               <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Vehicle</dt>
-              <dd data-dgn-rec-vehicle class="mt-1 font-bold text-ink-light">—</dd>
+              <dd data-dgn-rec-vehicle class="mt-1 font-bold text-ink-light">-</dd>
             </div>
             <div class="bg-carbon p-4">
               <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Disciplines</dt>
-              <dd data-dgn-rec-disciplines class="mt-1 font-bold text-volt">—</dd>
+              <dd data-dgn-rec-disciplines class="mt-1 font-bold text-volt">-</dd>
             </div>
             <div class="bg-carbon p-4">
               <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Target Finish</dt>
-              <dd data-dgn-rec-finish class="mt-1 font-bold text-ink-light">—</dd>
+              <dd data-dgn-rec-finish class="mt-1 font-bold text-ink-light">-</dd>
             </div>
             <div class="bg-carbon p-4">
               <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Vehicle Class</dt>
-              <dd data-dgn-rec-class class="mt-1 font-bold text-ink-light">—</dd>
-            </div>
-            <div class="bg-carbon p-4">
-              <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Photos Previewed</dt>
-              <dd data-dgn-rec-photos class="mt-1 font-bold text-ink-light tabular-nums">0</dd>
+              <dd data-dgn-rec-class class="mt-1 font-bold text-ink-light">-</dd>
             </div>
           </dl>
 
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <a
+              href={c.smsHref}
+              class="focus-on-volt inline-flex min-h-[44px] items-center justify-center gap-2 bg-volt px-5 py-2.5 font-mono text-xs font-bold text-ink-dark transition-colors hover:bg-volt-hover"
+            >
+              <span>Text Photos to {c.phoneDisplay}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
             <button
               type="button"
               data-dgn-reset
-              class="min-h-[44px] cursor-pointer border border-control-dark bg-carbon px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.06em] text-ink-light transition-colors hover:border-volt"
+              class="min-h-[44px] cursor-pointer border border-control-dark bg-carbon px-5 py-2.5 font-mono text-xs font-bold text-ink-light transition-colors hover:border-volt"
             >
               Start Another Build Ticket
             </button>
@@ -367,7 +381,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
               href={c.phoneHref}
               class="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2.5 font-mono text-xs font-bold text-volt hover:underline"
             >
-              <span>Call / Text {c.phoneDisplay}</span>
+              <span>Call {c.phoneDisplay}</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
           </div>
@@ -407,35 +421,34 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const submitBtn = document.querySelector<HTMLButtonElement>('[data-dgn-submit]');
   const submitLabel = document.querySelector<HTMLElement>('[data-dgn-submit-label]');
 
+  const summaryChipsWrap = document.querySelector<HTMLElement>('[data-ticket-summary-chips]');
+  const scopeToggleBtn = document.querySelector<HTMLButtonElement>('[data-ticket-scope-toggle]');
+  const scopeToggleLabel = document.querySelector<HTMLElement>('[data-scope-toggle-label]');
+  const scopeToggleChevron = document.querySelector<HTMLElement>('[data-scope-toggle-chevron]');
+  const scopeDrawer = document.querySelector<HTMLElement>('[data-ticket-scope-drawer]');
+
   const discBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ticket-disc-btn]'));
   const discLive = document.querySelector<HTMLElement>('[data-ticket-disc-live]');
   const finishBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ticket-finish-btn]'));
-  const classBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ticket-class-btn]'));
 
   const discInput = document.querySelector<HTMLInputElement>('[data-ticket-disciplines-input]');
   const finishInput = document.querySelector<HTMLInputElement>('[data-ticket-finish-input]');
-  const classInput = document.querySelector<HTMLInputElement>('[data-ticket-class-input]');
-
-  const photoInput = document.querySelector<HTMLInputElement>('[data-dgn-photo-input]');
-  const photoDropzone = document.querySelector<HTMLElement>('[data-dgn-dropzone]');
-  const photoCta = document.querySelector<HTMLElement>('[data-dgn-photo-cta]');
-  const photoStatus = document.querySelector<HTMLElement>('[data-dgn-photo-status]');
-  const photoGrid = document.querySelector<HTMLElement>('[data-dgn-photo-grid]');
+  const classSelect = document.getElementById('dgn-vehicle-class') as HTMLSelectElement | null;
 
   const STRICT_PHONE_RE = /^\+?(?:\(\d{2,4}\)|\d)(?:[\s.-]?(?:\(\d{2,4}\)|\d))*$/;
   const ERROR_BOX_CLASSES = ['border', 'border-danger', 'bg-danger/15', 'p-3.5'];
-  const DRAG_ACTIVE_CLASSES = ['border-volt', 'bg-elevated'];
+  const FALLBACK_FINISH = 'TBD at Bay Consultation';
 
   let selectedDisciplines = new Set<string>(meta.defaultDisciplines);
+  let selectedFinish: string = meta.defaultFinish;
   let erroredField: HTMLInputElement | null = null;
   let focusTimer: number | null = null;
-  let attachedPhotos: { name: string; url: string }[] = [];
 
   const isValidPhone = (raw: string): boolean => {
     const val = raw.trim();
     if (!val || !STRICT_PHONE_RE.test(val)) return false;
     const digits = val.replace(/\D/g, '');
-    return digits.length >= 7 && digits.length <= 15;
+    return digits.length >= 10 && digits.length <= 15;
   };
 
   const cancelPendingFocus = () => {
@@ -481,6 +494,70 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     discLive.classList.toggle('mt-3', Boolean(msg));
   };
 
+  const setDrawerOpen = (open: boolean) => {
+    if (!scopeToggleBtn || !scopeDrawer) return;
+    scopeToggleBtn.setAttribute('aria-expanded', String(open));
+    scopeDrawer.classList.toggle('hidden', !open);
+    scopeDrawer.classList.toggle('grid', open);
+    if (scopeToggleLabel) scopeToggleLabel.textContent = open ? 'Hide Scope / Finish' : 'Edit Scope / Finish';
+    if (scopeToggleChevron) scopeToggleChevron.textContent = open ? '−' : '+';
+  };
+
+  scopeToggleBtn?.addEventListener('click', () => {
+    const isOpen = scopeToggleBtn.getAttribute('aria-expanded') === 'true';
+    setDrawerOpen(!isOpen);
+  });
+
+  const renderSummaryChips = () => {
+    if (!summaryChipsWrap) return;
+    summaryChipsWrap.innerHTML = '';
+
+    Array.from(selectedDisciplines).forEach((disc) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.summaryDiscChip = disc;
+      btn.setAttribute('aria-label', `Remove ${disc} from build ticket`);
+      btn.className =
+        'inline-flex min-h-[40px] cursor-pointer items-center gap-2 border border-volt bg-elevated px-3 py-1.5 font-sans text-xs font-semibold text-volt transition-colors hover:bg-panel';
+
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = disc;
+      const xSpan = document.createElement('span');
+      xSpan.setAttribute('aria-hidden', 'true');
+      xSpan.className = 'font-mono text-sm leading-none';
+      xSpan.textContent = '×';
+
+      btn.appendChild(labelSpan);
+      btn.appendChild(xSpan);
+      btn.addEventListener('click', () => toggleDiscipline(disc, true));
+      summaryChipsWrap.appendChild(btn);
+    });
+
+    if (selectedFinish) {
+      const finBtn = document.createElement('button');
+      finBtn.type = 'button';
+      finBtn.dataset.summaryFinishChip = '';
+      finBtn.setAttribute('aria-label', `Remove target finish ${selectedFinish}`);
+      finBtn.className =
+        'inline-flex min-h-[40px] cursor-pointer items-center gap-2 border border-control-dark bg-panel px-3 py-1.5 font-sans text-xs font-semibold text-ink-light transition-colors hover:border-volt hover:text-volt';
+
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = `Finish: ${selectedFinish}`;
+      const xSpan = document.createElement('span');
+      xSpan.setAttribute('aria-hidden', 'true');
+      xSpan.className = 'font-mono text-sm leading-none text-muted-dark';
+      xSpan.textContent = '×';
+
+      finBtn.appendChild(labelSpan);
+      finBtn.appendChild(xSpan);
+      finBtn.addEventListener('click', () => {
+        setFinish('');
+        setDiscNotice('Target finish cleared. Pick any finish in Edit Scope / Finish or the hero swatches.');
+      });
+      summaryChipsWrap.appendChild(finBtn);
+    }
+  };
+
   const syncDisciplinesUI = (emit = true) => {
     discBtns.forEach((btn) => {
       const val = btn.dataset.ticketDiscBtn || '';
@@ -502,6 +579,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     });
     const list = Array.from(selectedDisciplines);
     if (discInput) discInput.value = list.join(', ');
+    renderSummaryChips();
     if (emit) {
       window.dispatchEvent(new CustomEvent('dgn:disciplines-changed', { detail: { disciplines: list } }));
     }
@@ -524,9 +602,9 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   };
 
   const setFinish = (fin: string) => {
-    if (!fin) return;
+    selectedFinish = fin;
     finishBtns.forEach((btn) => {
-      const active = btn.dataset.ticketFinishBtn === fin;
+      const active = Boolean(fin) && btn.dataset.ticketFinishBtn === fin;
       btn.setAttribute('aria-pressed', String(active));
       btn.classList.toggle('border-volt', active);
       btn.classList.toggle('bg-elevated', active);
@@ -537,29 +615,8 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       btn.classList.toggle('hover:border-ink-light', !active);
       btn.classList.toggle('hover:text-ink-light', !active);
     });
-    if (finishInput) finishInput.value = fin;
-  };
-
-  const setVehicleClass = (cls: string) => {
-    if (!cls) return;
-    classBtns.forEach((btn) => {
-      const active = btn.dataset.ticketClassBtn === cls;
-      const dot = btn.querySelector<HTMLElement>('[data-class-dot]');
-      btn.setAttribute('aria-pressed', String(active));
-      btn.classList.toggle('border-volt', active);
-      btn.classList.toggle('bg-elevated', active);
-      btn.classList.toggle('text-volt', active);
-      btn.classList.toggle('border-control-dark', !active);
-      btn.classList.toggle('bg-panel', !active);
-      btn.classList.toggle('text-muted-dark', !active);
-      btn.classList.toggle('hover:border-ink-light', !active);
-      btn.classList.toggle('hover:text-ink-light', !active);
-      if (dot) {
-        dot.classList.toggle('bg-volt', active);
-        dot.classList.toggle('bg-rule-dark', !active);
-      }
-    });
-    if (classInput) classInput.value = cls;
+    if (finishInput) finishInput.value = fin || FALLBACK_FINISH;
+    renderSummaryChips();
   };
 
   discBtns.forEach((btn) => {
@@ -570,164 +627,15 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
   finishBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (btn.dataset.ticketFinishBtn) setFinish(btn.dataset.ticketFinishBtn);
-    });
-  });
-
-  classBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (btn.dataset.ticketClassBtn) setVehicleClass(btn.dataset.ticketClassBtn);
-    });
-  });
-
-  // Photo Dropzone + Preview Grid (44x44px accessible remove targets; bfcache-safe pagehide)
-  const revokeAllPhotos = () => {
-    attachedPhotos.forEach((p) => URL.revokeObjectURL(p.url));
-    attachedPhotos = [];
-  };
-
-  const setPhotoStatus = (msg: string) => {
-    if (!photoStatus) return;
-    photoStatus.textContent = msg;
-    photoStatus.classList.toggle('mt-2', Boolean(msg));
-  };
-
-  const renderPhotos = (focusIdx?: number, statusNote?: string) => {
-    if (!photoGrid) return;
-    photoGrid.innerHTML = '';
-    photoGrid.classList.toggle('hidden', attachedPhotos.length === 0);
-    photoGrid.classList.toggle('grid', attachedPhotos.length > 0);
-
-    const atLimit = attachedPhotos.length >= 4;
-    if (photoInput) photoInput.disabled = atLimit;
-    photoDropzone?.classList.toggle('opacity-60', atLimit);
-    photoDropzone?.classList.toggle('cursor-not-allowed', atLimit);
-    photoDropzone?.classList.toggle('cursor-pointer', !atLimit);
-    photoDropzone?.classList.toggle('hover:border-volt', !atLimit);
-    if (photoCta) {
-      photoCta.textContent = atLimit
-        ? 'Maximum 4 reference photos attached'
-        : 'Tap or drop vehicle / color swatch photos';
-    }
-
-    const rmButtons: HTMLButtonElement[] = [];
-    attachedPhotos.forEach((item, index) => {
-      const fig = document.createElement('figure');
-      fig.className = 'relative overflow-hidden border border-rule-dark bg-carbon';
-
-      const img = document.createElement('img');
-      img.src = item.url;
-      img.alt = `Uploaded reference preview ${index + 1}`;
-      img.className = 'aspect-[4/3] h-full w-full object-cover';
-      img.addEventListener('error', () => {
-        const fallback = document.createElement('div');
-        fallback.className =
-          'flex aspect-[4/3] w-full items-center justify-center bg-panel p-2 text-center font-mono text-[10px] text-muted-dark break-all';
-        fallback.textContent = item.name || `Image ${index + 1}`;
-        img.replaceWith(fallback);
-      });
-
-      const rmBtn = document.createElement('button');
-      rmBtn.type = 'button';
-      rmBtn.setAttribute('aria-label', `Remove photo ${item.name}`);
-      rmBtn.className =
-        'group absolute top-0 right-0 flex h-11 w-11 cursor-pointer items-start justify-end p-1.5 focus-visible:outline-offset-[-2px]';
-      const rmGlyph = document.createElement('span');
-      rmGlyph.setAttribute('aria-hidden', 'true');
-      rmGlyph.textContent = '×';
-      rmGlyph.className =
-        'flex h-7 w-7 items-center justify-center border border-control-dark bg-carbon/95 font-mono text-sm font-bold text-ink-light transition-colors group-hover:border-volt group-hover:bg-volt group-hover:text-ink-dark';
-      rmBtn.appendChild(rmGlyph);
-      rmBtn.addEventListener('click', () => {
-        URL.revokeObjectURL(item.url);
-        attachedPhotos = attachedPhotos.filter((_, i) => i !== index);
-        const countMsg =
-          attachedPhotos.length > 0
-            ? `${attachedPhotos.length} of 4 reference photo${attachedPhotos.length === 1 ? '' : 's'} attached.`
-            : 'All reference photos removed.';
-        renderPhotos(index, countMsg);
-      });
-
-      rmButtons.push(rmBtn);
-      fig.appendChild(img);
-      fig.appendChild(rmBtn);
-      photoGrid.appendChild(fig);
-    });
-
-    if (typeof statusNote === 'string') setPhotoStatus(statusNote);
-
-    if (typeof focusIdx === 'number') {
-      if (rmButtons.length > 0) {
-        rmButtons[Math.min(focusIdx, rmButtons.length - 1)]?.focus();
-      } else {
-        photoInput?.focus();
-      }
-    }
-  };
-
-  const addPhotoFiles = (fileList: FileList | File[] | null | undefined) => {
-    const incoming = Array.from(fileList || []);
-    if (incoming.length === 0) return;
-
-    const remaining = Math.max(0, 4 - attachedPhotos.length);
-    if (remaining === 0) {
-      setPhotoStatus('Maximum 4 reference photos already attached.');
-      return;
-    }
-
-    const imageFiles = incoming.filter((f) => f.type.startsWith('image/'));
-    const skippedNonImage = incoming.length - imageFiles.length;
-    const accepted = imageFiles.slice(0, remaining);
-    const skippedOverLimit = Math.max(0, imageFiles.length - accepted.length);
-
-    accepted.forEach((f) => {
-      attachedPhotos.push({ name: f.name, url: URL.createObjectURL(f) });
-    });
-
-    const parts: string[] = [];
-    if (accepted.length > 0) {
-      parts.push(`${attachedPhotos.length} of 4 reference photo${attachedPhotos.length === 1 ? '' : 's'} attached.`);
-    }
-    if (skippedNonImage > 0) {
-      parts.push(`Skipped ${skippedNonImage} non-image file${skippedNonImage === 1 ? '' : 's'}.`);
-    }
-    if (skippedOverLimit > 0) {
-      parts.push('4-photo cap reached.');
-    }
-
-    renderPhotos(undefined, parts.join(' '));
-  };
-
-  photoInput?.addEventListener('change', () => {
-    addPhotoFiles(photoInput.files);
-    photoInput.value = '';
-  });
-
-  if (photoDropzone) {
-    photoDropzone.addEventListener('dragenter', (e) => {
-      e.preventDefault();
-      if (attachedPhotos.length < 4) photoDropzone.classList.add(...DRAG_ACTIVE_CLASSES);
-    });
-    photoDropzone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      if (attachedPhotos.length < 4) photoDropzone.classList.add(...DRAG_ACTIVE_CLASSES);
-    });
-    photoDropzone.addEventListener('dragleave', (e) => {
-      if (!photoDropzone.contains(e.relatedTarget as Node | null)) {
-        photoDropzone.classList.remove(...DRAG_ACTIVE_CLASSES);
+      if (btn.dataset.ticketFinishBtn) {
+        setDiscNotice('');
+        setFinish(btn.dataset.ticketFinishBtn);
       }
     });
-    photoDropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      photoDropzone.classList.remove(...DRAG_ACTIVE_CLASSES);
-      addPhotoFiles(e.dataTransfer?.files);
-    });
-  }
-
-  // Skip object-URL revocation when page enters bfcache so returning back preserves previews
-  window.addEventListener('pagehide', (e) => {
-    if (!e.persisted) revokeAllPhotos();
   });
+
+  // Wire initial SSR chips immediately on load
+  renderSummaryChips();
 
   const resetFormState = (overrideFinish?: string) => {
     cancelPendingFocus();
@@ -737,24 +645,29 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     });
     clearError();
     setDiscNotice('');
+    setDrawerOpen(false);
     selectedDisciplines = new Set(meta.defaultDisciplines);
+    selectedFinish = overrideFinish || meta.defaultFinish;
+    if (classSelect) classSelect.value = meta.defaultVehicleClass;
     syncDisciplinesUI(true);
-    setFinish(overrideFinish || meta.defaultFinish);
-    setVehicleClass(meta.defaultVehicleClass);
-    revokeAllPhotos();
-    renderPhotos(undefined, '');
+    setFinish(selectedFinish);
     if (submitLive) submitLive.textContent = '';
     successBox?.classList.add('hidden');
     form?.classList.remove('hidden');
   };
 
   window.addEventListener('dgn:select-finish', (e) => {
-    const detail = (e as CustomEvent<{ finish?: string; focusForm?: boolean }>).detail;
+    const detail = (e as CustomEvent<{ finish?: string; ensureDiscipline?: string; focusForm?: boolean }>).detail;
     if (!detail?.finish) return;
     if (form?.classList.contains('hidden')) {
       resetFormState(detail.finish);
     } else {
+      setDiscNotice('');
       setFinish(detail.finish);
+    }
+    if (detail.ensureDiscipline && !selectedDisciplines.has(detail.ensureDiscipline)) {
+      selectedDisciplines.add(detail.ensureDiscipline);
+      syncDisciplinesUI(true);
     }
     if (detail.focusForm) {
       cancelPendingFocus();
@@ -775,8 +688,8 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   });
 
   if (form && successBox && errBox && submitBtn && submitLabel) {
-    const defaultLabel = form.dataset.submitLabel || 'LOG GARLAND BUILD TICKET';
-    const loadingLabel = form.dataset.submittingLabel || 'LOGGING BAY TICKET...';
+    const defaultLabel = form.dataset.submitLabel || 'Log Garland Build Ticket';
+    const loadingLabel = form.dataset.submittingLabel || 'Logging Bay Ticket...';
     const isPreview = form.dataset.previewMode === 'true' || meta.isPreviewMode;
     const requiredFields = Array.from(form.querySelectorAll<HTMLInputElement>('[required]'));
     const phoneInput = document.getElementById('dgn-phone') as HTMLInputElement | null;
@@ -801,14 +714,13 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       const ticketCode = generateTicketCode();
       const setTxt = (sel: string, val: string) => {
         const el = successBox.querySelector<HTMLElement>(sel);
-        if (el) el.textContent = val || '—';
+        if (el) el.textContent = val || '-';
       };
       setTxt('[data-dgn-ticket-id]', ticketCode);
-      setTxt('[data-dgn-rec-vehicle]', payload.vehicle || '—');
-      setTxt('[data-dgn-rec-disciplines]', payload.disciplines || '—');
-      setTxt('[data-dgn-rec-finish]', payload.target_finish || '—');
-      setTxt('[data-dgn-rec-class]', payload.vehicle_class || '—');
-      setTxt('[data-dgn-rec-photos]', attachedPhotos.length ? `${attachedPhotos.length} previewed` : '0');
+      setTxt('[data-dgn-rec-vehicle]', payload.vehicle || '-');
+      setTxt('[data-dgn-rec-disciplines]', payload.disciplines || '-');
+      setTxt('[data-dgn-rec-finish]', payload.target_finish || FALLBACK_FINISH);
+      setTxt('[data-dgn-rec-class]', payload.vehicle_class || '-');
 
       clearError();
       form.classList.add('hidden');
@@ -831,7 +743,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
           return;
         }
         if (field === phoneInput && !isValidPhone(trimmed)) {
-          showError('Please enter a valid 7–15 digit phone number so we can text or call back.', field);
+          showError('Please enter a valid 10-digit phone number so we can text or call back.', field);
           return;
         }
       }
@@ -853,7 +765,6 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       const bodyPayload: Record<string, string> = {
         ...payload,
         botcheck: '',
-        photos_previewed_count: String(attachedPhotos.length),
       };
 
       submitBtn.disabled = true;

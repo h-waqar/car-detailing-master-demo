@@ -13,17 +13,16 @@ const configDataJson = JSON.stringify({
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <!-- Top Half: Interactive 4-Discipline Studio Configurator -->
     <div class="max-w-3xl">
-      <p class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-muted-dark">
-        <span class="h-1.5 w-1.5 bg-volt" aria-hidden="true"></span>
-        <span>{c.configuratorSection.eyebrow}</span>
+      <p class="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-volt">
+        {c.configuratorSection.eyebrow}
       </p>
       <h2
         id="configurator-heading"
-        class="mt-2 font-display text-4xl font-black uppercase leading-[0.95] tracking-[0.01em] text-ink-light sm:text-5xl"
+        class="mt-2 font-display text-4xl font-black leading-[0.98] tracking-[0.01em] text-ink-light sm:text-5xl"
       >
         {c.configuratorSection.heading}
       </h2>
-      <p class="mt-3 text-base leading-relaxed text-muted-dark">
+      <p class="mt-3 max-w-[65ch] text-base leading-relaxed text-muted-dark">
         {c.configuratorSection.subheading}
       </p>
     </div>
@@ -46,7 +45,7 @@ const configDataJson = JSON.stringify({
               tabindex={idx === 0 ? 0 : -1}
               data-disc-tab={disc.id}
               class:list={[
-                'relative flex min-h-[54px] w-full cursor-pointer items-center justify-between gap-2 px-4 py-3 text-left font-display text-base font-extrabold uppercase tracking-[0.03em] transition-colors focus-visible:outline-offset-[-2px]',
+                'relative flex min-h-[54px] w-full cursor-pointer items-center justify-between gap-2 px-4 py-3 text-left font-display text-base font-bold tracking-[0.01em] transition-colors focus-visible:outline-offset-[-2px]',
                 idx === 0
                   ? 'bg-elevated text-ink-light'
                   : 'bg-carbon text-muted-dark hover:bg-panel hover:text-ink-light',
@@ -87,21 +86,21 @@ const configDataJson = JSON.stringify({
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
           <!-- Left Spec Summary & Bullets -->
           <div class="lg:col-span-7">
-            <div class="flex flex-wrap items-center gap-3">
-              <span data-disc-code class="bg-elevated px-2.5 py-1 font-mono text-xs font-bold text-volt tabular-nums">
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs tabular-nums">
+              <span data-disc-code class="font-bold uppercase text-volt">
                 SPEC {initialDisc.code}
               </span>
-              <span data-disc-baytime class="font-mono text-xs font-bold uppercase text-ink-light tabular-nums">
-                {initialDisc.bayTime}
+              <span aria-hidden="true" class="text-control-dark">·</span>
+              <span data-disc-quotecue class="font-medium text-ink-light">
+                {initialDisc.quoteCue}
               </span>
-              <span class="font-mono text-xs text-muted-dark">· Custom Quote to Vehicle</span>
             </div>
 
-            <h3 data-disc-title class="mt-3 font-display text-3xl font-black uppercase leading-none text-ink-light sm:text-4xl">
+            <h3 data-disc-title class="mt-3 font-display text-3xl font-black leading-tight text-ink-light sm:text-4xl">
               {initialDisc.title}
             </h3>
 
-            <p data-disc-summary class="mt-3 text-sm leading-relaxed text-muted-dark sm:text-[15px]">
+            <p data-disc-summary class="mt-3 max-w-[65ch] text-sm leading-relaxed text-muted-dark sm:text-[15px]">
               {initialDisc.summary}
             </p>
 
@@ -120,7 +119,7 @@ const configDataJson = JSON.stringify({
             <dl class="divide-y divide-rule-dark text-sm">
               <div class="pb-3.5">
                 <dt class="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-dark">
-                  Prep &amp; Disassembly Standard
+                  Prep &amp; Disassembly
                 </dt>
                 <dd data-disc-prep class="mt-1 text-ink-light">
                   {initialDisc.prepStandard}
@@ -128,7 +127,7 @@ const configDataJson = JSON.stringify({
               </div>
               <div class="py-3.5">
                 <dt class="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-dark">
-                  Post-Heat / Curing Protocol
+                  Post-Heat / Curing
                 </dt>
                 <dd data-disc-cure class="mt-1 text-ink-light">
                   {initialDisc.postHeatOrCure}
@@ -136,7 +135,7 @@ const configDataJson = JSON.stringify({
               </div>
               <div class="pt-3.5">
                 <dt class="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-dark">
-                  Garland Bay Scheduling
+                  Garland Scheduling
                 </dt>
                 <dd class="mt-1 font-mono text-xs text-muted-dark">
                   {c.streetAddress} · {c.hoursCompact}
@@ -151,7 +150,7 @@ const configDataJson = JSON.stringify({
                 data-ticket-value={initialDisc.ticketValue}
                 aria-pressed={defaultSelectedTicket.includes(initialDisc.ticketValue) ? 'true' : 'false'}
                 class:list={[
-                  'inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 border px-4 py-2.5 font-display text-sm font-extrabold uppercase tracking-[0.06em] transition-colors',
+                  'inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 border px-4 py-2.5 font-display text-base font-extrabold tracking-[0.02em] transition-colors',
                   defaultSelectedTicket.includes(initialDisc.ticketValue)
                     ? 'border-volt bg-elevated text-volt'
                     : 'border-control-dark bg-panel text-ink-light hover:border-volt',
@@ -169,7 +168,7 @@ const configDataJson = JSON.stringify({
 
               <a
                 href="#reserve"
-                class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-dark transition-colors hover:text-ink-light"
+                class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 font-mono text-xs font-bold text-muted-dark transition-colors hover:text-ink-light"
               >
                 <span>Open Garland Build Ticket</span>
                 <span class="text-volt" aria-hidden="true">&rarr;</span>
@@ -184,18 +183,13 @@ const configDataJson = JSON.stringify({
 
     <!-- Bottom Half: Technical Buyer Matrix (Cast Vinyl Wrap vs. Color / Stealth PPF) -->
     <div class="mt-16 border-t border-rule-dark pt-14">
-      <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div class="max-w-2xl">
-          <h3 class="font-display text-3xl font-black uppercase leading-none text-ink-light sm:text-4xl">
-            {c.filmMatrix.heading}
-          </h3>
-          <p class="mt-2.5 text-sm leading-relaxed text-muted-dark sm:text-base">
-            {c.filmMatrix.subheading}
-          </p>
-        </div>
-        <span class="self-start border border-rule-dark bg-panel px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-dark">
-          MATERIAL COMPARISON MATRIX
-        </span>
+      <div class="max-w-2xl">
+        <h3 class="font-display text-3xl font-black leading-tight text-ink-light sm:text-4xl">
+          {c.filmMatrix.heading}
+        </h3>
+        <p class="mt-2.5 max-w-[65ch] text-sm leading-relaxed text-muted-dark sm:text-base">
+          {c.filmMatrix.subheading}
+        </p>
       </div>
 
       <!-- Desktop/Tablet Semantic Table (>= 640px) -->
@@ -218,13 +212,13 @@ const configDataJson = JSON.stringify({
           <tbody class="divide-y divide-rule-dark">
             {c.filmMatrix.rows.map((row) => (
               <tr>
-                <th scope="row" class="px-5 py-4 font-display text-base font-bold uppercase tracking-[0.02em] text-ink-light">
+                <th scope="row" class="px-5 py-3.5 font-display text-base font-bold tracking-[0.01em] text-ink-light">
                   {row.metric}
                 </th>
-                <td class="border-l border-rule-dark px-5 py-4 text-ink-light">
+                <td class="border-l border-rule-dark px-5 py-3.5 text-ink-light">
                   {row.castVinyl}
                 </td>
-                <td class="border-l border-rule-dark px-5 py-4 text-muted-dark">
+                <td class="border-l border-rule-dark px-5 py-3.5 text-muted-dark">
                   {row.colorPpf}
                 </td>
               </tr>
@@ -237,7 +231,7 @@ const configDataJson = JSON.stringify({
       <div class="mt-6 space-y-3 sm:hidden">
         {c.filmMatrix.rows.map((row) => (
           <div class="border border-rule-dark bg-panel p-4">
-            <h4 class="font-display text-lg font-extrabold uppercase tracking-[0.02em] text-ink-light">
+            <h4 class="font-display text-lg font-extrabold tracking-[0.01em] text-ink-light">
               {row.metric}
             </h4>
             <dl class="mt-3 space-y-2.5 border-t border-rule-dark pt-3 text-xs">
@@ -260,17 +254,17 @@ const configDataJson = JSON.stringify({
 
       <!-- Texas Sun Wrap-Safe Ceramic Callout -->
       <div class="mt-4 flex flex-col gap-3 border border-rule-dark border-l-4 border-l-volt bg-panel px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm leading-relaxed text-ink-light">
+        <p class="max-w-[65ch] text-sm leading-relaxed text-ink-light">
           {c.filmMatrix.ceramicTopcoatNote}
         </p>
         <button
           type="button"
           data-add-ceramic-topcoat
-          aria-pressed={defaultSelectedTicket.includes('Ceramic Coating') ? 'true' : 'false'}
-          class="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 border border-control-dark bg-carbon px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.06em] text-ink-light transition-colors hover:border-volt hover:text-volt"
+          aria-pressed={defaultSelectedTicket.includes('Wrap Ceramic Topcoat') ? 'true' : 'false'}
+          class="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 border border-control-dark bg-carbon px-4 py-2 font-mono text-xs font-bold text-ink-light transition-colors hover:border-volt hover:text-volt"
         >
           <span data-ceramic-glyph aria-hidden="true">+</span>
-          <span data-ceramic-label>Bundle Ceramic Topcoat</span>
+          <span data-ceramic-label>Bundle Wrap Ceramic</span>
         </button>
       </div>
     </div>
@@ -296,7 +290,7 @@ const configDataJson = JSON.stringify({
   const discTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-disc-tab]'));
   const discPanel = document.querySelector<HTMLElement>('[data-disc-panel]');
   const codeEl = document.querySelector<HTMLElement>('[data-disc-code]');
-  const bayTimeEl = document.querySelector<HTMLElement>('[data-disc-baytime]');
+  const quoteCueEl = document.querySelector<HTMLElement>('[data-disc-quotecue]');
   const titleEl = document.querySelector<HTMLElement>('[data-disc-title]');
   const summaryEl = document.querySelector<HTMLElement>('[data-disc-summary]');
   const specsList = document.querySelector<HTMLUListElement>('[data-disc-specs]');
@@ -310,6 +304,7 @@ const configDataJson = JSON.stringify({
   const ceramicGlyph = document.querySelector<HTMLElement>('[data-ceramic-glyph]');
   const ceramicLabel = document.querySelector<HTMLElement>('[data-ceramic-label]');
 
+  const WRAP_CERAMIC_VALUE = 'Wrap Ceramic Topcoat';
   let activeDisciplineId: StudioDiscipline['id'] = disciplines[0]?.id || 'full-wrap';
   let ticketDisciplines = new Set<string>(parsed.defaultDisciplines);
 
@@ -339,7 +334,7 @@ const configDataJson = JSON.stringify({
     });
 
     if (ceramicBundleBtn) {
-      const hasCeramic = ticketDisciplines.has('Ceramic Coating');
+      const hasCeramic = ticketDisciplines.has(WRAP_CERAMIC_VALUE);
       ceramicBundleBtn.setAttribute('aria-pressed', String(hasCeramic));
       ceramicBundleBtn.classList.toggle('border-volt', hasCeramic);
       ceramicBundleBtn.classList.toggle('bg-elevated', hasCeramic);
@@ -348,7 +343,7 @@ const configDataJson = JSON.stringify({
       ceramicBundleBtn.classList.toggle('bg-carbon', !hasCeramic);
       ceramicBundleBtn.classList.toggle('text-ink-light', !hasCeramic);
       if (ceramicGlyph) ceramicGlyph.textContent = hasCeramic ? '✓' : '+';
-      if (ceramicLabel) ceramicLabel.textContent = hasCeramic ? 'Ceramic Topcoat in Ticket' : 'Bundle Ceramic Topcoat';
+      if (ceramicLabel) ceramicLabel.textContent = hasCeramic ? 'Wrap Ceramic in Ticket' : 'Bundle Wrap Ceramic';
     }
   };
 
@@ -377,7 +372,7 @@ const configDataJson = JSON.stringify({
 
     discPanel?.setAttribute('aria-labelledby', `disc-tab-${chosen.id}`);
     if (codeEl) codeEl.textContent = `SPEC ${chosen.code}`;
-    if (bayTimeEl) bayTimeEl.textContent = chosen.bayTime;
+    if (quoteCueEl) quoteCueEl.textContent = chosen.quoteCue;
     if (titleEl) titleEl.textContent = chosen.title;
     if (summaryEl) summaryEl.textContent = chosen.summary;
     if (prepEl) prepEl.textContent = chosen.prepStandard;
@@ -441,7 +436,7 @@ const configDataJson = JSON.stringify({
   });
 
   ceramicBundleBtn?.addEventListener('click', () => {
-    requestTicketToggle('Ceramic Coating');
+    requestTicketToggle(WRAP_CERAMIC_VALUE);
   });
 
   window.addEventListener('dgn:disciplines-changed', (e) => {

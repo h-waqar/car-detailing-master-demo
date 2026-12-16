@@ -13,15 +13,15 @@ const swatchesJson = JSON.stringify(c.hero.swatches).replace(/</g, '\\u003c');
 ---
 
 <section id="top" aria-labelledby="hero-heading" class="scroll-mt-20 border-b border-rule-dark bg-carbon">
-  <div class="mx-auto max-w-[1440px] px-0 sm:px-6 lg:px-8 lg:pt-6 lg:pb-10">
+  <div class="mx-auto max-w-[1440px] px-0 sm:px-6 lg:px-8 lg:pt-3 lg:pb-6">
     <!-- Interactive Wrap Finish Showcase Stage -->
     <div class="border-b border-rule-dark bg-panel sm:border">
       <!-- Top Studio Telemetry Header Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule-dark bg-carbon px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] sm:px-6">
-        <span class="text-muted-dark">{c.hero.bayLocationStamp}</span>
-        <span class="flex items-center gap-2 text-ink-light tabular-nums">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule-dark bg-carbon px-4 py-2 font-mono text-[11px] sm:px-6">
+        <span class="uppercase tracking-[0.08em] text-muted-dark">{c.hero.bayLocationStamp}</span>
+        <span class="flex items-center gap-1.5 text-ink-light tabular-nums">
           <span class="text-volt" aria-hidden="true">★</span>
-          <span>{c.googleRating}</span>
+          <span class="font-bold">{c.googleRating}</span>
           <span class="sr-only">out of 5 stars</span>
           <span class="text-muted-dark">({c.reviewCountDisplay} Google Reviews)</span>
         </span>
@@ -34,7 +34,7 @@ const swatchesJson = JSON.stringify(c.hero.swatches).replace(/</g, '\\u003c');
           id="hero-swatch-stage"
           role="tabpanel"
           aria-labelledby={`swatch-tab-${initialSwatch.id}`}
-          class="relative aspect-[16/9] w-full overflow-hidden lg:min-h-[540px] lg:max-h-[680px]"
+          class="relative aspect-[16/9] w-full overflow-hidden lg:aspect-auto lg:h-[clamp(390px,54vh,490px)] lg:min-h-[380px] lg:max-h-[490px]"
         >
           {resolvedSwatches.map((sw, idx) => (
             <div
@@ -80,37 +80,36 @@ const swatchesJson = JSON.stringify(c.hero.swatches).replace(/</g, '\\u003c');
           ></div>
           <div
             aria-hidden="true"
-            class="pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden h-40 bg-gradient-to-t from-carbon/90 to-transparent lg:block"
+            class="pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden h-36 bg-gradient-to-t from-carbon/90 to-transparent lg:block"
           ></div>
         </div>
 
         <!-- Single Semantic Hero Copy & CTA Block (Stacks cleanly below photo <1024px; overlays lower-left >=1024px; outside tabpanel!) -->
-        <div class="border-t border-rule-dark bg-carbon p-5 sm:p-7 lg:pointer-events-none lg:absolute lg:inset-0 lg:z-30 lg:flex lg:flex-col lg:justify-end lg:border-t-0 lg:bg-transparent lg:p-8 xl:p-11">
+        <div class="border-t border-rule-dark bg-carbon p-5 sm:p-6 lg:pointer-events-none lg:absolute lg:inset-0 lg:z-30 lg:flex lg:flex-col lg:justify-end lg:border-t-0 lg:bg-transparent lg:p-6 xl:p-8">
           <div class="lg:pointer-events-auto lg:max-w-md">
-            <p class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-muted-dark lg:text-ink-light/90">
-              <span class="h-2 w-2 bg-volt" aria-hidden="true"></span>
-              <span>CUSTOM WRAP &amp; PAINT BAY · BY APPOINTMENT</span>
+            <p class="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-volt">
+              GARLAND WRAP BAY
             </p>
 
             <h1
               id="hero-heading"
-              class="mt-2.5 font-display text-[42px] font-black uppercase leading-[0.92] tracking-[-0.01em] text-ink-light sm:text-[54px] lg:mt-3 lg:text-[56px] xl:text-[68px]"
+              class="mt-2 font-display text-[40px] font-black uppercase leading-[0.92] tracking-[-0.01em] text-ink-light sm:text-[50px] lg:text-[52px] xl:text-[60px]"
             >
               <span class="block">{c.hero.headlineLines[0]}</span>
               <span class="block text-volt">{c.hero.headlineLines[1]}</span>
               <span class="block">{c.hero.headlineLines[2]}</span>
             </h1>
 
-            <p class="mt-3 text-sm leading-[1.6] text-muted-dark sm:text-base lg:mt-4 lg:text-[15px] lg:text-ink-light">
+            <p class="mt-2.5 max-w-[44ch] text-sm leading-[1.55] text-muted-dark sm:text-[15px] lg:mt-3 lg:text-ink-light">
               {c.hero.subheadline}
             </p>
 
-            <div class="mt-5 flex flex-col gap-2.5 sm:flex-row lg:mt-6 lg:flex-wrap lg:items-center lg:gap-3">
+            <div class="mt-4 flex flex-col gap-2.5 sm:flex-row lg:mt-5 lg:flex-wrap lg:items-center lg:gap-3">
               <button
                 type="button"
                 data-hero-spec-cta
                 data-active-finish={initialSwatch.ticketFinishValue}
-                class="focus-on-volt inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 bg-volt px-6 py-3 font-display text-base font-extrabold uppercase tracking-[0.06em] text-ink-dark transition-colors hover:bg-volt-hover sm:w-auto"
+                class="focus-on-volt inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 bg-volt px-5 py-2.5 font-display text-base font-extrabold tracking-[0.02em] text-ink-dark transition-colors hover:bg-volt-hover sm:w-auto"
               >
                 <span>{c.hero.primaryCtaLabel}</span>
                 <span aria-hidden="true">&rarr;</span>
@@ -118,7 +117,7 @@ const swatchesJson = JSON.stringify(c.hero.swatches).replace(/</g, '\\u003c');
 
               <a
                 href={c.phoneHref}
-                class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 border border-control-dark bg-carbon/90 px-5 py-3 font-mono text-xs font-bold text-ink-light tabular-nums transition-colors hover:border-volt sm:w-auto"
+                class="inline-flex min-h-[46px] w-full items-center justify-center gap-2 border border-control-dark bg-carbon/90 px-4 py-2.5 font-mono text-xs font-bold text-ink-light tabular-nums transition-colors hover:border-volt sm:w-auto"
               >
                 <span>{c.hero.secondaryCtaLabel} {c.phoneDisplay}</span>
               </a>
@@ -127,29 +126,29 @@ const swatchesJson = JSON.stringify(c.hero.swatches).replace(/</g, '\\u003c');
         </div>
       </div>
 
-      <!-- Active Finish Telemetry Readout Strip -->
-      <div class="grid grid-cols-1 gap-3 border-t border-rule-dark bg-panel px-4 py-3.5 sm:px-6 lg:grid-cols-12 lg:items-center">
-        <div class="lg:col-span-6">
-          <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-dark">
-            ACTIVE SHOWCASE SPEC
+      <!-- Compact Active Finish Telemetry Readout Strip -->
+      <div class="border-t border-rule-dark bg-panel px-4 py-2.5 sm:px-6 lg:flex lg:items-center lg:justify-between lg:gap-6">
+        <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+          <span class="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-muted-dark">
+            ACTIVE SPEC
           </span>
-          <p data-hero-vehicle class="mt-0.5 font-display text-lg font-bold uppercase tracking-[0.02em] text-ink-light">
+          <p data-hero-vehicle class="font-display text-lg font-bold tracking-[0.01em] text-ink-light">
             {initialSwatch.vehicleLabel}
           </p>
         </div>
 
-        <dl class="grid grid-cols-2 gap-3 font-mono text-xs sm:grid-cols-3 lg:col-span-6">
-          <div>
-            <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Film Gauge</dt>
-            <dd data-hero-thickness class="mt-0.5 font-bold text-ink-light tabular-nums">{initialSwatch.thickness}</dd>
+        <dl class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 font-mono text-xs sm:grid-cols-3 lg:mt-0 lg:flex lg:shrink-0 lg:items-center lg:gap-5">
+          <div class="flex items-baseline gap-1.5">
+            <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Gauge</dt>
+            <dd data-hero-thickness class="font-bold text-ink-light tabular-nums">{initialSwatch.thickness}</dd>
           </div>
-          <div>
-            <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Bay Turnaround</dt>
-            <dd data-hero-days class="mt-0.5 font-bold text-volt tabular-nums">{initialSwatch.bayDays}</dd>
+          <div class="flex items-baseline gap-1.5">
+            <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Build</dt>
+            <dd data-hero-days class="font-bold text-volt tabular-nums">{initialSwatch.bayDays}</dd>
           </div>
-          <div class="col-span-2 sm:col-span-1">
-            <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Topcoat Spec</dt>
-            <dd data-hero-topcoat class="mt-0.5 text-[11px] leading-snug text-muted-dark">{initialSwatch.topcoatNote}</dd>
+          <div class="col-span-2 flex items-baseline gap-1.5 sm:col-span-1">
+            <dt class="sr-only">Topcoat Spec</dt>
+            <dd data-hero-topcoat class="text-[11px] text-muted-dark">{initialSwatch.topcoatNote}</dd>
           </div>
         </dl>
       </div>
@@ -171,7 +170,7 @@ const swatchesJson = JSON.stringify(c.hero.swatches).replace(/</g, '\\u003c');
               tabindex={idx === 0 ? 0 : -1}
               data-swatch-tab={sw.id}
               class:list={[
-                'group relative flex min-h-[72px] w-full cursor-pointer items-center gap-3.5 px-4 py-3.5 text-left transition-colors focus-visible:outline-offset-[-2px]',
+                'group relative flex min-h-[64px] w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left transition-colors focus-visible:outline-offset-[-2px]',
                 idx === 0
                   ? 'bg-elevated text-ink-light'
                   : 'bg-carbon text-muted-dark hover:bg-panel hover:text-ink-light',
@@ -189,11 +188,11 @@ const swatchesJson = JSON.stringify(c.hero.swatches).replace(/</g, '\\u003c');
               <span
                 aria-hidden="true"
                 style={sw.swatchStyle}
-                class="h-9 w-9 shrink-0 border border-ink-light/25 shadow-inner"
+                class="h-8 w-8 shrink-0 border border-control-dark shadow-inner"
               ></span>
 
               <span class="flex min-w-0 flex-col">
-                <span class="font-display text-base font-extrabold uppercase tracking-[0.02em] text-ink-light">
+                <span class="font-display text-base font-bold leading-tight tracking-[0.01em] text-ink-light">
                   {sw.name}
                 </span>
                 <span class="mt-0.5 font-mono text-[11px] text-muted-dark">
@@ -317,7 +316,11 @@ const swatchesJson = JSON.stringify(c.hero.swatches).replace(/</g, '\\u003c');
   specCtas.forEach((btn) => {
     btn.addEventListener('click', () => {
       const finish = btn.dataset.activeFinish || swatches[0]?.ticketFinishValue || 'Satin Nardo Grey';
-      window.dispatchEvent(new CustomEvent('dgn:select-finish', { detail: { finish, focusForm: true } }));
+      window.dispatchEvent(
+        new CustomEvent('dgn:select-finish', {
+          detail: { finish, ensureDiscipline: 'Full Vinyl Wrap', focusForm: true },
+        })
+      );
       const target = document.getElementById('reserve');
       if (target) {
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

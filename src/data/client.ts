@@ -10,9 +10,10 @@ export interface IntentPillar {
   subtitle: string;
   whoFor: string;
   startingRange: string;
+  pricingNote?: string;
   bayStay: string;
   description: string;
-  briefService: string;
+  briefServices: string[];
 }
 
 export interface ProtectionMatrixRow {
@@ -92,6 +93,7 @@ export interface ClientConfig {
   googleRating: string;
   reviewCount: number;
   demoMode: boolean;
+  leadApiUrl: string;
   web3formsKey: string;
   navLinks: NavItem[];
   headerCtaLabel: string;
@@ -197,8 +199,8 @@ export const clientConfig: ClientConfig = {
   googleMapsUrl:
     'https://www.google.com/maps/search/?api=1&query=4812+Burnet+Rd+Suite+104+Austin+TX+78756',
   serviceAreas: ['Austin', 'Round Rock', 'Cedar Park', 'Westlake', 'Lakeway'],
-  hoursDisplay: 'Mon–Fri: 8:00 AM – 6:00 PM · Sat: 9:00 AM – 3:00 PM · Sun: Closed',
-  hoursCompact: 'Mon–Fri 8–6 · Sat 9–3',
+  hoursDisplay: 'Mon\u2011Fri:\u00A08:00\u00A0AM\u00A0–\u00A06:00\u00A0PM · Sat:\u00A09:00\u00A0AM\u00A0–\u00A03:00\u00A0PM · Sun:\u00A0Closed',
+  hoursCompact: 'Mon\u2011Fri\u00A08\u20116 · Sat\u00A09\u20113',
   openingHoursSchema: ['Mo-Fr 08:00-18:00', 'Sa 09:00-15:00'],
   phoneDisplay: '(512) 555-0194',
   phoneE164: '+1-512-555-0194',
@@ -208,6 +210,7 @@ export const clientConfig: ClientConfig = {
   googleRating: '4.9',
   reviewCount: 148,
   demoMode: true,
+  leadApiUrl: import.meta.env.PUBLIC_LEAD_API_URL ?? '',
   web3formsKey: 'DEMO_MODE',
   navLinks: [
     { label: 'Capabilities', href: '#capabilities' },
@@ -248,22 +251,24 @@ export const clientConfig: ClientConfig = {
       subtitle: 'Paint Correction',
       whoFor: 'Dealer haze, buffer trails, or wash swirls.',
       startingRange: '$599+',
+      pricingNote: 'Single-stage gloss to 3-stage leveling',
       bayStay: '1–3 Days',
       description:
         'Measured leveling that restores metallic clarity while preserving factory UV clearcoat.',
-      briefService: 'Multi-Stage Paint Correction',
+      briefServices: ['Multi-Stage Paint Correction'],
     },
     {
       id: 'shield',
       numeral: 'II',
       name: 'Shield',
-      subtitle: '10-mil PPF & 9H Ceramic',
+      subtitle: '10-mil PPF or 9H Ceramic',
       whoFor: 'New deliveries and daily drivers facing highway gravel.',
       startingRange: '$1,250+',
+      pricingNote: 'Partial Front PPF or Ceramic · Combos from $2,950+',
       bayStay: '2–5 Days',
       description:
-        'Tucked-edge self-healing urethane film paired with indoor-cured ceramic on paint, glass, and wheels.',
-      briefService: 'PPF (Front / Track / Full)',
+        'Tucked-edge self-healing urethane film or indoor-cured ceramic—often paired on front impact zones and glass.',
+      briefServices: ['PPF (Front / Track / Full)', '9H Ceramic Coating'],
     },
     {
       id: 'preserve',
@@ -272,10 +277,11 @@ export const clientConfig: ClientConfig = {
       subtitle: 'Preservation Wash',
       whoFor: 'Coated and wrapped cars keeping hydrophobic tension sharp.',
       startingRange: '$240+',
+      pricingNote: 'Deionized decon & annual coating topper',
       bayStay: '3–4 Hours',
       description:
         'Deionized rinse, pH-neutral hand decon, seam check, and annual coating refresh.',
-      briefService: 'Preservation Wash & Care',
+      briefServices: ['Preservation Wash & Care'],
     },
     {
       id: 'tailor',
@@ -284,10 +290,11 @@ export const clientConfig: ClientConfig = {
       subtitle: 'Concours Prep',
       whoFor: 'Auction entries, air-cooled cars, and satin stealth wraps.',
       startingRange: 'By Spec',
+      pricingNote: 'Quoted after in-bay ultrasonic inspection',
       bayStay: '4–7 Days',
       description:
         'Wheel-off suspension detailing, bulk film wrapping, and documented paint-depth dossiers.',
-      briefService: 'Tailored Concours Prep',
+      briefServices: ['Tailored Concours Prep'],
     },
   ],
   matrixSection: {
@@ -331,6 +338,12 @@ export const clientConfig: ClientConfig = {
         ppf: 'Hand wash with seam care',
         ceramic: 'Fast rinsing & tight beading',
         combo: 'Quickest wash, every panel',
+      },
+      {
+        axis: 'Starting Price',
+        ppf: 'From $1,250',
+        ceramic: 'From $1,250',
+        combo: 'From $2,950',
       },
     ],
     zoneHeading: 'PPF Coverage Map',
@@ -396,7 +409,7 @@ export const clientConfig: ClientConfig = {
         narrative:
           'Two measured passes cleared transport haze, keeping 138 µm of OEM paint before wrapping every panel and louver in 10-mil satin film.',
         src: '/images/case-porsche-gt3rs.webp',
-        alt: 'Jet Black Porsche 911 GT3 RS finished in full-body Satin Stealth PPF with yellow ceramic brake calipers photographed in golden evening light',
+        alt: 'Jet Black Porsche 911 GT3 RS finished in full-body Satin Stealth PPF with yellow ceramic brake calipers inside the Austin limestone daylight bay',
       },
       {
         id: 'rivian-r1t',
@@ -409,7 +422,7 @@ export const clientConfig: ClientConfig = {
         narrative:
           'Built for Hill Country gravel. We wrapped the front clip, rockers, and lower arches in 10-mil urethane, then sealed paint and trim.',
         src: '/images/case-rivian.webp',
-        alt: 'Forest Green 2024 Rivian R1T Quad-Motor with yellow brake calipers gleaming in warm golden daylight after Track Pack PPF and ceramic coating',
+        alt: 'Forest Green Metallic 2024 Rivian R1T finished with Track Pack PPF and ceramic coating inside the Austin limestone studio bay',
       },
       {
         id: 'aston-vantage',
@@ -422,7 +435,7 @@ export const clientConfig: ClientConfig = {
         narrative:
           'Two-stage jeweling cleared rotary haze from the aluminum bonnet without thinning crease lines, followed by full-front film and ceramic.',
         src: '/images/case-aston-vantage.webp',
-        alt: 'Cobalt Blue Metallic 2023 Aston Martin Vantage V8 coupe in clean twilight coastal light after two-stage paint correction and ceramic coating',
+        alt: 'Cobalt Blue Metallic 2023 Aston Martin Vantage V8 coupe inside the Austin limestone studio bay after two-stage paint correction and ceramic coating',
       },
     ],
     detailStripHeading: 'Studio Craft Contact Sheet',
@@ -450,10 +463,10 @@ export const clientConfig: ClientConfig = {
       },
       {
         figure: 'Fig. 04',
-        title: 'Vintage Fender & Acrylic Lens',
-        caption: 'Single-stage aluminum and lens clarity.',
+        title: 'Aluminum Clamshell & Gloss',
+        caption: 'Jeweled metallic contours in daylight.',
         src: '/images/strip-gallery-fender.webp',
-        alt: 'Overhead editorial macro of a classic silver sports car fender and clear covered headlamp resting over warm limestone gallery tiles',
+        alt: 'Close-up of a Cobalt Blue Metallic Aston Martin Vantage front fender, sculpted aluminum bonnet, and headlamp photographed inside the Austin limestone studio bay',
       },
     ],
   },
@@ -509,7 +522,7 @@ export const clientConfig: ClientConfig = {
   },
   faqSection: {
     eyebrow: 'Concierge Reference',
-    heading: 'Film, Clearcoat & Austin Drop-Off',
+    heading: 'Film, Clearcoat & Austin Drop\u2011Off',
     subheading:
       'Direct answers on wrapped seams, paint safety, and scheduling.',
     categories: [
@@ -531,7 +544,7 @@ export const clientConfig: ClientConfig = {
       },
       {
         id: 'ceramic-correction',
-        label: 'Ceramic & Correction',
+        label: 'Ceramic & Polish',
         items: [
           {
             question: 'Why polish a new car before ceramic coating?',
@@ -547,7 +560,7 @@ export const clientConfig: ClientConfig = {
       },
       {
         id: 'austin-dropoff',
-        label: 'Austin Studio & Care',
+        label: 'Austin Studio',
         items: [
           {
             question: 'Can my car ship straight from the dealer?',
@@ -581,11 +594,11 @@ export const clientConfig: ClientConfig = {
     defaultServices: ['PPF (Front / Track / Full)', '9H Ceramic Coating'],
     defaultChannel: 'Text',
     namePlaceholder: 'Lauren Caldwell',
-    vehiclePlaceholder: 'e.g., 2025 Porsche 911 GT3 / Rivian R1S / Ferrari 296',
+    vehiclePlaceholder: 'e.g., 2025 Porsche 911 GT3 or Rivian R1S',
     notesPlaceholder:
       'Mention paint color, desired PPF coverage (Full Front / Track / Stealth), delivery date, or swirl concerns...',
     submitLabel: 'Submit Consultation Brief',
-    submittingLabel: 'Submitting Brief...',
+    submittingLabel: 'Submitting brief…',
     successTitle: 'Consultation Brief Logged',
     successBody:
       'Your vehicle brief has been received by our Austin studio desk. Expect a direct reply via your chosen channel with scope options and Burnet Rd openings, or call (512) 555-0194.',

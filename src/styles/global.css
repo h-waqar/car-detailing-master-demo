@@ -55,10 +55,20 @@
   }
 
   h1,
-  h2,
+  h2 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
   h3,
   h4 {
     font-family: var(--font-display);
+  }
+
+  input,
+  textarea,
+  select {
+    scroll-margin-top: 120px;
   }
 
   ::selection {
@@ -126,41 +136,27 @@
   transition: fill 200ms ease, stroke 200ms ease, stroke-width 200ms ease, opacity 200ms ease;
 }
 
-.ppf-zone[data-zone-active="false"]:hover {
+.ppf-zone[data-zone-active="false"]:hover,
+.ppf-zone[data-zone-active="false"][data-zone-hover="true"] {
   fill: #F6ECE9;
   stroke: #8C2D19;
   stroke-width: 2.25;
 }
 
-.ppf-zone[data-zone-active="true"]:hover {
+.ppf-zone[data-zone-active="true"]:hover,
+.ppf-zone[data-zone-active="true"][data-zone-hover="true"] {
   stroke: #181715;
   stroke-width: 2.25;
   opacity: 0.92;
 }
 
-.ppf-zone:focus-visible {
-  outline: 2px solid #8C2D19;
-  outline-offset: 2px;
-}
-
-.ppf-zone[data-zone-active="false"]:focus-visible {
-  fill: #F6ECE9;
-  stroke: #8C2D19;
-  stroke-width: 2.5;
-}
-
-.ppf-zone[data-zone-active="true"]:focus-visible {
-  stroke: #181715;
-  stroke-width: 2.5;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .ppf-zone,
-  [data-apex-sticky-bar] {
-    transition: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

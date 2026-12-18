@@ -7,6 +7,8 @@ const cp = c.cinemaProof;
 const beforeImg = resolveImage(cp.beforeImage);
 const afterImg = resolveImage(cp.afterImage);
 const splitArrow = (value: string) => value.split(' → ');
+const arrowHintPhrase = ' or use arrow keys';
+const subheadingParts = cp.subheading.split(arrowHintPhrase);
 ---
 
 {/* Warm Espresso Contrast Band: 16:9 Paint Correction Proof */}
@@ -17,17 +19,25 @@ const splitArrow = (value: string) => value.split(' → ');
 >
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-2xl text-center">
-      <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-espresso-accent">
+      <p class="font-mono text-xs uppercase tracking-[0.10em] text-espresso-accent">
         {cp.eyebrow}
       </p>
       <h2
         id="cinema-heading"
-        class="mt-2 font-display text-3xl font-normal leading-[1.1] tracking-[-0.02em] text-espresso-ink sm:text-5xl"
+        class="mt-2 font-display text-3xl font-normal leading-[1.1] tracking-[-0.02em] text-espresso-ink text-balance sm:text-5xl"
       >
         {cp.heading}
       </h2>
-      <p class="mx-auto mt-3 max-w-[65ch] text-sm leading-relaxed text-espresso-muted sm:text-base">
-        {cp.subheading}
+      <p class="mx-auto mt-3 max-w-[60ch] text-pretty text-sm leading-relaxed text-espresso-muted sm:text-base">
+        {subheadingParts.length === 2 ? (
+          <>
+            {subheadingParts[0]}
+            <span class="hidden sm:inline">{arrowHintPhrase}</span>
+            {subheadingParts[1]}
+          </>
+        ) : (
+          cp.subheading
+        )}
       </p>
     </div>
 
@@ -35,7 +45,8 @@ const splitArrow = (value: string) => value.split(' → ');
     <div class="mt-10 border border-espresso-rule bg-espresso-card">
       <div
         data-cinema-stage
-        class="relative aspect-[16/9] w-full select-none bg-[#121110]"
+        style="touch-action: pan-y;"
+        class="relative aspect-[16/9] w-full cursor-ew-resize select-none bg-[#121110]"
       >
         {/* Clipped image layers isolated in inner overflow-hidden wrapper so handle/focus ring never clip at 0%/100% */}
         <div class="pointer-events-none absolute inset-0 overflow-hidden">
@@ -96,17 +107,23 @@ const splitArrow = (value: string) => value.split(' → ');
           </div>
         </div>
 
-        {/* Non-overlapping Flex Corner Badges (320px+ Safe) */}
+        {/* Non-overlapping Corner Badges (Fade cleanly near 0%/100% so divider never cuts through text) */}
         <div class="pointer-events-none absolute inset-x-2 top-2 z-10 flex items-center justify-between gap-2 sm:inset-x-4 sm:top-4">
-          <span class="max-w-[48%] truncate border border-espresso-rule bg-espresso/90 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.04em] text-espresso-ink sm:max-w-none sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.1em]">
-            {cp.beforeLabel}
+          <span
+            data-cinema-before-badge
+            class="border border-espresso-rule bg-espresso/90 px-2.5 py-1 font-mono text-xs uppercase tracking-[0.06em] text-espresso-ink transition-opacity duration-150 sm:tracking-[0.08em]"
+          >
+            Before<span class="hidden sm:inline"> · Uncorrected</span>
           </span>
-          <span class="max-w-[48%] truncate border border-espresso-rule bg-espresso/90 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.04em] text-espresso-accent sm:max-w-none sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.1em]">
-            {cp.afterLabel}
+          <span
+            data-cinema-after-badge
+            class="border border-espresso-rule bg-espresso/90 px-2.5 py-1 font-mono text-xs uppercase tracking-[0.06em] text-espresso-accent transition-opacity duration-150 sm:tracking-[0.08em]"
+          >
+            After<span class="hidden sm:inline"> · 2-Stage + SiO2</span>
           </span>
         </div>
 
-        {/* Native Accessible Range Input (Keyboard + Touch + Pointer) */}
+        {/* Native Accessible Range Input (Keyboard + Assistive Tech; Pointer/Touch handled cleanly on stage for vertical-scroll safety) */}
         <input
           type="range"
           min="0"
@@ -115,7 +132,7 @@ const splitArrow = (value: string) => value.split(' → ');
           aria-label="Compare uncorrected oxidized clearcoat versus two-stage corrected finish"
           aria-valuetext="50 percent uncorrected paint visible"
           data-cinema-range
-          class="cinema-range absolute inset-0 z-30 h-full w-full cursor-ew-resize"
+          class="cinema-range pointer-events-none absolute inset-0 z-30 h-full w-full opacity-0"
         />
 
         {/* Hairline Visual Divider (tracks exact split percentage 0%..100%) */}
@@ -150,7 +167,7 @@ const splitArrow = (value: string) => value.split(' → ');
           const parts = splitArrow(m.value);
           return (
             <div class="px-5 py-4 text-center sm:px-6 sm:py-5">
-              <dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-espresso-muted">
+              <dt class="font-mono text-xs uppercase tracking-[0.08em] text-espresso-muted">
                 {m.label}
               </dt>
               <dd class="mt-1 font-mono text-sm font-medium text-espresso-ink tabular-nums sm:text-base">
@@ -173,19 +190,35 @@ const splitArrow = (value: string) => value.split(' → ');
 </section>
 
 <script>
+  const stage = document.querySelector<HTMLElement>('[data-cinema-stage]');
   const rangeInput = document.querySelector<HTMLInputElement>('[data-cinema-range]');
   const afterWrap = document.querySelector<HTMLElement>('[data-cinema-after-wrap]');
   const divider = document.querySelector<HTMLElement>('[data-cinema-divider]');
   const handle = document.querySelector<HTMLElement>('[data-cinema-handle]');
+  const beforeBadge = document.querySelector<HTMLElement>('[data-cinema-before-badge]');
+  const afterBadge = document.querySelector<HTMLElement>('[data-cinema-after-badge]');
 
   const updateSlider = (val: number) => {
     const clamped = Math.max(0, Math.min(100, Math.round(val)));
+    if (rangeInput && Number(rangeInput.value) !== clamped) {
+      rangeInput.value = String(clamped);
+    }
     if (afterWrap) afterWrap.style.clipPath = `inset(0 0 0 ${clamped}%)`;
     if (divider) divider.style.left = `${clamped}%`;
     if (handle) handle.style.left = `clamp(22px, ${clamped}%, calc(100% - 22px))`;
+    if (beforeBadge) beforeBadge.classList.toggle('opacity-0', clamped < 22);
+    if (afterBadge) afterBadge.classList.toggle('opacity-0', clamped > 78);
     if (rangeInput) {
       rangeInput.setAttribute('aria-valuetext', `${clamped} percent uncorrected paint visible`);
     }
+  };
+
+  const setFromClientX = (clientX: number) => {
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pct = ((clientX - rect.left) / rect.width) * 100;
+    updateSlider(pct);
   };
 
   if (rangeInput) {
@@ -201,5 +234,67 @@ const splitArrow = (value: string) => value.split(' → ');
         updateSlider(next);
       }
     });
+  }
+
+  if (stage) {
+    let isMouseDragging = false;
+    stage.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      isMouseDragging = true;
+      setFromClientX(e.clientX);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isMouseDragging) return;
+      setFromClientX(e.clientX);
+    });
+    window.addEventListener('mouseup', () => {
+      isMouseDragging = false;
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchMode: 'pending' | 'horizontal' | 'vertical' | null = null;
+
+    stage.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        const t = e.touches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+        touchMode = 'pending';
+      },
+      { passive: true }
+    );
+
+    stage.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!touchMode || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = t.clientY - touchStartY;
+
+        if (touchMode === 'pending') {
+          if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
+            touchMode = 'horizontal';
+          } else if (Math.abs(dy) >= Math.abs(dx) && Math.abs(dy) > 8) {
+            touchMode = 'vertical';
+          }
+        }
+
+        if (touchMode === 'horizontal') {
+          e.preventDefault();
+          setFromClientX(t.clientX);
+        }
+      },
+      { passive: false }
+    );
+
+    const endTouch = () => {
+      touchMode = null;
+    };
+    stage.addEventListener('touchend', endTouch, { passive: true });
+    stage.addEventListener('touchcancel', endTouch, { passive: true });
   }
 </script>

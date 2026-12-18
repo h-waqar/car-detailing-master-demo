@@ -14,7 +14,7 @@ import { clientConfig as c } from '../data/client';
       <span class="font-display text-xl font-medium tracking-[0.06em] text-ink sm:text-[22px]">
         {c.shortWordmark}
       </span>
-      <span class="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-muted sm:inline">
+      <span class="hidden font-mono text-xs uppercase tracking-[0.10em] text-muted sm:inline">
         {c.city}
       </span>
     </a>
@@ -24,7 +24,7 @@ import { clientConfig as c } from '../data/client';
       {c.navLinks.map((link) => (
         <a
           href={link.href}
-          class="inline-flex min-h-[44px] items-center px-2 text-sm font-medium text-muted transition-colors hover:text-ink"
+          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2.5 text-sm font-medium text-muted transition-colors hover:text-ink"
         >
           {link.label}
         </a>
@@ -85,9 +85,11 @@ import { clientConfig as c } from '../data/client';
       ))}
     </nav>
     <div class="mt-4 flex flex-col gap-3 border-t border-hairline pt-4 md:hidden">
-      <p class="font-mono text-[11px] text-muted">
-        {c.address} · {c.hoursCompact}
-      </p>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted">
+        <span>{c.address}</span>
+        <span class="whitespace-nowrap">Mon&#8209;Fri&nbsp;8&#8209;6</span>
+        <span class="whitespace-nowrap">Sat&nbsp;9&#8209;3</span>
+      </div>
       <a
         href={c.phoneHref}
         data-apex-mobile-link
@@ -106,11 +108,19 @@ import { clientConfig as c } from '../data/client';
   </div>
 </header>
 
-{/* Mobile Sticky Quick-Action Bar */}
+{/* Full-Viewport Backdrop Scrim Behind Open Mobile/Tablet Drawer */}
+<div
+  data-apex-drawer-scrim
+  aria-hidden="true"
+  class="fixed inset-0 top-16 z-40 hidden bg-[#181715]/45 backdrop-blur-[1px] lg:hidden"
+></div>
+
+{/* Mobile Sticky Quick-Action Bar (hidden until hero CTAs leave viewport, and hidden when drawer or #brief is active) */}
 <nav
   aria-label="Quick actions"
+  aria-hidden="true"
   data-apex-sticky-bar
-  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-control-edge bg-limestone/95 backdrop-blur-sm transition-transform duration-200 motion-reduce:transition-none md:hidden"
+  class="pointer-events-none invisible fixed inset-x-0 bottom-0 z-40 grid translate-y-full grid-cols-2 border-t border-control-edge bg-limestone/95 backdrop-blur-sm transition-transform duration-200 motion-reduce:transition-none md:hidden"
   style="padding-bottom: env(safe-area-inset-bottom, 0px);"
 >
   <a
@@ -132,43 +142,80 @@ import { clientConfig as c } from '../data/client';
   const header = document.querySelector<HTMLElement>('[data-apex-header]');
   const toggleBtn = document.querySelector<HTMLButtonElement>('[data-apex-menu-toggle]');
   const drawer = document.querySelector<HTMLElement>('[data-apex-mobile-drawer]');
+  const scrim = document.querySelector<HTMLElement>('[data-apex-drawer-scrim]');
   const openIcon = toggleBtn?.querySelector<SVGElement>('[data-icon-open]');
   const closeIcon = toggleBtn?.querySelector<SVGElement>('[data-icon-close]');
   const stickyBar = document.querySelector<HTMLElement & { inert: boolean }>('[data-apex-sticky-bar]');
+  const heroCtasEl = document.querySelector<HTMLElement>('[data-apex-hero-ctas]');
+  const briefEl = document.getElementById('brief');
+  const footerEl = document.querySelector('footer');
+
+  let menuOpen = false;
+  let pastHeroCtas = heroCtasEl ? heroCtasEl.getBoundingClientRect().bottom <= 64 : true;
+  let briefVisible = false;
+  let footerVisible = false;
+
+  const syncStickyBar = () => {
+    if (!stickyBar) return;
+    const hide = menuOpen || !pastHeroCtas || briefVisible || footerVisible;
+    if (hide && stickyBar.contains(document.activeElement)) {
+      if (menuOpen) {
+        toggleBtn?.focus({ preventScroll: true });
+      } else {
+        briefEl?.focus({ preventScroll: true });
+      }
+    }
+    stickyBar.classList.toggle('translate-y-full', hide);
+    stickyBar.classList.toggle('pointer-events-none', hide);
+    stickyBar.classList.toggle('invisible', hide);
+    stickyBar.setAttribute('aria-hidden', String(hide));
+    stickyBar.inert = hide;
+  };
+
+  if (stickyBar) {
+    stickyBar.inert = true;
+  }
 
   const setOpen = (isOpen: boolean) => {
     if (!toggleBtn || !drawer) return;
+    menuOpen = isOpen;
     toggleBtn.setAttribute('aria-expanded', String(isOpen));
     toggleBtn.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
     drawer.classList.toggle('hidden', !isOpen);
+    scrim?.classList.toggle('hidden', !isOpen);
     openIcon?.classList.toggle('hidden', isOpen);
     closeIcon?.classList.toggle('hidden', !isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+    syncStickyBar();
   };
 
   toggleBtn?.addEventListener('click', () => {
     setOpen(toggleBtn.getAttribute('aria-expanded') !== 'true');
   });
 
+  scrim?.addEventListener('click', () => setOpen(false));
+
   document.querySelectorAll<HTMLAnchorElement>('[data-apex-mobile-link]').forEach((link) => {
     link.addEventListener('click', () => setOpen(false));
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && toggleBtn?.getAttribute('aria-expanded') === 'true') {
+    if (e.key === 'Escape' && menuOpen) {
       setOpen(false);
-      toggleBtn.focus();
+      toggleBtn?.focus();
     }
   });
 
   document.addEventListener('click', (e) => {
-    if (toggleBtn?.getAttribute('aria-expanded') === 'true' && header && !header.contains(e.target as Node)) {
+    const target = e.target as Node;
+    if (menuOpen && header && !header.contains(target) && target !== scrim) {
       setOpen(false);
     }
   });
 
   header?.addEventListener('focusout', (e) => {
     const next = e.relatedTarget as Node | null;
-    if (toggleBtn?.getAttribute('aria-expanded') === 'true' && next && !header.contains(next)) {
+    if (menuOpen && next && !header.contains(next)) {
       setOpen(false);
     }
   });
@@ -177,35 +224,24 @@ import { clientConfig as c } from '../data/client';
     if (e.matches) setOpen(false);
   });
 
-  const briefEl = document.getElementById('brief');
-  const footerEl = document.querySelector('footer');
-  if (stickyBar && briefEl && 'IntersectionObserver' in window) {
-    let briefVisible = false;
-    let footerVisible = false;
-
-    const syncStickyBar = () => {
-      const hide = briefVisible || footerVisible;
-      if (hide && stickyBar.contains(document.activeElement)) {
-        briefEl.focus({ preventScroll: true });
-      }
-      stickyBar.classList.toggle('translate-y-full', hide);
-      stickyBar.classList.toggle('pointer-events-none', hide);
-      stickyBar.classList.toggle('invisible', hide);
-      stickyBar.setAttribute('aria-hidden', String(hide));
-      stickyBar.inert = hide;
-    };
-
+  if (stickyBar && 'IntersectionObserver' in window) {
     const obs = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.target === briefEl) briefVisible = entry.isIntersecting;
+          if (heroCtasEl && entry.target === heroCtasEl) {
+            pastHeroCtas = !entry.isIntersecting && entry.boundingClientRect.bottom <= 64;
+          }
+          if (briefEl && entry.target === briefEl) briefVisible = entry.isIntersecting;
           if (footerEl && entry.target === footerEl) footerVisible = entry.isIntersecting;
         }
         syncStickyBar();
       },
       { threshold: 0.05 }
     );
-    obs.observe(briefEl);
+    if (heroCtasEl) obs.observe(heroCtasEl);
+    if (briefEl) obs.observe(briefEl);
     if (footerEl) obs.observe(footerEl);
   }
+
+  syncStickyBar();
 </script>

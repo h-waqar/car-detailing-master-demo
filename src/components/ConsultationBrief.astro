@@ -2,9 +2,10 @@
 import { clientConfig as c } from '../data/client';
 
 const bf = c.briefForm;
-const isPreviewMode = c.demoMode || !c.web3formsKey || c.web3formsKey === 'DEMO_MODE';
+const isPreviewMode = !c.leadApiUrl && (c.demoMode || !c.web3formsKey || c.web3formsKey === 'DEMO_MODE');
 
 const briefMetaJson = JSON.stringify({
+  businessName: c.businessName,
   phoneDisplay: c.phoneDisplay,
   isPreviewMode,
   defaultOwnership: bf.defaultOwnership,
@@ -26,16 +27,13 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 >
   <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
     <div class="text-center">
-      <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-oxblood">
-        {bf.eyebrow}
-      </p>
       <h2
         id="brief-heading"
-        class="mt-2 font-display text-4xl font-normal leading-[1.08] tracking-[-0.02em] text-ink sm:text-5xl"
+        class="font-display text-4xl font-normal leading-[1.08] tracking-[-0.02em] text-ink text-balance sm:text-5xl"
       >
         {bf.heading}
       </h2>
-      <p class="mx-auto mt-3 max-w-[65ch] text-sm leading-relaxed text-muted sm:text-base">
+      <p class="mx-auto mt-3 max-w-[60ch] text-pretty text-sm leading-relaxed text-muted sm:text-base">
         {bf.subheading}
       </p>
     </div>
@@ -44,6 +42,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       <form
         id="apex-brief-form"
         data-apex-form
+        data-lead-api-url={c.leadApiUrl}
         data-preview-mode={String(isPreviewMode)}
         data-submit-label={bf.submitLabel}
         data-submitting-label={bf.submittingLabel}
@@ -57,7 +56,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         <input type="hidden" name="preferred_channel" value={bf.defaultChannel} data-brief-channel-input />
         <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-        <p class="font-mono text-[11px] text-muted">
+        <p class="font-mono text-xs text-muted">
           <span class="text-oxblood" aria-hidden="true">*</span> Required fields
         </p>
 
@@ -95,7 +94,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         {/* 2. Protection & Restoration Scope Checkboxes */}
         <fieldset>
           <legend class={labelCls}>Services of Interest</legend>
-          <div class="mt-1.5 flex flex-wrap gap-2">
+          <div class="mt-1.5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             {bf.serviceOptions.map((svc) => {
               const active = bf.defaultServices.includes(svc);
               return (
@@ -104,7 +103,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   data-brief-service-btn={svc}
                   aria-pressed={active ? 'true' : 'false'}
                   class:list={[
-                    'inline-flex min-h-[44px] cursor-pointer items-center gap-2 border px-3.5 py-2 text-left text-xs font-medium transition-colors',
+                    'inline-flex min-h-[44px] w-full cursor-pointer items-center justify-start gap-2.5 border px-3.5 py-2 text-left text-xs font-medium transition-colors sm:w-auto',
                     active
                       ? 'border-oxblood bg-oxblood-tint text-oxblood'
                       : 'border-control-edge bg-gallery text-ink hover:border-ink',
@@ -114,23 +113,25 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                     data-svc-box
                     aria-hidden="true"
                     class:list={[
-                      'flex h-3.5 w-3.5 shrink-0 items-center justify-center border text-[10px] leading-none',
+                      'flex h-4 w-4 shrink-0 items-center justify-center border',
                       active
                         ? 'border-oxblood bg-oxblood text-white'
                         : 'border-control-edge bg-gallery text-transparent',
                     ]}
                   >
-                    ✓
+                    <svg class="h-3 w-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+                      <path d="M2 6.5 4.8 9 10 3" />
+                    </svg>
                   </span>
                   <span>{svc}</span>
                 </button>
               );
             })}
           </div>
-          <p data-brief-service-live aria-live="polite" class="font-mono text-[11px] text-muted"></p>
+          <p data-brief-service-live aria-live="polite" class="font-mono text-xs text-muted"></p>
         </fieldset>
 
-        {/* 3. Vehicle & Contact Details + Permanently Mounted Alert */}
+        {/* 3. Vehicle & Contact Details + Permanently Mounted Validation Summary */}
         <div>
           <div
             id="apex-brief-error"
@@ -150,10 +151,19 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 name="vehicle"
                 type="text"
                 required
+                autocomplete="off"
+                inputmode="text"
+                enterkeyhint="next"
                 placeholder={bf.vehiclePlaceholder}
                 data-err="Please enter your vehicle year, make, and model."
+                data-error-id="apex-vehicle-error"
                 class={inputCls}
               />
+              <p
+                id="apex-vehicle-error"
+                data-field-error="apex-vehicle"
+                class="mt-1.5 hidden text-[13px] font-medium text-oxblood"
+              ></p>
             </div>
 
             <div>
@@ -166,10 +176,18 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 type="text"
                 required
                 autocomplete="name"
+                inputmode="text"
+                enterkeyhint="next"
                 placeholder={bf.namePlaceholder}
                 data-err="Please enter your name."
+                data-error-id="apex-name-error"
                 class={inputCls}
               />
+              <p
+                id="apex-name-error"
+                data-field-error="apex-name"
+                class="mt-1.5 hidden text-[13px] font-medium text-oxblood"
+              ></p>
             </div>
 
             <div>
@@ -212,10 +230,18 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 type="tel"
                 required
                 autocomplete="tel"
+                inputmode="tel"
+                enterkeyhint="next"
                 placeholder="(512) 555-0163"
                 data-err="Please enter a valid 7–15 digit phone number."
+                data-error-id="apex-contact-error"
                 class={inputCls}
               />
+              <p
+                id="apex-contact-error"
+                data-field-error="apex-contact"
+                class="mt-1.5 hidden text-[13px] font-medium text-oxblood"
+              ></p>
             </div>
           </div>
         </div>
@@ -227,19 +253,42 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
             id="apex-notes"
             name="notes"
             rows="3"
+            enterkeyhint="done"
             placeholder={bf.notesPlaceholder}
             class={inputCls}
           ></textarea>
-          <p class="mt-2 font-mono text-[11px] text-muted">
+          <p class="mt-2 max-w-[60ch] text-pretty font-mono text-xs text-muted">
             Need to share delivery or paint photos? Reply to our confirmation text or email after submitting.
+          </p>
+        </div>
+
+        {/* Accessible Network / API Error & Retry Banner Directly Above Submit */}
+        <div
+          id="apex-network-error"
+          data-apex-network-error
+          role="alert"
+          aria-atomic="true"
+          class="hidden border border-oxblood bg-oxblood-tint p-4 text-sm text-ink"
+        >
+          <p data-apex-network-error-msg class="font-medium text-oxblood"></p>
+          <p class="mt-1.5 text-xs leading-relaxed text-muted">
+            Your vehicle details above are preserved—try submitting again, or call our Austin desk directly at{' '}
+            <a
+              href={c.phoneHref}
+              class="inline-block font-mono font-medium text-oxblood underline underline-offset-2 hover:text-oxblood-hover"
+            >
+              {c.phoneDisplay}
+            </a>.
           </p>
         </div>
 
         {/* Submit Row */}
         <div class="flex flex-col gap-4 border-t border-hairline pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p class="font-mono text-[11px] text-muted">
-            {c.streetAddress}, {c.city} · {c.hoursCompact}
-          </p>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted">
+            <span>{c.streetAddress}, {c.city}</span>
+            <span class="whitespace-nowrap">Mon&#8209;Fri&nbsp;8&#8209;6</span>
+            <span class="whitespace-nowrap">Sat&nbsp;9&#8209;3</span>
+          </div>
 
           <button
             type="submit"
@@ -269,18 +318,13 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
           >
             #APX-2026-000000
           </span>
-          {isPreviewMode && (
-            <span class="border border-hairline bg-limestone px-3 py-1 font-mono text-xs text-muted">
-              Studio Demo · Sample Inquiry
-            </span>
-          )}
         </div>
 
         <div>
           <h3 id="apex-success-heading" class="font-display text-3xl font-medium text-ink">
             {bf.successTitle}
           </h3>
-          <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted">
+          <p class="mt-2 max-w-[60ch] text-pretty text-sm leading-relaxed text-muted">
             {bf.successBody}
           </p>
         </div>
@@ -329,6 +373,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
 <script>
   interface BriefMeta {
+    businessName: string;
     phoneDisplay: string;
     isPreviewMode: boolean;
     defaultOwnership: string;
@@ -340,6 +385,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const meta: BriefMeta = metaNode?.textContent
     ? JSON.parse(metaNode.textContent)
     : {
+        businessName: 'Apex Ceramic Studio',
         phoneDisplay: '(512) 555-0194',
         isPreviewMode: true,
         defaultOwnership: 'Taking Delivery Soon',
@@ -352,6 +398,8 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const successBox = document.querySelector<HTMLElement>('[data-apex-success]');
   const submitLive = document.querySelector<HTMLElement>('[data-apex-submit-live]');
   const errBox = document.querySelector<HTMLElement>('[data-apex-error]');
+  const networkErrBanner = document.querySelector<HTMLElement>('[data-apex-network-error]');
+  const networkErrMsg = document.querySelector<HTMLElement>('[data-apex-network-error-msg]');
   const submitBtn = document.querySelector<HTMLButtonElement>('[data-apex-submit]');
   const submitLabel = document.querySelector<HTMLElement>('[data-apex-submit-label]');
 
@@ -374,9 +422,9 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
   let selectedServices = new Set<string>(meta.defaultServices);
   let activeChannel: 'Text' | 'Call' | 'Email' = meta.defaultChannel;
-  let erroredField: HTMLInputElement | null = null;
   let focusTimer: number | null = null;
   let errorTimerId: number | null = null;
+  let highlightTimerId: number | null = null;
 
   const isValidEmail = (raw: string): boolean => {
     const val = raw.trim();
@@ -425,27 +473,58 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   briefSection?.addEventListener('pointerdown', cancelPendingFocus);
   briefSection?.addEventListener('focusin', cancelPendingFocus);
 
-  const clearError = () => {
+  const getFieldErrorEl = (field: HTMLInputElement): HTMLElement | null => {
+    const errId = field.dataset.errorId;
+    return errId ? document.getElementById(errId) : null;
+  };
+
+  const setFieldError = (field: HTMLInputElement, message: string) => {
+    const errEl = getFieldErrorEl(field);
+    field.setAttribute('aria-invalid', 'true');
+    if (errEl) {
+      errEl.textContent = message;
+      errEl.classList.remove('hidden');
+      field.setAttribute('aria-describedby', errEl.id);
+    }
+  };
+
+  const clearFieldError = (field: HTMLInputElement) => {
+    const errEl = getFieldErrorEl(field);
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
+    }
+  };
+
+  const clearSummaryError = () => {
     if (errorTimerId !== null) {
       window.clearTimeout(errorTimerId);
       errorTimerId = null;
     }
-    erroredField = null;
     if (errBox) {
       errBox.textContent = '';
       errBox.classList.remove(...ERROR_BOX_CLASSES);
     }
-    form?.querySelectorAll<HTMLInputElement>('[aria-describedby="apex-brief-error"]').forEach((el) => {
-      el.removeAttribute('aria-describedby');
-    });
   };
 
-  const showError = (message: string, target?: HTMLInputElement | null) => {
+  const clearNetworkError = () => {
+    if (networkErrBanner) networkErrBanner.classList.add('hidden');
+    if (networkErrMsg) networkErrMsg.textContent = '';
+  };
+
+  const clearAllErrors = () => {
+    clearSummaryError();
+    clearNetworkError();
+    form?.querySelectorAll<HTMLInputElement>('[required]').forEach((field) => clearFieldError(field));
+  };
+
+  const showSummaryError = (message: string) => {
     if (errorTimerId !== null) {
       window.clearTimeout(errorTimerId);
       errorTimerId = null;
     }
-    erroredField = target || null;
     if (errBox) {
       errBox.textContent = '';
       errBox.classList.add(...ERROR_BOX_CLASSES);
@@ -454,13 +533,14 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         if (errBox) errBox.textContent = message;
       }, 0);
     }
-    if (target) {
-      target.setAttribute('aria-invalid', 'true');
-      target.setAttribute('aria-describedby', 'apex-brief-error');
-      target.focus();
-    } else if (errBox) {
+  };
+
+  const showNetworkError = (message: string) => {
+    if (networkErrMsg) networkErrMsg.textContent = message;
+    if (networkErrBanner) {
+      networkErrBanner.classList.remove('hidden');
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      errBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+      networkErrBanner.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
     }
   };
 
@@ -512,6 +592,17 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     if (servicesInput) servicesInput.value = Array.from(selectedServices).join(', ');
   };
 
+  const pulseSelectedServices = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (highlightTimerId !== null) window.clearTimeout(highlightTimerId);
+    const activeBtns = serviceBtns.filter((btn) => selectedServices.has(btn.dataset.briefServiceBtn || ''));
+    activeBtns.forEach((btn) => btn.classList.add('ring-2', 'ring-oxblood', 'ring-offset-1'));
+    highlightTimerId = window.setTimeout(() => {
+      highlightTimerId = null;
+      activeBtns.forEach((btn) => btn.classList.remove('ring-2', 'ring-oxblood', 'ring-offset-1'));
+    }, 900);
+  };
+
   const setChannel = (ch: 'Text' | 'Call' | 'Email', focusSelected = false) => {
     activeChannel = ch;
     channelBtns.forEach((btn) => {
@@ -539,14 +630,15 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     if (contactInput) {
       contactInput.type = ch === 'Email' ? 'email' : 'tel';
       contactInput.autocomplete = ch === 'Email' ? 'email' : 'tel';
+      contactInput.inputMode = ch === 'Email' ? 'email' : 'tel';
       contactInput.placeholder = ch === 'Email' ? 'lauren@domain.com' : '(512) 555-0163';
       contactInput.dataset.err =
         ch === 'Email'
           ? 'Please enter a valid email address.'
           : 'Please enter a valid 7–15 digit phone number.';
-      if (erroredField === contactInput || contactInput.getAttribute('aria-invalid') === 'true') {
-        contactInput.removeAttribute('aria-invalid');
-        if (erroredField === contactInput) clearError();
+      if (contactInput.getAttribute('aria-invalid') === 'true') {
+        clearFieldError(contactInput);
+        if (!form?.querySelector('[aria-invalid="true"]')) clearSummaryError();
       }
     }
   };
@@ -610,10 +702,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const resetFormState = () => {
     cancelPendingFocus();
     form?.reset();
-    form?.querySelectorAll<HTMLInputElement>('[aria-invalid]').forEach((el) => {
-      el.removeAttribute('aria-invalid');
-    });
-    clearError();
+    clearAllErrors();
     setServiceNotice('');
     setOwnership(meta.defaultOwnership);
     selectedServices = new Set(meta.defaultServices);
@@ -626,20 +715,36 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
   window.addEventListener('apex:prefill-brief', (e) => {
     const detail = (
-      e as CustomEvent<{ service?: string; replaceServices?: boolean; note?: string; focusForm?: boolean }>
+      e as CustomEvent<{
+        service?: string;
+        services?: string[];
+        replaceServices?: boolean;
+        note?: string;
+        focusForm?: boolean;
+        highlightServices?: boolean;
+      }>
     ).detail;
     if (!detail) return;
     if (form?.classList.contains('hidden')) {
       resetFormState();
     }
-    if (detail.service) {
+    const incomingServices =
+      Array.isArray(detail.services) && detail.services.length > 0
+        ? detail.services
+        : detail.service
+          ? [detail.service]
+          : [];
+    if (incomingServices.length > 0) {
       if (detail.replaceServices) {
-        selectedServices = new Set([detail.service]);
+        selectedServices = new Set(incomingServices);
       } else {
-        selectedServices.add(detail.service);
+        incomingServices.forEach((s) => selectedServices.add(s));
       }
       setServiceNotice('');
       syncServicesUI();
+      if (detail.highlightServices) {
+        pulseSelectedServices();
+      }
     }
     if (detail.note && notesInput) {
       const existing = notesInput.value.trim();
@@ -661,7 +766,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
   if (form && successBox && errBox && submitBtn && submitLabel) {
     const defaultLabel = form.dataset.submitLabel || 'Submit Consultation Brief';
-    const loadingLabel = form.dataset.submittingLabel || 'Submitting Brief...';
+    const loadingLabel = form.dataset.submittingLabel || 'Submitting brief…';
     const isPreview = form.dataset.previewMode === 'true' || meta.isPreviewMode;
     const requiredFields = Array.from(form.querySelectorAll<HTMLInputElement>('[required]'));
 
@@ -669,9 +774,11 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       field.addEventListener('input', () => {
         const isNowValid =
           field === contactInput ? isValidContactForChannel(field.value) : Boolean(field.value.trim());
-        if (isNowValid) {
-          field.removeAttribute('aria-invalid');
-          if (erroredField === field) clearError();
+        if (isNowValid && field.getAttribute('aria-invalid') === 'true') {
+          clearFieldError(field);
+          if (!form.querySelector('[aria-invalid="true"]')) {
+            clearSummaryError();
+          }
         }
       });
     });
@@ -691,8 +798,17 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       return `#APX-${year}-${suffix}`;
     };
 
-    const showReceipt = (payload: Record<string, string>) => {
-      const briefId = generateBriefId();
+    const normalizeReferenceId = (raw?: string): string => {
+      const trimmed = (raw || '').trim();
+      if (!trimmed) return generateBriefId();
+      return trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+    };
+
+    const showReceipt = (
+      payload: Record<string, string>,
+      opts: { isLive: boolean; referenceId?: string }
+    ) => {
+      const briefId = opts.isLive ? normalizeReferenceId(opts.referenceId) : generateBriefId();
       const setTxt = (sel: string, val: string) => {
         const el = successBox.querySelector<HTMLElement>(sel);
         if (el) el.textContent = val || '-';
@@ -703,7 +819,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       setTxt('[data-apex-rec-services]', payload.services || '-');
       setTxt('[data-apex-rec-channel]', `${payload.preferred_channel || 'Text'} (${payload.contact || '-'})`);
 
-      clearError();
+      clearAllErrors();
       form.classList.add('hidden');
       successBox.classList.remove('hidden');
       if (submitLive) {
@@ -717,36 +833,116 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (submitBtn.disabled) return;
-      clearError();
+      clearAllErrors();
+
+      const invalidFields: Array<{ field: HTMLInputElement; message: string }> = [];
 
       for (const field of requiredFields) {
         const trimmed = field.value.trim();
         if (!trimmed) {
-          showError(field.dataset.err || 'Please complete all required fields.', field);
-          return;
+          const message = field.dataset.err || 'This field is required.';
+          invalidFields.push({ field, message });
+          continue;
         }
         if (field === contactInput && !isValidContactForChannel(trimmed)) {
-          showError(
+          const message =
             activeChannel === 'Email'
               ? 'Please enter a valid email address.'
-              : 'Please enter a valid 7–15 digit phone number.',
-            field
-          );
-          return;
+              : 'Please enter a valid 7–15 digit phone number.';
+          invalidFields.push({ field, message });
         }
+      }
+
+      if (invalidFields.length > 0) {
+        invalidFields.forEach(({ field, message }) => setFieldError(field, message));
+        const summary =
+          invalidFields.length === 1
+            ? invalidFields[0].message
+            : `Please complete the ${invalidFields.length} highlighted fields below.`;
+        showSummaryError(summary);
+        invalidFields[0].field.focus();
+        return;
       }
 
       const payload = Object.fromEntries(
         Array.from(new FormData(form)).map(([k, v]) => [k, String(v).trim()])
       );
+      const honeypotChecked = Boolean(form.querySelector<HTMLInputElement>('input[name="botcheck"]')?.checked);
 
-      if (form.querySelector<HTMLInputElement>('input[name="botcheck"]')?.checked) {
-        showReceipt(payload);
+      if (honeypotChecked) {
+        showReceipt(payload, { isLive: false });
+        return;
+      }
+
+      const leadApiUrl = (form.dataset.leadApiUrl || '').trim();
+
+      if (leadApiUrl) {
+        const apiBody = {
+          siteSlug: 'apex',
+          businessName: meta.businessName,
+          submittedAt: new Date().toISOString(),
+          sourceUrl: window.location.href,
+          customer: {
+            name: payload.name,
+            contact: payload.contact,
+            preferredChannel: payload.preferred_channel,
+          },
+          vehicle: {
+            model: payload.vehicle,
+            ownership: payload.ownership_status,
+          },
+          scope: {
+            services: Array.from(selectedServices),
+          },
+          notes: payload.notes || '',
+          honeypot: '',
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.setAttribute('aria-busy', 'true');
+        submitLabel.textContent = loadingLabel;
+
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+
+        try {
+          const res = await fetch(leadApiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(apiBody),
+            signal: controller.signal,
+          });
+          const json = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            referenceId?: string;
+            id?: string;
+            message?: string;
+          };
+          if (res.ok && json.ok !== false) {
+            showReceipt(payload, { isLive: true, referenceId: json.referenceId || json.id });
+          } else {
+            showNetworkError(
+              json.message || `Unable to deliver your brief right now (HTTP ${res.status}).`
+            );
+          }
+        } catch (err) {
+          const isTimeout = err instanceof DOMException && err.name === 'AbortError';
+          showNetworkError(
+            isTimeout
+              ? 'The studio booking server took too long to respond.'
+              : 'Network error while sending your brief.'
+          );
+        } finally {
+          window.clearTimeout(timeoutId);
+          submitBtn.disabled = false;
+          submitBtn.removeAttribute('aria-busy');
+          submitLabel.textContent = defaultLabel;
+        }
         return;
       }
 
       if (isPreview || !payload.access_key || payload.access_key === 'DEMO_MODE') {
-        showReceipt(payload);
+        showReceipt(payload, { isLive: false });
         return;
       }
 
@@ -761,21 +957,32 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       submitBtn.disabled = true;
       submitBtn.setAttribute('aria-busy', 'true');
       submitLabel.textContent = loadingLabel;
+
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+
       try {
         const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(bodyPayload),
+          signal: controller.signal,
         });
         const json = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
         if (res.ok && json.success) {
-          showReceipt(payload);
+          showReceipt(payload, { isLive: true });
         } else {
-          showError(json.message || `Unable to submit right now. Please call ${meta.phoneDisplay}.`);
+          showNetworkError(json.message || 'Unable to deliver your brief right now.');
         }
-      } catch {
-        showError(`Network error while sending brief. Please call ${meta.phoneDisplay}.`);
+      } catch (err) {
+        const isTimeout = err instanceof DOMException && err.name === 'AbortError';
+        showNetworkError(
+          isTimeout
+            ? 'The booking server took too long to respond.'
+            : 'Network error while sending your brief.'
+        );
       } finally {
+        window.clearTimeout(timeoutId);
         submitBtn.disabled = false;
         submitBtn.removeAttribute('aria-busy');
         submitLabel.textContent = defaultLabel;

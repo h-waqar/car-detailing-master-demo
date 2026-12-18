@@ -7,17 +7,17 @@ import { clientConfig as c } from '../data/client';
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div class="max-w-2xl">
-        <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-oxblood">
+        <p class="font-mono text-xs uppercase tracking-[0.10em] text-oxblood">
           {c.pillarsSection.eyebrow}
         </p>
         <h2
           id="pillars-heading"
-          class="mt-2 font-display text-3xl font-normal leading-[1.1] tracking-[-0.02em] text-ink sm:text-5xl"
+          class="mt-2 font-display text-3xl font-normal leading-[1.1] tracking-[-0.02em] text-ink text-balance sm:text-5xl"
         >
           {c.pillarsSection.heading}
         </h2>
       </div>
-      <p class="max-w-[65ch] text-sm leading-relaxed text-muted sm:text-[15px] lg:max-w-md">
+      <p class="max-w-[60ch] text-pretty text-sm leading-relaxed text-muted sm:text-[15px] lg:max-w-md">
         {c.pillarsSection.subheading}
       </p>
     </div>
@@ -25,58 +25,63 @@ import { clientConfig as c } from '../data/client';
     {/* Hairline-Divided Chapters */}
     <div class="mt-10 grid grid-cols-1 gap-px border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-4">
       {c.pillars.map((pillar) => (
-        <article class="flex flex-col justify-between bg-gallery p-6 sm:p-7">
-          <div>
-            <div class="flex items-baseline justify-between gap-2 border-b border-hairline pb-4">
-              <span aria-hidden="true" class="font-display text-2xl italic text-oxblood">
-                {pillar.numeral}
-              </span>
-              <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-muted tabular-nums">
-                {pillar.bayStay}
-              </span>
-            </div>
-
-            <h3 class="mt-5 font-display text-3xl font-medium tracking-[-0.015em] text-ink">
-              {pillar.name}
-            </h3>
-            <p class="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-oxblood">
-              {pillar.subtitle}
-            </p>
-
-            <p class="mt-4 text-sm leading-[1.68] text-muted">
-              {pillar.description}
-            </p>
-
-            <div class="mt-5 border-t border-hairline pt-4">
-              <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                Ideal For
-              </p>
-              <p class="mt-1 text-xs leading-relaxed text-ink">
-                {pillar.whoFor}
-              </p>
-            </div>
+        <article class="flex flex-col bg-gallery p-6 sm:p-7">
+          <div class="flex items-baseline justify-between gap-2 border-b border-hairline pb-4">
+            <span aria-hidden="true" class="font-display text-2xl italic text-oxblood">
+              {pillar.numeral}
+            </span>
+            <span class="font-mono text-xs uppercase tracking-[0.08em] text-muted tabular-nums">
+              {pillar.bayStay}
+            </span>
           </div>
 
-          <div class="mt-6 flex items-center justify-between gap-3 border-t border-hairline pt-4">
-            <div>
-              <span class="block font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
-                Starting
-              </span>
-              <span class="font-mono text-sm font-medium text-ink tabular-nums">
-                {pillar.startingRange}
-              </span>
-            </div>
+          <h3 class="mt-5 font-display text-3xl font-medium tracking-[-0.015em] text-ink">
+            {pillar.name}
+          </h3>
+          <p class="mt-1 font-mono text-xs uppercase tracking-[0.06em] text-oxblood">
+            {pillar.subtitle}
+          </p>
 
-            <button
-              type="button"
-              data-pillar-brief={pillar.briefService}
-              data-pillar-label={pillar.name}
-              aria-label={`Inquire about ${pillar.name} (${pillar.subtitle})`}
-              class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 border border-control-edge bg-limestone px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-oxblood hover:bg-oxblood hover:text-white"
-            >
-              <span>Inquire</span>
-              <span aria-hidden="true">&rarr;</span>
-            </button>
+          <p class="mt-4 flex-1 text-pretty text-sm leading-[1.68] text-muted">
+            {pillar.description}
+          </p>
+
+          <div class="mt-5 border-t border-hairline pt-4 md:min-h-[5.5rem]">
+            <p class="font-mono text-xs uppercase tracking-[0.08em] text-muted">
+              Ideal For
+            </p>
+            <p class="mt-1 text-pretty text-xs leading-relaxed text-ink">
+              {pillar.whoFor}
+            </p>
+          </div>
+
+          <div class="mt-5 border-t border-hairline pt-4 md:min-h-[5.75rem]">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <span class="block font-mono text-xs uppercase tracking-[0.08em] text-muted">
+                  Starting
+                </span>
+                <span class="font-mono text-sm font-medium text-ink tabular-nums">
+                  {pillar.startingRange}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                data-pillar-brief={JSON.stringify(pillar.briefServices)}
+                data-pillar-label={pillar.name}
+                aria-label={`Inquire about ${pillar.name} (${pillar.subtitle})`}
+                class="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 border border-control-edge bg-limestone px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-oxblood hover:bg-oxblood hover:text-white"
+              >
+                <span>Inquire</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+            {pillar.pricingNote && (
+              <p class="mt-2.5 text-xs leading-snug text-muted">
+                {pillar.pricingNote}
+              </p>
+            )}
           </div>
         </article>
       ))}
@@ -88,10 +93,16 @@ import { clientConfig as c } from '../data/client';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll<HTMLButtonElement>('[data-pillar-brief]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const service = btn.dataset.pillarBrief || '';
+      let services: string[] = [];
+      try {
+        const parsed = JSON.parse(btn.dataset.pillarBrief || '[]');
+        if (Array.isArray(parsed)) services = parsed.filter((s): s is string => typeof s === 'string');
+      } catch {
+        if (btn.dataset.pillarBrief) services = [btn.dataset.pillarBrief];
+      }
       window.dispatchEvent(
         new CustomEvent('apex:prefill-brief', {
-          detail: { service, replaceServices: true, focusForm: true },
+          detail: { services, replaceServices: true, focusForm: true, highlightServices: true },
         })
       );
       document.getElementById('brief')?.scrollIntoView({

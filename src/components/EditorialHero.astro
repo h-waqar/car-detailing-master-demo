@@ -9,25 +9,28 @@ const heroImg = resolveImage(c.hero.imageSrc);
 {/* Editorial Cover Hero */}
 <section id="top" aria-labelledby="hero-heading" class="scroll-mt-20 border-b border-hairline bg-limestone">
   {/* Upper Editorial Band */}
-  <div class="mx-auto max-w-7xl px-4 pt-12 pb-10 sm:px-6 sm:pt-16 sm:pb-12 lg:px-8 lg:pt-20 lg:pb-14">
+  <div class="mx-auto max-w-7xl px-4 pt-8 pb-6 sm:px-6 sm:pt-9 sm:pb-7 lg:px-8 lg:pt-10 lg:pb-7">
     <div class="mx-auto max-w-4xl text-center">
-      <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+      <p class="font-mono text-xs uppercase tracking-[0.10em] text-muted">
         {c.hero.locationLine}
       </p>
 
       <h1
         id="hero-heading"
-        class="mt-4 font-display text-[44px] font-normal leading-[1.03] tracking-[-0.025em] text-ink sm:text-[64px] lg:text-[82px]"
+        class="mt-3 font-display text-[clamp(40px,4.1vw,62px)] font-normal leading-[1.04] tracking-[-0.025em] text-ink text-balance sm:text-[clamp(46px,4.1vw,62px)]"
       >
         <span>{c.hero.headlineLead}</span>{' '}
         <em class="italic text-oxblood">{c.hero.headlineItalic}</em>
       </h1>
 
-      <p class="mx-auto mt-5 max-w-[65ch] text-base leading-[1.68] text-muted sm:text-lg">
+      <p class="mx-auto mt-3.5 max-w-[60ch] text-pretty text-base leading-[1.64] text-muted sm:text-[17px]">
         {c.hero.subheadline}
       </p>
 
-      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-5">
+      <div
+        data-apex-hero-ctas
+        class="mt-5 flex flex-col items-center justify-center gap-3 sm:mt-6 sm:flex-row sm:gap-4"
+      >
         <a
           href="#brief"
           class="focus-on-oxblood inline-flex min-h-[48px] w-full items-center justify-center gap-2 bg-oxblood px-7 py-3 text-sm font-medium text-white transition-colors hover:bg-oxblood-hover sm:w-auto"
@@ -47,10 +50,10 @@ const heroImg = resolveImage(c.hero.imageSrc);
     </div>
   </div>
 
-  {/* Full-Width Unobstructed 21:9 Daylight Gallery Plate */}
+  {/* Full-Width Unobstructed Daylight Gallery Plate */}
   <div class="mx-auto max-w-[1440px] px-0 sm:px-6 lg:px-8">
     <figure class="border-y border-hairline bg-gallery sm:border">
-      <div class="aspect-[16/9] w-full overflow-hidden bg-stone-tint lg:aspect-[21/9]">
+      <div class="aspect-[16/9] w-full overflow-hidden bg-stone-tint lg:aspect-auto lg:h-[430px] lg:max-h-[440px]">
         {typeof heroImg === 'string' ? (
           <Image
             src={heroImg}
@@ -60,7 +63,7 @@ const heroImg = resolveImage(c.hero.imageSrc);
             loading="eager"
             fetchpriority="high"
             decoding="sync"
-            class="h-full w-full object-cover object-[50%_62%]"
+            class="h-full w-full object-cover object-[50%_72%]"
           />
         ) : (
           <Image
@@ -73,24 +76,24 @@ const heroImg = resolveImage(c.hero.imageSrc);
             loading="eager"
             fetchpriority="high"
             decoding="sync"
-            class="h-full w-full object-cover object-[50%_62%]"
+            class="h-full w-full object-cover object-[50%_72%]"
           />
         )}
       </div>
 
-      <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-limestone px-4 py-2.5 font-mono text-[11px] text-muted sm:px-6">
+      <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-limestone px-4 py-2.5 font-mono text-xs text-muted sm:px-6">
         <span>{c.hero.imageCaption}</span>
-        <span class="uppercase tracking-[0.1em]">{c.streetAddress} · {c.city}, {c.state}</span>
+        <span class="uppercase tracking-[0.08em]">{c.streetAddress} · {c.city}, {c.state}</span>
       </figcaption>
     </figure>
   </div>
 
   {/* Studio Credentials & Marques Strip */}
-  <div class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
     <div class="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between xl:gap-4">
       <ul
         aria-label="Studio credentials"
-        class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono text-[10.5px] text-ink tabular-nums xl:shrink-0 xl:flex-nowrap"
+        class="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-ink tabular-nums xl:shrink-0 xl:flex-nowrap xl:gap-x-2.5"
       >
         <li class="inline-flex items-center gap-1 whitespace-nowrap">
           <span>{c.googleRating}</span>
@@ -100,7 +103,7 @@ const heroImg = resolveImage(c.hero.imageSrc);
         </li>
         {c.hero.credentials.map((cred) => (
           <li class="inline-flex items-center gap-2.5 whitespace-nowrap">
-            <span class="hidden text-hairline sm:inline" aria-hidden="true">|</span>
+            <span class="hidden text-hairline xl:inline" aria-hidden="true">|</span>
             <span>{cred}</span>
           </li>
         ))}
@@ -108,11 +111,11 @@ const heroImg = resolveImage(c.hero.imageSrc);
 
       <ul
         aria-label="Marques serviced"
-        class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.08em] text-muted xl:shrink-0 xl:flex-nowrap xl:justify-end"
+        class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-mono text-xs uppercase tracking-[0.06em] text-muted xl:shrink-0 xl:flex-nowrap xl:justify-end xl:gap-x-2"
       >
         {c.hero.marques.map((marque, idx) => (
           <li class="inline-flex items-center gap-2 whitespace-nowrap">
-            {idx > 0 && <span class="text-hairline" aria-hidden="true">·</span>}
+            {idx > 0 && <span class="hidden text-hairline xl:inline" aria-hidden="true">·</span>}
             <span>{marque}</span>
           </li>
         ))}

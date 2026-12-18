@@ -20,16 +20,13 @@ const splitArrow = (value: string) => value.split(' → ');
 <section id="selected-work" aria-labelledby="archive-heading" class="scroll-mt-20 border-b border-hairline bg-limestone py-16 md:py-24">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="max-w-2xl">
-      <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-oxblood">
-        {arch.eyebrow}
-      </p>
       <h2
         id="archive-heading"
-        class="mt-2 font-display text-3xl font-normal leading-[1.1] tracking-[-0.02em] text-ink sm:text-5xl"
+        class="font-display text-3xl font-normal leading-[1.1] tracking-[-0.02em] text-ink text-balance sm:text-5xl"
       >
         {arch.heading}
       </h2>
-      <p class="mt-3 max-w-[65ch] text-base leading-relaxed text-muted">
+      <p class="mt-3 max-w-[60ch] text-pretty text-base leading-relaxed text-muted">
         {arch.subheading}
       </p>
     </div>
@@ -74,7 +71,7 @@ const splitArrow = (value: string) => value.split(' → ');
                   />
                 )}
               </div>
-              <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-gallery px-4 py-2.5 font-mono text-[11px] text-muted">
+              <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-gallery px-4 py-2.5 font-mono text-xs text-muted">
                 <span>
                   {study.plateNumber} ·{' '}
                   {finishParts.length === 2 ? (
@@ -92,7 +89,7 @@ const splitArrow = (value: string) => value.split(' → ');
 
             {/* Monograph Narrative & Spec Ledger */}
             <div class:list={['lg:col-span-5', imageRight && 'lg:order-1']}>
-              <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-oxblood">
+              <p class="font-mono text-xs uppercase tracking-[0.08em] text-oxblood">
                 {study.plateNumber}
               </p>
               <h3 class="mt-2 font-display text-3xl font-medium leading-[1.12] text-ink sm:text-4xl">
@@ -102,13 +99,13 @@ const splitArrow = (value: string) => value.split(' → ');
                 {study.scope}
               </p>
 
-              <p class="mt-5 max-w-[65ch] text-sm leading-[1.75] text-muted sm:text-[15px]">
+              <p class="mt-5 max-w-[60ch] text-pretty text-sm leading-[1.75] text-muted sm:text-[15px]">
                 {study.narrative}
               </p>
 
               <dl class="mt-6 grid grid-cols-2 gap-4 border-t border-hairline pt-5 font-mono text-xs">
                 <div>
-                  <dt class="text-[10px] uppercase tracking-[0.12em] text-muted">Paint Audit</dt>
+                  <dt class="text-xs uppercase tracking-[0.08em] text-muted">Paint Audit</dt>
                   <dd class="mt-1 font-medium text-ink tabular-nums">
                     {depthParts.length === 2 ? (
                       <>
@@ -122,7 +119,7 @@ const splitArrow = (value: string) => value.split(' → ');
                   </dd>
                 </div>
                 <div>
-                  <dt class="text-[10px] uppercase tracking-[0.12em] text-muted">Bay Stay</dt>
+                  <dt class="text-xs uppercase tracking-[0.08em] text-muted">Bay Stay</dt>
                   <dd class="mt-1 font-medium text-ink tabular-nums">{study.bayDays}</dd>
                 </div>
               </dl>
@@ -132,18 +129,18 @@ const splitArrow = (value: string) => value.split(' → ');
       })}
     </div>
 
-    {/* 4-Up Editorial Craft Contact Sheet */}
+    {/* 4-Up Editorial Craft Contact Sheet (2x2 on Mobile) */}
     <div class="mt-14">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h3 class="font-display text-2xl font-medium text-ink">
           {arch.detailStripHeading}
         </h3>
-        <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+        <span class="font-mono text-xs uppercase tracking-[0.08em] text-muted">
           Surface &amp; Seam Craft
         </span>
       </div>
 
-      <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {resolvedDetails.map((shot) => (
           <figure class="border border-hairline bg-gallery">
             <div class="aspect-square w-full overflow-hidden bg-stone-tint">
@@ -162,7 +159,7 @@ const splitArrow = (value: string) => value.split(' → ');
                   src={shot.resolvedSrc}
                   alt={shot.alt}
                   widths={[360, 580, 840]}
-                  sizes="(min-width: 1280px) 289px, (min-width: 1024px) 23vw, (min-width: 640px) 46vw, calc(100vw - 32px)"
+                  sizes="(min-width: 1280px) 289px, (min-width: 1024px) 23vw, (min-width: 640px) 46vw, calc(50vw - 22px)"
                   format="webp"
                   quality={85}
                   loading="lazy"
@@ -171,14 +168,14 @@ const splitArrow = (value: string) => value.split(' → ');
                 />
               )}
             </div>
-            <figcaption class="border-t border-hairline p-4">
-              <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-oxblood">
+            <figcaption class="border-t border-hairline p-3 sm:p-4">
+              <span class="font-mono text-xs uppercase tracking-[0.08em] text-oxblood">
                 {shot.figure}
               </span>
-              <p class="mt-1 font-display text-lg font-medium text-ink">
+              <p class="mt-1 font-display text-base font-medium leading-snug text-ink sm:text-lg">
                 {shot.title}
               </p>
-              <p class="mt-1 text-xs leading-relaxed text-muted">
+              <p class="mt-1 text-pretty text-xs leading-relaxed text-muted">
                 {shot.caption}
               </p>
             </figcaption>

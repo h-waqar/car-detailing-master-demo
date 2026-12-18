@@ -22,14 +22,14 @@ const year = new Date().getFullYear();
         {c.navLinks.map((link) => (
           <a
             href={link.href}
-            class="inline-flex min-h-[44px] items-center px-2 text-espresso-muted transition-colors hover:text-espresso-ink"
+            class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2.5 text-espresso-muted transition-colors hover:text-espresso-ink"
           >
             {link.label}
           </a>
         ))}
         <a
           href="#brief"
-          class="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-espresso-accent transition-colors hover:text-espresso-ink"
+          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-2.5 text-espresso-accent transition-colors hover:text-espresso-ink"
         >
           <span>{c.headerCtaLabel}</span>
           <span aria-hidden="true">&rarr;</span>
@@ -40,23 +40,21 @@ const year = new Date().getFullYear();
     {/* Austin Studio Directory Row */}
     <div class="grid grid-cols-1 gap-6 py-8 text-center font-mono text-xs text-espresso-muted md:grid-cols-3 md:text-left">
       <div>
-        <p class="text-[10px] uppercase tracking-[0.14em] text-espresso-accent">{c.city} Studio</p>
+        <p class="text-xs uppercase tracking-[0.10em] text-espresso-accent">{c.city} Studio</p>
         <p class="mt-1 text-espresso-ink">
           <a
             href={c.googleMapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex min-h-[44px] items-center gap-1 underline decoration-espresso-muted underline-offset-4 transition-colors hover:decoration-espresso-ink"
+            class="inline-block py-3 leading-relaxed underline decoration-espresso-muted underline-offset-4 transition-colors hover:decoration-espresso-ink"
           >
-            <span>{c.address}</span>
-            <span aria-hidden="true">&#8599;</span>
-            <span class="sr-only"> (opens in a new tab)</span>
+            {c.address}&nbsp;<span aria-hidden="true">&#8599;</span><span class="sr-only"> (opens in a new tab)</span>
           </a>
         </p>
       </div>
 
       <div class="md:text-center">
-        <p class="text-[10px] uppercase tracking-[0.14em] text-espresso-accent">Direct Concierge</p>
+        <p class="text-xs uppercase tracking-[0.10em] text-espresso-accent">Direct Concierge</p>
         <div class="mt-1 flex flex-col items-center text-espresso-ink">
           <a
             href={c.phoneHref}
@@ -74,13 +72,17 @@ const year = new Date().getFullYear();
       </div>
 
       <div class="md:text-right">
-        <p class="text-[10px] uppercase tracking-[0.14em] text-espresso-accent">Studio Hours</p>
-        <p class="mt-3 leading-relaxed text-espresso-ink">{c.hoursDisplay}</p>
+        <p class="text-xs uppercase tracking-[0.10em] text-espresso-accent">Studio Hours</p>
+        <p class="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 leading-relaxed text-espresso-ink md:justify-end">
+          <span class="whitespace-nowrap">Mon&#8209;Fri:&nbsp;8:00&nbsp;AM&nbsp;–&nbsp;6:00&nbsp;PM</span>
+          <span class="whitespace-nowrap">Sat:&nbsp;9:00&nbsp;AM&nbsp;–&nbsp;3:00&nbsp;PM</span>
+          <span class="whitespace-nowrap">Sun:&nbsp;Closed</span>
+        </p>
       </div>
     </div>
 
     {/* Bottom Legal & Areas Strip */}
-    <div class="flex flex-col items-center justify-between gap-2 border-t border-espresso-rule pt-6 font-mono text-[11px] text-espresso-muted sm:flex-row">
+    <div class="flex flex-col items-center justify-between gap-2 border-t border-espresso-rule pt-6 font-mono text-xs text-espresso-muted sm:flex-row">
       <p>&copy; {year} {c.businessName} · Serving {c.serviceAreas.join(', ')}</p>
       <p class="tabular-nums">
         <span class="text-espresso-accent" aria-hidden="true">★</span>

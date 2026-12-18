@@ -2,13 +2,13 @@
 import { clientConfig as c } from '../data/client';
 ---
 
-<!-- Minimal Floating Paddock Header (Single Clean Bar — Distinct Angled Slash Lockup) -->
+<!-- Minimal Floating Paddock Header (Inline nav from md/768px+; overlay drawer on <768px) -->
 <header data-dgn-header class="sticky top-0 z-50 border-b border-rule-dark bg-carbon/95 backdrop-blur-sm">
-  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-    <!-- Distinctive Angled Slash Condensed Lockup (Zero boxed monogram clone) -->
+  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <!-- Distinctive Angled Slash Condensed Lockup -->
     <a
       href="#top"
-      class="inline-flex min-h-[44px] items-center gap-2.5 text-ink-light"
+      class="inline-flex min-h-[44px] shrink-0 items-center gap-2.5 text-ink-light"
       aria-label={`${c.businessName} | Home`}
     >
       <svg class="h-6 w-5 shrink-0" viewBox="0 0 20 24" fill="none" aria-hidden="true">
@@ -19,38 +19,40 @@ import { clientConfig as c } from '../data/client';
         <span class="font-display text-2xl font-black uppercase tracking-[0.04em] text-ink-light">
           {c.businessName}
         </span>
-        <span class="hidden border-l border-rule-dark pl-2 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-dark sm:inline">
+        <span class="hidden border-l border-rule-dark pl-2 font-mono text-xs uppercase tracking-[0.08em] text-muted-dark lg:inline">
           {c.city}, {c.state}
         </span>
       </span>
     </a>
 
-    <!-- Desktop Primary Nav (>= 1024px) -->
-    <nav aria-label="Primary navigation" class="hidden items-center gap-7 lg:flex">
+    <!-- Tablet & Desktop Primary Nav (>= 768px) -->
+    <nav aria-label="Primary navigation" class="hidden items-center gap-5 md:flex lg:gap-7">
       {c.navLinks.map((link) => (
         <a
           href={link.href}
-          class="inline-flex min-h-[44px] items-center text-sm font-medium tracking-[0.01em] text-muted-dark transition-colors hover:text-ink-light"
+          class="inline-flex min-h-[44px] items-center whitespace-nowrap text-sm font-medium tracking-[0.01em] text-muted-dark transition-colors hover:text-ink-light"
         >
           {link.label}
         </a>
       ))}
     </nav>
 
-    <!-- Right Actions + Mobile/Tablet Toggle (< 1024px) -->
-    <div class="flex items-center gap-3">
+    <!-- Right Actions + Mobile Toggle (< 768px) -->
+    <div class="flex shrink-0 items-center gap-3">
       <div class="hidden items-center gap-4 md:flex">
         <a
           href={c.phoneHref}
-          class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-bold text-ink-light tabular-nums transition-colors hover:text-volt"
+          aria-label={`Call ${c.phoneDirectSubtext} at ${c.phoneDisplay}`}
+          class="hidden min-h-[44px] items-center gap-1.5 whitespace-nowrap font-mono text-xs font-bold text-ink-light tabular-nums transition-colors hover:text-volt lg:inline-flex"
         >
-          <span class="h-1.5 w-1.5 bg-volt" aria-hidden="true"></span>
+          <span class="h-1.5 w-1.5 shrink-0 bg-volt" aria-hidden="true"></span>
+          <span class="hidden text-muted-dark xl:inline">{c.phoneDirectLabel} ·</span>
           <span>{c.phoneDisplay}</span>
         </a>
 
         <a
           href="#reserve"
-          class="focus-on-volt inline-flex min-h-[44px] items-center justify-center bg-volt px-4 py-2 font-display text-sm font-extrabold tracking-[0.02em] text-ink-dark transition-colors hover:bg-volt-hover"
+          class="focus-on-volt inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap bg-volt px-4 py-2 font-display text-sm font-extrabold tracking-[0.02em] text-ink-dark transition-colors hover:bg-volt-hover"
         >
           {c.headerCtaLabel}
         </a>
@@ -62,7 +64,7 @@ import { clientConfig as c } from '../data/client';
         aria-expanded="false"
         aria-controls="dgn-mobile-drawer"
         aria-label="Open navigation menu"
-        class="inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-control-dark bg-panel text-ink-light transition-colors hover:border-volt lg:hidden"
+        class="inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-control-dark bg-panel text-ink-light transition-colors hover:border-volt md:hidden"
       >
         <svg data-icon-open class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
           <path d="M4 7h16M4 12h16M4 17h16" />
@@ -73,55 +75,69 @@ import { clientConfig as c } from '../data/client';
       </button>
     </div>
   </div>
+</header>
 
-  <!-- Mobile & Tablet Dropdown Drawer (< 1024px) -->
+<!-- Fixed Full-Height Mobile Overlay Drawer (< 768px — sits outside <header> so it never pushes hero content down) -->
+<div
+  id="dgn-mobile-drawer"
+  data-dgn-mobile-drawer
+  aria-hidden="true"
+  class="fixed inset-x-0 top-[65px] bottom-0 z-40 hidden md:hidden"
+>
   <div
-    id="dgn-mobile-drawer"
-    data-dgn-mobile-drawer
-    class="hidden border-t border-rule-dark bg-panel px-4 py-4 sm:px-6 lg:hidden"
-  >
-    <nav aria-label="Mobile and tablet navigation" class="flex flex-col divide-y divide-rule-dark">
+    data-dgn-drawer-backdrop
+    class="absolute inset-0 bg-carbon/80 backdrop-blur-xs"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative z-10 max-h-[calc(100dvh-65px)] overflow-y-auto border-b border-rule-dark bg-panel px-4 py-5 shadow-2xl sm:px-6">
+    <nav aria-label="Mobile navigation" class="flex flex-col divide-y divide-rule-dark">
       {c.navLinks.map((link) => (
         <a
           href={link.href}
           data-dgn-mobile-link
-          class="flex min-h-[44px] items-center py-2 font-display text-lg font-bold tracking-[0.01em] text-ink-light transition-colors hover:text-volt"
+          class="flex min-h-[44px] items-center py-2.5 font-display text-lg font-bold tracking-[0.01em] text-ink-light transition-colors hover:text-volt"
         >
           {link.label}
         </a>
       ))}
     </nav>
-    <div class="mt-4 flex flex-col gap-3 border-t border-rule-dark pt-4 md:hidden">
-      <p class="font-mono text-[11px] text-muted-dark">
-        {c.address} · {c.hoursCompact}
-      </p>
+
+    <div class="mt-4 flex flex-col gap-3 border-t border-rule-dark pt-4">
+      <div class="space-y-1 font-mono text-xs text-muted-dark">
+        <p>{c.address}</p>
+        <p>{c.hoursCompact} · {c.phoneDirectSubtext}</p>
+      </div>
       <a
         href={c.phoneHref}
         data-dgn-mobile-link
         class="inline-flex min-h-[44px] w-full items-center justify-center border border-control-dark bg-carbon px-4 py-2.5 font-mono text-xs font-bold text-ink-light tabular-nums hover:border-volt"
       >
-        Call / Text {c.phoneDisplay}
+        {c.phoneDirectLabel} · {c.phoneDisplay}
       </a>
       <a
         href="#reserve"
         data-dgn-mobile-link
         class="focus-on-volt inline-flex min-h-[44px] w-full items-center justify-center bg-volt px-4 py-3 font-display text-base font-extrabold tracking-[0.02em] text-ink-dark hover:bg-volt-hover"
       >
-        Reserve Garland Bay
+        {c.headerCtaLabel}
       </a>
     </div>
   </div>
-</header>
+</div>
 
-<!-- Mobile Sticky Quick-Action Bar (becomes inert & aria-hidden when #reserve enters view) -->
+<!-- Mobile Sticky Quick-Action Bar (hidden on load until hero CTAs scroll out; hides at #reserve or when menu is open) -->
 <nav
   aria-label="Quick actions"
+  aria-hidden="true"
+  inert
   data-dgn-sticky-bar
-  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-control-dark bg-carbon/95 backdrop-blur-sm transition-transform duration-200 motion-reduce:transition-none md:hidden"
+  class="pointer-events-none invisible fixed inset-x-0 bottom-0 z-40 grid translate-y-full grid-cols-2 border-t border-control-dark bg-carbon/95 backdrop-blur-sm transition-transform duration-200 motion-reduce:transition-none md:hidden"
   style="padding-bottom: env(safe-area-inset-bottom, 0px);"
 >
   <a
     href={c.phoneHref}
+    aria-label={`Call ${c.phoneDirectSubtext} at ${c.phoneDisplay}`}
     class="flex min-h-[48px] items-center justify-center gap-2 border-r border-control-dark py-3 font-mono text-xs font-bold text-ink-light focus-visible:outline-offset-[-2px]"
   >
     <span class="h-1.5 w-1.5 bg-volt" aria-hidden="true"></span>
@@ -131,7 +147,7 @@ import { clientConfig as c } from '../data/client';
     href="#reserve"
     class="focus-on-volt flex min-h-[48px] items-center justify-center gap-1.5 bg-volt py-3 font-display text-sm font-extrabold tracking-[0.02em] text-ink-dark hover:bg-volt-hover"
   >
-    <span>Build Quote</span>
+    <span>{c.headerCtaLabel}</span>
     <span aria-hidden="true">&rarr;</span>
   </a>
 </nav>
@@ -140,67 +156,97 @@ import { clientConfig as c } from '../data/client';
   const header = document.querySelector<HTMLElement>('[data-dgn-header]');
   const toggleBtn = document.querySelector<HTMLButtonElement>('[data-dgn-menu-toggle]');
   const drawer = document.querySelector<HTMLElement>('[data-dgn-mobile-drawer]');
+  const backdrop = document.querySelector<HTMLElement>('[data-dgn-drawer-backdrop]');
   const openIcon = toggleBtn?.querySelector<SVGElement>('[data-icon-open]');
   const closeIcon = toggleBtn?.querySelector<SVGElement>('[data-icon-close]');
   const stickyBar = document.querySelector<HTMLElement & { inert: boolean }>('[data-dgn-sticky-bar]');
 
+  let menuOpen = false;
+  let pastHeroCtas = false;
+  let reserveVisible = false;
+
+  const updateStickyBar = () => {
+    if (!stickyBar) return;
+    const hide = !pastHeroCtas || reserveVisible || menuOpen;
+    if (hide && stickyBar.contains(document.activeElement)) {
+      const reserveEl = document.getElementById('reserve');
+      if (reserveVisible && reserveEl) reserveEl.focus({ preventScroll: true });
+      else toggleBtn?.focus({ preventScroll: true });
+    }
+    stickyBar.classList.toggle('translate-y-full', hide);
+    stickyBar.classList.toggle('pointer-events-none', hide);
+    stickyBar.classList.toggle('invisible', hide);
+    stickyBar.setAttribute('aria-hidden', String(hide));
+    stickyBar.inert = hide;
+  };
+
   const setOpen = (isOpen: boolean) => {
     if (!toggleBtn || !drawer) return;
+    menuOpen = isOpen;
     toggleBtn.setAttribute('aria-expanded', String(isOpen));
     toggleBtn.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
     drawer.classList.toggle('hidden', !isOpen);
+    drawer.setAttribute('aria-hidden', String(!isOpen));
     openIcon?.classList.toggle('hidden', isOpen);
     closeIcon?.classList.toggle('hidden', !isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+    updateStickyBar();
   };
 
   toggleBtn?.addEventListener('click', () => {
     setOpen(toggleBtn.getAttribute('aria-expanded') !== 'true');
   });
 
+  backdrop?.addEventListener('click', () => setOpen(false));
+
   document.querySelectorAll<HTMLAnchorElement>('[data-dgn-mobile-link]').forEach((link) => {
     link.addEventListener('click', () => setOpen(false));
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && toggleBtn?.getAttribute('aria-expanded') === 'true') {
+    if (e.key === 'Escape' && menuOpen) {
       setOpen(false);
-      toggleBtn.focus();
+      toggleBtn?.focus();
     }
   });
 
   document.addEventListener('click', (e) => {
-    if (toggleBtn?.getAttribute('aria-expanded') === 'true' && header && !header.contains(e.target as Node)) {
+    const target = e.target as Node;
+    if (menuOpen && header && drawer && !header.contains(target) && !drawer.contains(target)) {
       setOpen(false);
     }
   });
 
-  header?.addEventListener('focusout', (e) => {
-    const next = e.relatedTarget as Node | null;
-    if (toggleBtn?.getAttribute('aria-expanded') === 'true' && next && !header.contains(next)) {
-      setOpen(false);
-    }
+  window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+    if (e.matches && menuOpen) setOpen(false);
   });
 
-  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
-    if (e.matches) setOpen(false);
-  });
-
+  const heroCtaBlock = document.querySelector<HTMLElement>('[data-hero-cta-block]');
   const reserveEl = document.getElementById('reserve');
-  if (stickyBar && reserveEl && 'IntersectionObserver' in window) {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const visible = entries[0]?.isIntersecting ?? false;
-        if (visible && stickyBar.contains(document.activeElement)) {
-          reserveEl.focus({ preventScroll: true });
-        }
-        stickyBar.classList.toggle('translate-y-full', visible);
-        stickyBar.classList.toggle('pointer-events-none', visible);
-        stickyBar.classList.toggle('invisible', visible);
-        stickyBar.setAttribute('aria-hidden', String(visible));
-        stickyBar.inert = visible;
-      },
-      { threshold: 0.05 }
-    );
-    obs.observe(reserveEl);
+
+  if (stickyBar && 'IntersectionObserver' in window) {
+    if (heroCtaBlock) {
+      const heroObs = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          pastHeroCtas = !entry.isIntersecting && entry.boundingClientRect.bottom <= 80;
+          updateStickyBar();
+        },
+        { rootMargin: '-65px 0px 0px 0px', threshold: 0 }
+      );
+      heroObs.observe(heroCtaBlock);
+    }
+
+    if (reserveEl) {
+      const reserveObs = new IntersectionObserver(
+        (entries) => {
+          reserveVisible = entries[0]?.isIntersecting ?? false;
+          updateStickyBar();
+        },
+        { threshold: 0.05 }
+      );
+      reserveObs.observe(reserveEl);
+    }
   }
 </script>

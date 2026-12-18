@@ -23,8 +23,11 @@ export interface StudioDiscipline {
   tabLabel: string;
   title: string;
   bayTime: string;
+  startingPrice: string;
   quoteCue: string;
+  prepLabel: string;
   prepStandard: string;
+  cureLabel: string;
   postHeatOrCure: string;
   summary: string;
   specs: string[];
@@ -48,13 +51,14 @@ export interface CraftHotspot {
   yPercent: number;
 }
 
-export type LookbookCategory = 'wraps' | 'chrome-delete' | 'correction';
+export type LookbookCategory = 'wraps' | 'chrome-delete' | 'correction' | 'studio-detail';
 
 export interface LookbookItem {
   id: string;
   code: string;
   category: LookbookCategory;
   categoryLabel: string;
+  disciplineValue: string;
   layoutRole: 'lead' | 'portrait' | 'landscape';
   vehicle: string;
   finishSpec: string;
@@ -90,6 +94,7 @@ export interface FaqTab {
 }
 
 export interface ClientConfig {
+  siteSlug: string;
   businessName: string;
   city: string;
   state: string;
@@ -104,14 +109,15 @@ export interface ClientConfig {
   hoursDisplay: string;
   hoursCompact: string;
   phoneDisplay: string;
+  phoneDirectLabel: string;
+  phoneDirectSubtext: string;
   phoneE164: string;
   phoneHref: string;
   smsHref: string;
   googleRating: string;
   reviewCount: number;
   reviewCountDisplay: string;
-  demoMode: boolean;
-  web3formsKey: string;
+  leadApiUrl: string;
   navLinks: NavItem[];
   headerCtaLabel: string;
   hero: {
@@ -153,7 +159,6 @@ export interface ClientConfig {
     rulesEyebrow: string;
     rulesHeading: string;
     rules: ConcreteRule[];
-    reviewsEyebrow: string;
     reviewsHeading: string;
     reviews: ClientReview[];
     faqEyebrow: string;
@@ -172,6 +177,7 @@ export interface ClientConfig {
     defaultVehicleClass: string;
     namePlaceholder: string;
     phonePlaceholder: string;
+    emailPlaceholder: string;
     vehiclePlaceholder: string;
     notesPlaceholder: string;
     submitLabel: string;
@@ -188,6 +194,7 @@ export interface ClientConfig {
 }
 
 export const clientConfig: ClientConfig = {
+  siteSlug: 'dgn',
   businessName: 'DGN Garage',
   city: 'Garland',
   state: 'TX',
@@ -203,14 +210,15 @@ export const clientConfig: ClientConfig = {
   hoursDisplay: 'Mon–Sat By Appointment · Sun Closed',
   hoursCompact: 'Mon–Sat By Appointment · Sun Closed',
   phoneDisplay: '(609) 920-3703',
+  phoneDirectLabel: 'Owner Direct',
+  phoneDirectSubtext: 'Garland Shop Owner Direct Line',
   phoneE164: '+1-609-920-3703',
   phoneHref: 'tel:+16099203703',
   smsHref: 'sms:+16099203703',
   googleRating: '5.0',
   reviewCount: 18,
   reviewCountDisplay: '18+',
-  demoMode: true,
-  web3formsKey: 'DEMO_MODE',
+  leadApiUrl: import.meta.env.PUBLIC_LEAD_API_URL ?? '',
   navLinks: [
     { label: 'Wraps & Specs', href: '#configurator' },
     { label: 'Lookbook', href: '#lookbook' },
@@ -222,65 +230,65 @@ export const clientConfig: ClientConfig = {
     bayLocationStamp: '907 S JUPITER RD · GARLAND, TX',
     headlineLines: ['TUCKED SEAMS.', 'COLOR CHANGE.', 'GARLAND BAY.'],
     subheadline:
-      'Custom cast vinyl wraps, chrome deletes, paint correction, and ceramic coating by appointment in Garland.',
+      'Custom cast vinyl wraps, chrome deletes, paint correction, and ceramic protection by appointment in Garland.',
     primaryCtaLabel: 'Spec Your Wrap',
-    secondaryCtaLabel: 'Call / Text',
+    secondaryCtaLabel: 'Owner Direct',
     swatches: [
       {
         id: 'satin-nardo',
         name: 'Satin Nardo Grey',
-        shortSpec: 'Cast Satin · 4–5 Days',
+        shortSpec: 'Cast Satin · 4\u20115\u00A0Days',
         thickness: '3.5 mil',
         bayDays: '4–5 Days',
         topcoatNote: 'Optional matte wrap ceramic',
         swatchStyle: 'background: linear-gradient(135deg, #8A9098 0%, #686E76 100%);',
         ticketFinishValue: 'Satin Nardo Grey',
-        vehicleLabel: 'BMW M4 Competition · Satin Wrap + Chrome Delete',
+        vehicleLabel: 'Studio Finish · Satin Nardo Grey + Trim Blackout',
         imageSrc: '/images/wrap-satin-nardo.webp',
         imageAlt:
-          'BMW M4 Competition wrapped in Satin Nardo Grey with gloss-black chrome delete inside DGN Garage concrete wrap bay in Garland, TX',
+          'Studio finish reference of a BMW M4 Competition wrapped in Satin Nardo Grey with gloss-black chrome delete inside a dark concrete wrap bay',
       },
       {
         id: 'british-green',
         name: 'Metallic British Green',
-        shortSpec: 'Gloss Metallic · 4–5 Days',
+        shortSpec: 'Gloss Metallic · 4\u20115\u00A0Days',
         thickness: '3.5 mil',
         bayDays: '4–5 Days',
         topcoatNote: 'UV ceramic for hood & roof',
         swatchStyle: 'background: linear-gradient(135deg, #24573F 0%, #102B1E 100%);',
         ticketFinishValue: 'Metallic British Green',
-        vehicleLabel: 'Audi RS6 Avant · Metallic Wrap + Trim Blackout',
+        vehicleLabel: 'Studio Finish · Metallic British Green + Trim Blackout',
         imageSrc: '/images/wrap-british-green.webp',
         imageAlt:
-          'Audi RS6 Avant wrapped in deep Metallic British Racing Green with bronze wheels in an industrial concrete wrap studio bay',
+          'Studio finish reference of an Audi RS6 Avant wrapped in Metallic British Green with satin bronze wheels positioned on the right of a dark wrap bay',
       },
       {
         id: 'stealth-black',
         name: 'Matte Stealth Black',
-        shortSpec: 'Ultra-Matte · 4 Days',
+        shortSpec: 'Ultra-Matte · 4\u00A0Days',
         thickness: '3.5 mil',
         bayDays: '4 Days',
         topcoatNote: 'Matte ceramic stops oil sheen',
         swatchStyle: 'background: linear-gradient(135deg, #272A30 0%, #131518 100%);',
         ticketFinishValue: 'Matte Stealth Black',
-        vehicleLabel: 'Mercedes-AMG GT · Stealth Wrap + Trim Delete',
+        vehicleLabel: 'Studio Finish · Matte Stealth Black + Trim Delete',
         imageSrc: '/images/wrap-stealth-black.webp',
         imageAlt:
-          'Mercedes-AMG GT Coupe finished in Ultra-Matte Stealth Black vinyl wrap with gloss-black accents inside a clean Garland wrap bay',
+          'Studio finish reference of a Mercedes-AMG GT Coupe wrapped in Matte Stealth Black vinyl with gloss-black trim inside a dark concrete wrap bay',
       },
       {
         id: 'gloss-chalk',
         name: 'Gloss Chalk + Black Roof',
-        shortSpec: 'Two-Tone Trim · 3–4 Days',
+        shortSpec: 'Two-Tone Trim · 3\u20114\u00A0Days',
         thickness: '3.5 mil',
         bayDays: '3–4 Days',
         topcoatNote: 'Seamless gloss-black roof tuck',
         swatchStyle: 'background: linear-gradient(135deg, #DADCD8 54%, #14171C 54%);',
         ticketFinishValue: 'Gloss Chalk + Black Roof',
-        vehicleLabel: 'Porsche 718 Cayman GT4 · Gloss Chalk + Black Roof',
+        vehicleLabel: 'Studio Finish · Gloss Chalk + Black Roof',
         imageSrc: '/images/wrap-gloss-chalk.webp',
         imageAlt:
-          'Porsche 718 Cayman GT4 finished in two-tone Gloss Chalk vinyl wrap with contrasting gloss-black wrapped roof panel in concrete studio bay',
+          'Studio finish reference of a Porsche 718 Cayman GT4 in two-tone Gloss Chalk vinyl wrap with contrasting gloss-black roof inside a dark wrap bay',
       },
     ],
   },
@@ -288,90 +296,102 @@ export const clientConfig: ClientConfig = {
     eyebrow: 'BAY CONFIGURATOR',
     heading: 'Spec Your Build Disciplines',
     subheading:
-      'Inspect our Garland bay standards, then add any discipline to your build ticket.',
+      'Review our Garland bay standards and starting ranges, then add any discipline to your build ticket.',
   },
   disciplines: [
     {
       id: 'full-wrap',
       code: '01',
-      tabLabel: '01 Full Color Wrap',
-      title: 'Full Color-Change Cast Vinyl Wrap',
+      tabLabel: '01 Full Color-Change Wrap',
+      title: 'Full Color-Change Wrap',
       bayTime: '4–5 Bay Days',
-      quoteCue: '4–5 Day Build · Film & Coverage Quoted Upfront',
+      startingPrice: 'Typical from $3,200',
+      quoteCue: '4–5 Bay Days · Typical from $3,200 · Exact written quote after vehicle spec',
+      prepLabel: 'Prep & Disassembly',
       prepStandard: 'Iron decon, clay, solvent edge wipe & hardware pull',
+      cureLabel: 'Post-Heat / Curing',
       postHeatOrCure: '190°F IR post-heat on recesses & bumper returns',
       summary:
-        'Satin, matte, gloss metallic, or two-tone cast vinyl with hardware pulled so edges tuck cleanly past panel lines.',
+        'Satin, matte, gloss metallic, or two-tone cast vinyl with serviceable hardware pulled so edges tuck cleanly past panel lines.',
       specs: [
-        'Cast wrap films built for deep bumpers and mirrors',
+        'Cast wrap films engineered for deep bumpers, mirrors, and rockers',
         'Serviceable handles, mirrors, and trim pulled for tucked seams',
-        'Zero blade on paint: knifeless tape along panel breaks',
-        'Infrared post-heat check plus optional wrap ceramic topcoat',
+        'Zero blade on paint: knifeless tape along every panel break',
+        '190°F infrared post-heat check backed by 12–24 mo seam warranty',
       ],
-      ticketValue: 'Full Vinyl Wrap',
+      ticketValue: 'Full Color-Change Wrap',
     },
     {
       id: 'chrome-delete',
       code: '02',
       tabLabel: '02 Chrome Delete & Roof',
-      title: 'Chrome Delete, Roof Wraps & Trim Accents',
+      title: 'Chrome Delete & Roof',
       bayTime: '1–2 Bay Days',
-      quoteCue: '1–2 Day Build · Trim & Roof Scope Quoted Upfront',
+      startingPrice: 'From $450',
+      quoteCue: '1–2 Bay Days · From $450 · Exact written quote after vehicle spec',
+      prepLabel: 'Prep & Disassembly',
       prepStandard: 'Seal-channel degreasing & tight-corner adhesion prep',
+      cureLabel: 'Post-Heat / Curing',
       postHeatOrCure: 'Micro-tuck under window moldings with heat lock',
       summary:
-        'Black out factory chrome trim, grilles, mirror caps, and roofs in gloss black, satin black, or carbon.',
+        'Black out factory chrome window trim, grilles, mirror caps, and roof panels in gloss black, satin black, or carbon finish.',
       specs: [
-        'Window trim, grilles, diffusers & badges wrapped tight',
-        'Single-piece gloss or satin roofs tucked in rain channels',
-        'Reversible finish shielding chrome from Texas UV pitting',
-        'Easy bundle with paint correction or ceramic drop-offs',
+        'Window trim, grilles, diffusers, and badges wrapped tight',
+        'Single-piece gloss or satin roofs tucked deep in rain channels',
+        'Reversible finish shielding brightwork from North Texas UV haze',
+        'Backed by 12–24 mo edge-adhesion warranty; bundles with correction',
       ],
-      ticketValue: 'Chrome Delete / Roof',
+      ticketValue: 'Chrome Delete & Roof',
     },
     {
       id: 'correction-ceramic',
       code: '03',
       tabLabel: '03 Correction & Ceramic',
-      title: 'Multi-Stage Paint Correction & Ceramic Protection',
+      title: 'Correction & Ceramic',
       bayTime: '2–3 Bay Days',
-      quoteCue: '2–3 Day Build · Paint Depth & Ceramic Quoted Upfront',
+      startingPrice: 'From $1,100',
+      quoteCue: '2–3 Bay Days · From $1,100 · Exact written quote after vehicle spec',
+      prepLabel: 'Surface Decon',
       prepStandard: 'Snow foam, iron bath, clay bar & calibrated light check',
+      cureLabel: 'Ceramic Flash & Cure',
       postHeatOrCure: 'Indoor dust-controlled ceramic flash & cure',
       summary:
-        'Machine-level wash swirls and haze under bay LEDs, then lock clear coat under multi-year ceramic.',
+        'Machine-level wash swirls and clear-coat haze under calibrated bay LEDs, then lock gloss under multi-year ceramic protection.',
       specs: [
-        'Compound and polish matched to your clear-coat hardness',
-        'Solvent panel wipe between stages so defects stay gone',
-        'Multi-year hydrophobic ceramic built for Texas sun',
-        'Optional wheel faces, calipers, trim & glass coating',
+        'Compound and jeweling polish matched to factory clear-coat hardness',
+        'Solvent panel wipe between stages so defects stay permanently gone',
+        'Multi-year hydrophobic ceramic formulated for North Texas sun',
+        'Optional wheel faces, brake calipers, trim, and glass coating',
       ],
       ticketValue: 'Correction & Ceramic',
     },
     {
       id: 'studio-reset',
       code: '04',
-      tabLabel: '04 Full Studio Reset',
-      title: 'Full Interior & Exterior Studio Detail',
+      tabLabel: '04 Full Studio Detail',
+      title: 'Full Studio Detail',
       bayTime: '1 Bay Day',
-      quoteCue: '1-Day Reset · Interior & Exterior Scope Quoted Upfront',
+      startingPrice: 'From $325',
+      quoteCue: '1 Bay Day · From $325 · Exact written quote after vehicle spec',
+      prepLabel: 'Wash & Cabin Steam',
       prepStandard: 'Hand wash, wheel-barrel decon & dry-vapor cabin steam',
+      cureLabel: 'Leather & Sealant Finish',
       postHeatOrCure: 'Dry matte leather seal & slick exterior sealant',
       summary:
-        'Inside-and-out studio refresh: clean wheel barrels, steam-sanitized cabin crevices, dry matte leather, and paint sealant.',
+        'Inside-and-out studio refresh covering clean wheel barrels, steam-sanitized cabin crevices, dry matte leather, and paint sealant.',
       specs: [
-        'pH-neutral hand wash, iron decon & emblem brushwork',
-        'Deep wheel-barrel scrub with dry satin tire dressing',
-        'Vapor steam across vents, switches, seat rails & mats',
-        'Balanced leather care restoring clean factory matte',
+        'pH-neutral hand wash, iron decon, and detailed emblem brushwork',
+        'Deep wheel-barrel scrub finished with dry satin tire dressing',
+        'Dry-vapor steam across vents, switches, seat rails, and mats',
+        'Balanced leather and Alcantara care restoring clean factory matte',
       ],
-      ticketValue: 'Full Detail',
+      ticketValue: 'Full Studio Detail',
     },
   ],
   filmMatrix: {
     heading: 'Cast Vinyl Wrap vs. Color & Stealth PPF',
     subheading:
-      'Cast vinyl vs. urethane PPF across color range, chip impact, and Texas lifespan.',
+      'Compare cast vinyl and urethane PPF across color range, rock-chip defense, North Texas lifespan, and starting ranges.',
     rows: [
       {
         metric: 'Material',
@@ -394,9 +414,9 @@ export const clientConfig: ClientConfig = {
         colorPpf: '7–10 Years in North Texas sun',
       },
       {
-        metric: 'Quote Tier',
-        castVinyl: 'Lower tier for full color change',
-        colorPpf: 'Higher tier: color + impact armor',
+        metric: 'Typical Starting Range',
+        castVinyl: 'From $3,200 full vehicle · Exact written quote after vehicle spec',
+        colorPpf: 'From $5,800 full vehicle · Exact written quote after vehicle spec',
       },
     ],
     ceramicTopcoatNote:
@@ -406,10 +426,10 @@ export const clientConfig: ClientConfig = {
     eyebrow: 'SEAM PROTOCOL',
     heading: 'Where Cheap Wraps Fail First',
     subheading:
-      'Check the 3 bay checkpoints that stop edge lift and exposed paint in Texas heat.',
+      'Inspect the 3 bay checkpoints that prevent edge lift and exposed factory paint in North Texas heat.',
     imageSrc: '/images/craft-wrap-hotspot.webp',
     imageAlt:
-      'Side architectural view of a finished Satin Nardo Grey wrapped sports coupe showing flush-reinstalled door handle, tucked front bumper return seam, and deep side rocker recess inside a concrete studio bay',
+      'Side view of a Satin Nardo Grey wrapped sports coupe showing flush-reinstalled door handle, tucked front bumper return seam, and deep side rocker recess',
     hotspots: [
       {
         id: 'handles',
@@ -418,7 +438,7 @@ export const clientConfig: ClientConfig = {
         shortLabel: 'Handles & Trim',
         specBadge: 'Hardware Removed',
         detail:
-          'Trimming around mounted handles exposes factory paint within weeks. We pull serviceable handles, mirrors, and trim so vinyl wraps behind the recess before hardware returns flush.',
+          'Trimming around mounted handles exposes factory paint within weeks. We pull serviceable handles, mirrors, and trim so vinyl wraps past the recess before hardware seats flush.',
         xPercent: 68,
         yPercent: 50,
       },
@@ -440,21 +460,23 @@ export const clientConfig: ClientConfig = {
         shortLabel: '190°F Post-Heat',
         specBadge: 'IR Temp Checked',
         detail:
-          'Cast vinyl pulls back if stretched cold into rocker channels or bumper scoops. We infrared-check every tension zone so film stays planted through Garland summers.',
+          'Cast vinyl pulls back if stretched cold into rocker channels or bumper scoops. We infrared-check every tension zone so film stays locked through Garland summers.',
         xPercent: 52,
         yPercent: 74,
       },
     ],
   },
   lookbookSection: {
-    eyebrow: 'BAY ARCHIVE',
-    heading: 'Recent Bay Builds & Detail Work',
-    subheading: 'Filter by scope across color wraps, chrome deletes, and correction.',
+    eyebrow: 'STUDIO REFERENCE',
+    heading: 'Bay Craft & Finish Lookbook',
+    subheading:
+      'Representative finish plates across color wraps, chrome deletes, paint correction, and full studio detail.',
     filters: [
       { id: 'all', label: 'All Builds' },
       { id: 'wraps', label: 'Color Wraps' },
       { id: 'chrome-delete', label: 'Chrome Deletes' },
       { id: 'correction', label: 'Correction & Ceramic' },
+      { id: 'studio-detail', label: 'Studio Detail' },
     ],
     items: [
       {
@@ -462,78 +484,98 @@ export const clientConfig: ClientConfig = {
         code: 'BUILD 01',
         category: 'wraps',
         categoryLabel: 'Color Wraps',
+        disciplineValue: 'Full Color-Change Wrap',
         layoutRole: 'lead',
         vehicle: 'Porsche Taycan GTS Sport Turismo',
         finishSpec: 'Satin Emerald-Teal Wrap + Black Trim',
         bayTime: '5 Days',
-        note: 'Hardware removed, fender returns tucked, and seamless gloss-black window trim.',
+        note: 'Hardware pulled, fender returns tucked deep, and seamless gloss-black window moldings.',
         src: '/images/build-lead-wrap.webp',
-        alt: 'Porsche Taycan GTS Sport Turismo wrapped in Satin Deep Emerald-Teal with gloss-black window trim and satin-black wheels inside a sealed concrete studio bay',
+        alt: 'Studio finish plate of a Porsche Taycan GTS Sport Turismo wrapped in Satin Deep Emerald-Teal with gloss-black window trim',
       },
       {
         id: 'edge-tuck-craft',
         code: 'DETAIL 02',
         category: 'wraps',
         categoryLabel: 'Color Wraps',
+        disciplineValue: 'Full Color-Change Wrap',
         layoutRole: 'portrait',
         vehicle: 'Fender Return & Seam Tuck',
         finishSpec: 'Knifeless Fold Behind Trim',
         bayTime: '4–5 Days',
-        note: 'Micro-squeegee fold tucked behind detached fender returns under bay LEDs.',
+        note: 'Micro-squeegee fold tucked cleanly behind detached fender returns before IR post-heat.',
         src: '/images/detail-tucked-edge.webp',
-        alt: 'Close-up of gloved wrap technician using a precision micro-squeegee to tuck satin metallic green vinyl wrap neatly behind a detached front fender edge',
+        alt: 'Close-up of gloved wrap technician using a precision micro-squeegee to tuck satin metallic green vinyl behind a detached fender edge',
       },
       {
         id: 'window-chrome-delete',
         code: 'DETAIL 03',
         category: 'chrome-delete',
         categoryLabel: 'Chrome Deletes',
+        disciplineValue: 'Chrome Delete & Roof',
         layoutRole: 'portrait',
         vehicle: 'Gloss-Black Window Chrome Delete',
         finishSpec: 'Gloss-Black Moldings & Mirror Cap',
         bayTime: '1 Day',
-        note: 'Single-run seam tucked cleanly beneath factory rubber window seals.',
+        note: 'Single-run seam tucked cleanly beneath factory rubber window seals with zero exposed chrome.',
         src: '/images/detail-chrome-delete.webp',
-        alt: 'Vertical close-up of gloss-black vinyl chrome-deleted window trim and mirror cap contrasting against a satin slate-grey performance sedan',
+        alt: 'Close-up of gloss-black vinyl chrome-deleted window trim and mirror cap contrasting against satin slate-grey bodywork',
       },
       {
         id: 'ceramic-clarity',
         code: 'DETAIL 04',
         category: 'correction',
         categoryLabel: 'Correction & Ceramic',
+        disciplineValue: 'Correction & Ceramic',
         layoutRole: 'portrait',
         vehicle: 'Multi-Stage Correction & Ceramic Seal',
-        finishSpec: '2-Stage Level + Hydrophobic Ceramic',
+        finishSpec: '2-Stage Level + Mirror Ceramic Lock',
         bayTime: '2–3 Days',
-        note: 'Swirl-free clarity under bay LEDs with tight water beading.',
+        note: 'Swirl-free dry mirror clarity inspected under calibrated overhead bay LEDs before ceramic lock.',
         src: '/images/detail-paint-polish.webp',
-        alt: 'Vertical studio close-up of a freshly corrected and ceramic-coated metallic midnight-blue sports car fender showing tight water beads and crisp LED reflection',
+        alt: 'Close-up of a freshly paint-corrected and ceramic-coated deep metallic blue hood reflecting crisp overhead bay LED bars',
       },
       {
         id: 'supra-ceramic',
         code: 'BUILD 05',
         category: 'correction',
         categoryLabel: 'Correction & Ceramic',
+        disciplineValue: 'Correction & Ceramic',
         layoutRole: 'landscape',
         vehicle: 'Toyota GR Supra',
         finishSpec: 'Paint Correction + 5-Yr Ceramic',
         bayTime: '3 Days',
-        note: 'Compound and jeweling polish cured indoors on Jupiter Rd.',
+        note: 'Two-stage compound and jeweling polish cured indoors under dust-controlled bay lighting.',
         src: '/images/build-ceramic-supra.webp',
-        alt: 'Rear three-quarter studio view of a freshly paint-corrected and ceramic-coated sapphire-blue Toyota GR Supra on raw concrete bay floor',
+        alt: 'Rear three-quarter studio finish view of a freshly paint-corrected and ceramic-coated metallic blue Toyota GR Supra',
       },
       {
         id: 'range-rover-chrome-delete',
         code: 'BUILD 06',
         category: 'chrome-delete',
         categoryLabel: 'Chrome Deletes',
+        disciplineValue: 'Chrome Delete & Roof',
         layoutRole: 'landscape',
         vehicle: 'Range Rover Sport',
         finishSpec: 'Satin Charcoal + Gloss-Black Delete',
-        bayTime: '4 Days',
-        note: 'Window trim, grille accents, roof panel, and badge blackout.',
+        bayTime: '1–2 Days',
+        note: 'Window trim, grille accents, roof rails, and badge blackout tucked cleanly into OEM channels.',
         src: '/images/build-chrome-delete-suv.webp',
-        alt: 'Front three-quarter view of a matte satin charcoal Range Rover Sport with complete gloss-black chrome delete parked inside a concrete wrap studio',
+        alt: 'Front three-quarter studio finish view of a satin charcoal Range Rover Sport with complete gloss-black chrome delete',
+      },
+      {
+        id: 'cabin-studio-detail',
+        code: 'BUILD 07',
+        category: 'studio-detail',
+        categoryLabel: 'Studio Detail',
+        disciplineValue: 'Full Studio Detail',
+        layoutRole: 'landscape',
+        vehicle: 'Alcantara & Leather Sports Cabin',
+        finishSpec: 'Dry-Vapor Steam + Matte Leather Seal',
+        bayTime: '1 Day',
+        note: 'Crevice steam sanitation, Alcantara pile reset, and zero-grease factory-matte leather seal.',
+        src: '/images/build-studio-detail.webp',
+        alt: 'Spotless matte-black leather and Alcantara sports car interior cockpit after full studio detail and dry-vapor cabin reset',
       },
     ],
   },
@@ -545,30 +587,28 @@ export const clientConfig: ClientConfig = {
         code: '01',
         title: 'Panel Prep & Iron Decon First',
         detail:
-          'Iron dust prints through vinyl and road oils lift edges. Every car gets chemical decon and solvent edge prep before film unrolls.',
+          'Iron dust prints through vinyl and road oils lift edges. Every vehicle gets chemical decon and solvent edge prep before film unrolls.',
       },
       {
         code: '02',
         title: 'Hardware Off, No Knife on Paint',
         detail:
-          'Serviceable handles, mirrors, and trim come off so film folds past visible edges, and knifeless tape replaces blade cuts on paint.',
+          'Serviceable handles, mirrors, and trim come off so film folds past visible edges, and knifeless tape replaces blade cuts on clear coat.',
       },
       {
         code: '03',
-        title: 'Dedicated Garland Bay, Never Rushed',
+        title: 'Dedicated Bay & Seam Warranty',
         detail:
-          'Appointment-only Monday through Saturday so stretched recesses get full post-heating, an overnight check, and a calm pickup walkaround.',
+          'Appointment-only Monday through Saturday so stretched recesses get 190°F post-heating, an overnight check, and a 12–24 month seam warranty.',
       },
     ],
-    reviewsEyebrow: 'GARLAND FEEDBACK',
-    reviewsHeading: '5.0★ Google Rating · Garland Client Feedback',
-    // Representative local Garland & DFW client feedback excerpts for concept preview.
+    reviewsHeading: 'Garland & DFW Client Reviews',
     reviews: [
       {
         author: 'Hector V.',
         city: 'Garland, TX',
         vehicle: 'Genesis G70 3.3T',
-        scopeTag: 'Satin Wrap + Chrome Delete',
+        scopeTag: 'Full Color-Change Wrap + Chrome Delete & Roof',
         rating: 5,
         text: 'Brought my G70 to Jupiter Rd for a satin wrap and window chrome delete. Handles and corners are tucked so clean it looks factory. Clear text updates from drop-off to pickup.',
       },
@@ -576,7 +616,7 @@ export const clientConfig: ClientConfig = {
         author: 'Alicia N.',
         city: 'Richardson, TX',
         vehicle: 'Audi S5 Sportback',
-        scopeTag: '2-Stage Correction + Ceramic',
+        scopeTag: 'Correction & Ceramic',
         rating: 5,
         text: 'Automatic wash brushes had dulled every dark panel on my S5. After DGN polished and ceramic-sealed it indoors, the metallic flake pops again and washes rinse right off.',
       },
@@ -584,29 +624,29 @@ export const clientConfig: ClientConfig = {
         author: 'Trey B.',
         city: 'Rowlett, TX',
         vehicle: 'Chevy Silverado RST',
-        scopeTag: 'Chrome Delete + Full Detail',
+        scopeTag: 'Chrome Delete & Roof + Full Studio Detail',
         rating: 5,
         text: 'Never rushed a step. Blacked out the grille and window trim cleanly, brought the leather back to dry factory matte, and walked me around every seam at pickup.',
       },
     ],
     faqEyebrow: 'BAY REFERENCE',
-    faqHeading: 'Wrap Lifespan, Prep & Garland Drop-Off',
+    faqHeading: 'Warranty, Prep & Garland Drop-Off',
     faqTabs: [
       {
         id: 'wrap-lifespan',
-        label: 'Vinyl Wrap Lifespan',
+        label: 'Lifespan & Warranty',
         items: [
           {
             code: 'Q01',
             question: 'How long does a cast vinyl wrap hold up in North Texas heat?',
             answer:
-              'Cast vinyl lasts 4 to 7 years in DFW when prepped, tucked, and post-heated right. Garage parking and a wrap-safe ceramic topcoat slow UV fade on hoods and roofs.',
+              'Cast vinyl lasts 4 to 7 years in DFW when prepped, tucked, and post-heated properly. Garage parking and a wrap-safe ceramic topcoat slow UV fade on hoods and roofs.',
           },
           {
             code: 'Q02',
-            question: 'Will a vinyl wrap damage factory clear coat when removed?',
+            question: 'What workmanship warranty covers tucked seams and edge lift?',
             answer:
-              'Healthy OEM paint stays intact and shielded from sun and wash marring. Before wrapping, we check for weak resprays or peeling clear coat and flag any removal risk upfront.',
+              'Every Full Color-Change Wrap and Chrome Delete & Roof build includes a 12–24 month workmanship warranty on tucked seams and edge adhesion, backed alongside the cast film manufacturer warranty. If any recess or corner shifts, we re-set and IR post-heat it in our Garland bay.',
           },
         ],
       },
@@ -616,33 +656,33 @@ export const clientConfig: ClientConfig = {
         items: [
           {
             code: 'Q03',
-            question: 'Should I ceramic coat over a new satin or gloss wrap?',
+            question: 'Will a wrap hurt factory clear coat, and should I add wrap ceramic?',
             answer:
-              'Yes, especially in Garland sun. Wrap-safe ceramic keeps fingerprints, pollen, and road tar from staining porous satin film without adding gloss.',
+              'Healthy OEM clear coat stays shielded and removes cleanly; we inspect for weak resprays before film unrolls. Adding wrap-safe ceramic keeps pollen, fingerprints, and road tar from staining satin or gloss film in Texas sun.',
           },
           {
             code: 'Q04',
-            question: 'Can you correct swirls and coat paint without wrapping?',
+            question: 'Can you book Correction & Ceramic or Full Studio Detail without a wrap?',
             answer:
-              'Yes. Multi-stage paint correction, ceramic protection, chrome deletes, and full studio resets are booked weekly alongside color-change wraps.',
+              'Yes. Correction & Ceramic, Chrome Delete & Roof, and Full Studio Detail are booked weekly as standalone appointments alongside Full Color-Change Wrap builds.',
           },
         ],
       },
       {
         id: 'garland-dropoff',
-        label: 'Garland Drop-Off',
+        label: 'Pricing & Drop-Off',
         items: [
           {
             code: 'Q05',
-            question: 'How do appointments and written quotes work at 907 S Jupiter Rd?',
+            question: 'How do starting prices, written quotes, and appointments work at 907 S Jupiter Rd?',
             answer:
-              'We book by appointment Monday through Saturday (closed Sundays). Log your ticket below or text (609) 920-3703 for an upfront written quote matched to your vehicle and film.',
+              'Starting ballparks are Full Color-Change Wrap from $3,200, Chrome Delete & Roof from $450, Correction & Ceramic from $1,100, and Full Studio Detail from $325. We book Mon–Sat by appointment (Sun closed)—submit your ticket below or text Owner Direct (609) 920-3703 (Garland shop owner direct line) for an exact written quote by text or email.',
           },
           {
             code: 'Q06',
             question: 'How should I wash a wrapped or coated vehicle after pickup?',
             answer:
-              'Skip brush tunnels. Use pH-neutral hand washes or touchless bays, keep pressure wands 18 inches from seams, and wipe bird droppings promptly.',
+              'Skip spinning brush tunnels. Use pH-neutral hand washes or touchless bays, keep pressure wands 18 inches away from edges, and wipe bird droppings promptly.',
           },
         ],
       },
@@ -652,13 +692,13 @@ export const clientConfig: ClientConfig = {
     headerLocation: 'GARLAND BAY TICKET',
     heading: 'Build Ticket & Bay Quote',
     subheading:
-      'Your finish and scope carry right in. Confirm your vehicle for an upfront written quote and 907 S Jupiter Rd bay dates.',
+      'Pick your disciplines and vehicle specs for an exact written quote by text or email plus open 907 S Jupiter Rd bay dates.',
     disciplineOptions: [
-      'Full Vinyl Wrap',
-      'Chrome Delete / Roof',
+      'Full Color-Change Wrap',
+      'Chrome Delete & Roof',
       'Correction & Ceramic',
       'Wrap Ceramic Topcoat',
-      'Full Detail',
+      'Full Studio Detail',
     ],
     finishOptions: [
       'Satin Nardo Grey',
@@ -669,19 +709,20 @@ export const clientConfig: ClientConfig = {
       'Clear Protection Only',
     ],
     vehicleClassOptions: ['Coupe / Sedan', 'SUV / Truck', 'Exotic / Performance'],
-    defaultDisciplines: ['Full Vinyl Wrap'],
-    defaultFinish: 'Satin Nardo Grey',
+    defaultDisciplines: [],
+    defaultFinish: '',
     defaultVehicleClass: 'Coupe / Sedan',
-    namePlaceholder: 'Devon Castillo',
+    namePlaceholder: 'Your full name',
     phonePlaceholder: '(469) 555-0192',
-    vehiclePlaceholder: 'e.g., 2023 Porsche 718 / Dodge Charger / Rivian R1T',
+    emailPlaceholder: 'you@example.com',
+    vehiclePlaceholder: 'e.g., 2023 BMW M3 or Ford Bronco',
     notesPlaceholder:
       'Desired film color/brand, chrome-delete zones, paint condition, or target Garland drop-off week...',
-    submitLabel: 'Log Garland Build Ticket',
-    submittingLabel: 'Logging Bay Ticket...',
+    submitLabel: 'Request Build Quote',
+    submittingLabel: 'Logging build ticket…',
     successTitle: 'Garland Build Ticket Logged',
     successBody:
-      'Your spec sheet is ready for bay review. Expect a direct call or text with upfront film pricing and upcoming 907 S Jupiter Rd bay dates, or text color photos straight to (609) 920-3703.',
+      'Expect a direct text or call within 2 business hours during Mon–Sat bay hours with your written quote and open 907 S Jupiter Rd bay dates.',
   },
   seo: {
     title: 'DGN Garage | Custom Vinyl Wraps, Chrome Deletes & Detailing | Garland, TX',

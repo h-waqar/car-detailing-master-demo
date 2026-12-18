@@ -9,15 +9,15 @@ const band = c.concreteBand;
   aria-labelledby="concrete-rules-heading"
   class="concrete-zone scroll-mt-20 border-b border-rule-concrete bg-concrete text-ink-dark"
 >
-  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-24 lg:px-8">
     <!-- Sub-Block A: Why Seams Hold in Texas Summer Heat -->
     <div>
-      <p class="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-muted-light">
+      <p class="font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-light">
         {band.rulesEyebrow}
       </p>
       <h2
         id="concrete-rules-heading"
-        class="mt-2 font-display text-4xl font-black leading-[0.98] tracking-[0.01em] text-ink-dark sm:text-5xl"
+        class="mt-2 font-display text-4xl font-black leading-[0.98] tracking-[0.01em] text-balance text-ink-dark sm:text-5xl"
       >
         {band.rulesHeading}
       </h2>
@@ -28,10 +28,10 @@ const band = c.concreteBand;
             <span class="font-mono text-xs font-bold text-muted-light tabular-nums">
               {rule.code}
             </span>
-            <h3 class="mt-1.5 font-display text-2xl font-black leading-[1.08] tracking-[0.01em] text-ink-dark">
+            <h3 class="mt-1.5 font-display text-2xl font-black leading-[1.08] tracking-[0.01em] text-balance text-ink-dark">
               {rule.title}
             </h3>
-            <p class="mt-2.5 max-w-[65ch] text-sm leading-[1.68] text-muted-light sm:text-[15px]">
+            <p class="mt-2.5 max-w-[65ch] text-sm leading-[1.68] text-pretty text-muted-light sm:text-[15px]">
               {rule.detail}
             </p>
           </div>
@@ -44,10 +44,7 @@ const band = c.concreteBand;
       <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
         <!-- Left Massive Stat Anchor (4 of 12) -->
         <div class="lg:col-span-4">
-          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-muted-light">
-            {band.reviewsEyebrow}
-          </p>
-          <div class="mt-3 flex items-baseline gap-3">
+          <div class="flex items-baseline gap-3">
             <span class="font-display text-7xl font-black leading-none tracking-[-0.02em] text-ink-dark sm:text-8xl tabular-nums">
               {c.googleRating}
             </span>
@@ -56,14 +53,14 @@ const band = c.concreteBand;
               <span class="sr-only">{c.googleRating} out of 5 stars</span>
             </span>
           </div>
-          <h2 id="reviews-heading" class="mt-2 font-display text-2xl font-black leading-tight text-ink-dark">
+          <h2 id="reviews-heading" class="mt-2.5 font-display text-3xl font-black leading-tight text-balance text-ink-dark">
             {band.reviewsHeading}
           </h2>
           <p class="mt-1 font-mono text-xs font-bold text-ink-dark tabular-nums">
             {c.reviewCountDisplay} Google Reviews · Garland &amp; DFW
           </p>
-          <p class="mt-3 max-w-[65ch] text-sm leading-relaxed text-muted-light">
-            Earned one build at a time inside our Garland bay, serving drivers across {c.serviceAreas.join(', ')}.
+          <p class="mt-3 max-w-[44ch] text-sm leading-relaxed text-pretty text-muted-light">
+            Earned one build at a time inside our Garland bay, serving drivers across {c.serviceAreas.slice(0, -1).join(', ')} &amp; {c.serviceAreas[c.serviceAreas.length - 1]}.
           </p>
           <div class="mt-5 border-t border-rule-concrete pt-4 font-mono text-xs text-ink-dark">
             <a
@@ -84,7 +81,7 @@ const band = c.concreteBand;
           {band.reviews.map((rev) => (
             <article class="py-6 sm:py-7">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-mono text-[11px] font-bold tracking-[0.03em] text-muted-light">
+                <span class="font-mono text-xs font-bold tracking-[0.03em] text-muted-light">
                   {rev.scopeTag}
                 </span>
                 <span class="font-mono text-xs font-bold text-ink-dark">
@@ -93,16 +90,14 @@ const band = c.concreteBand;
                 </span>
               </div>
 
-              <blockquote class="mt-3 max-w-[65ch] text-base leading-[1.68] font-medium text-ink-dark sm:text-[17px]">
+              <blockquote class="mt-3 max-w-[62ch] text-base leading-[1.68] font-medium text-pretty text-ink-dark sm:text-[17px]">
                 “{rev.text}”
               </blockquote>
 
               <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-light">
                 <span class="font-bold text-ink-dark">{rev.author}</span>
-                <span aria-hidden="true">·</span>
-                <span>{rev.vehicle}</span>
-                <span aria-hidden="true">·</span>
-                <span>{rev.city}</span>
+                <span class="sm:border-l sm:border-rule-concrete sm:pl-3">{rev.vehicle}</span>
+                <span class="sm:border-l sm:border-rule-concrete sm:pl-3">{rev.city}</span>
               </div>
             </article>
           ))}
@@ -110,14 +105,14 @@ const band = c.concreteBand;
       </div>
     </section>
 
-    <!-- Sub-Block C: Compact Tabbed Bay FAQ (High-Contrast Carbon Tabs on Concrete — Single Row on Desktop) -->
+    <!-- Sub-Block C: Compact Tabbed Bay FAQ -->
     <div id="faq" class="mt-16 scroll-mt-24 border-t border-rule-concrete pt-14 lg:mt-20">
       <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div class="max-w-lg">
-          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-muted-light">
+          <p class="font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-light">
             {band.faqEyebrow}
           </p>
-          <h2 class="mt-2 font-display text-4xl font-black leading-[0.98] text-ink-dark sm:text-5xl">
+          <h2 class="mt-2 font-display text-4xl font-black leading-[0.98] text-balance text-ink-dark sm:text-5xl">
             {band.faqHeading}
           </h2>
         </div>
@@ -175,10 +170,10 @@ const band = c.concreteBand;
                 <span class="font-mono text-xs font-bold uppercase text-muted-light tabular-nums">
                   {item.code}
                 </span>
-                <h3 class="mt-2 font-display text-2xl font-extrabold leading-snug text-ink-dark">
+                <h3 class="mt-2 font-display text-2xl font-extrabold leading-snug text-balance text-ink-dark">
                   {item.question}
                 </h3>
-                <p class="mt-2.5 max-w-[65ch] text-sm leading-[1.7] text-muted-light sm:text-[15px]">
+                <p class="mt-2.5 max-w-[65ch] text-sm leading-[1.7] text-pretty text-muted-light sm:text-[15px]">
                   {item.answer}
                 </p>
               </article>

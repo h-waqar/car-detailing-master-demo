@@ -2,18 +2,21 @@
 import { clientConfig as c } from '../data/client';
 
 const tf = c.ticketForm;
-const isPreviewMode = c.demoMode || !c.web3formsKey || c.web3formsKey === 'DEMO_MODE';
+const startsEmpty = tf.defaultDisciplines.length === 0;
 
 const ticketMetaJson = JSON.stringify({
+  siteSlug: c.siteSlug,
+  businessName: c.businessName,
   phoneDisplay: c.phoneDisplay,
-  isPreviewMode,
+  phoneHref: c.phoneHref,
+  smsHref: c.smsHref,
   defaultDisciplines: tf.defaultDisciplines,
   defaultFinish: tf.defaultFinish,
   defaultVehicleClass: tf.defaultVehicleClass,
 }).replace(/</g, '\\u003c');
 
 const inputCls =
-  'w-full border border-control-dark bg-carbon px-3.5 py-3 text-base text-ink-light placeholder:text-muted-dark transition-colors hover:border-ink-light/80 focus:border-volt focus:outline-2 focus:outline-transparent focus:ring-2 focus:ring-volt aria-[invalid=true]:border-danger aria-[invalid=true]:focus:border-danger aria-[invalid=true]:focus:ring-danger';
+  'scroll-mt-[120px] w-full border border-control-dark bg-carbon px-3.5 py-3 text-base text-ink-light placeholder:text-muted-dark transition-colors hover:border-ink-light/80 focus:border-volt focus:outline-2 focus:outline-transparent focus:ring-2 focus:ring-volt aria-[invalid=true]:border-danger aria-[invalid=true]:focus:border-danger aria-[invalid=true]:focus:ring-danger';
 const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em] text-ink-light';
 ---
 
@@ -22,37 +25,41 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   id="reserve"
   tabindex="-1"
   aria-labelledby="reserve-heading"
-  class="scroll-mt-20 bg-carbon py-16 focus:outline-none md:py-24"
+  class="scroll-mt-20 bg-carbon py-12 focus:outline-none md:py-24"
 >
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="border border-rule-dark bg-panel">
       <!-- Ticket Header Bar -->
       <div class="flex flex-col justify-between gap-4 border-b border-rule-dark bg-carbon px-5 py-5 sm:px-8 lg:flex-row lg:items-center">
         <div>
-          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-volt">
+          <p class="font-mono text-xs font-bold uppercase tracking-[0.08em] text-volt">
             {tf.headerLocation}
           </p>
           <h2
             id="reserve-heading"
-            class="mt-1.5 font-display text-4xl font-black leading-[0.98] text-ink-light sm:text-5xl"
+            class="mt-1.5 font-display text-4xl font-black leading-[0.98] text-balance text-ink-light sm:text-5xl"
           >
             {tf.heading}
           </h2>
-          <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted-dark">
+          <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-pretty text-muted-dark">
             {tf.subheading}
           </p>
         </div>
 
-        <!-- Direct Call/Text Strip -->
+        <!-- Direct Owner Call/Text Strip -->
         <a
           href={c.phoneHref}
-          class="group inline-flex min-h-[60px] shrink-0 flex-col justify-center border border-control-dark bg-panel px-5 py-3 transition-colors hover:border-volt hover:bg-volt"
+          aria-label={`Call or text ${c.phoneDirectSubtext} at ${c.phoneDisplay}`}
+          class="group inline-flex min-h-[68px] shrink-0 flex-col justify-center border border-control-dark bg-panel px-5 py-3 transition-colors hover:border-volt hover:bg-volt"
         >
-          <span class="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-muted-dark transition-colors group-hover:text-ink-dark">
-            GARLAND BAY LINE
+          <span class="font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-dark transition-colors group-hover:text-ink-dark">
+            GARLAND BAY DIRECT LINE
           </span>
           <span class="mt-0.5 font-mono text-base font-bold text-ink-light tabular-nums transition-colors group-hover:text-ink-dark">
-            Call or Text {c.phoneDisplay}
+            {c.phoneDirectLabel} · {c.phoneDisplay}
+          </span>
+          <span class="mt-0.5 font-mono text-xs text-muted-dark transition-colors group-hover:text-ink-dark/80">
+            {c.phoneDirectSubtext}
           </span>
         </a>
       </div>
@@ -62,23 +69,32 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         <form
           id="dgn-ticket-form"
           data-dgn-form
-          data-preview-mode={String(isPreviewMode)}
+          data-lead-api-url={c.leadApiUrl}
           data-submit-label={tf.submitLabel}
           data-submitting-label={tf.submittingLabel}
           novalidate
           class="space-y-6"
         >
-          <input type="hidden" name="access_key" value={c.web3formsKey} />
-          <input type="hidden" name="subject" value={`New Garland Build Ticket | ${c.businessName}`} />
           <input type="hidden" name="disciplines" value={tf.defaultDisciplines.join(', ')} data-ticket-disciplines-input />
           <input type="hidden" name="target_finish" value={tf.defaultFinish} data-ticket-finish-input />
-          <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <input
+            type="text"
+            name="honeypot"
+            value=""
+            class="hidden"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+          />
 
-          <!-- Compact Synced Scope & Finish Summary Bar with On-Demand Editor Drawer -->
-          <div class="border border-rule-dark bg-carbon p-4 sm:p-5">
+          <!-- Synced Scope & Finish Summary Bar + Auto-Expanded Inline Editor When Empty -->
+          <div
+            data-ticket-scope-box
+            class="scroll-mt-[120px] border border-rule-dark bg-carbon p-4 transition-colors sm:p-5"
+          >
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div class="min-w-0">
-                <span class="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-muted-dark">
+                <span class="font-mono text-xs font-bold uppercase tracking-[0.08em] text-muted-dark">
                   SYNCED BUILD SCOPE
                 </span>
                 <div
@@ -86,53 +102,72 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   class="mt-2 flex flex-wrap items-center gap-2"
                   aria-label="Selected disciplines and target finish"
                 >
-                  {tf.defaultDisciplines.map((disc) => (
-                    <button
-                      type="button"
-                      data-summary-disc-chip={disc}
-                      aria-label={`Remove ${disc} from build ticket`}
-                      class="inline-flex min-h-[40px] cursor-pointer items-center gap-2 border border-volt bg-elevated px-3 py-1.5 font-sans text-xs font-semibold text-volt transition-colors hover:bg-panel"
-                    >
-                      <span>{disc}</span>
-                      <span aria-hidden="true" class="font-mono text-sm leading-none">&times;</span>
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    data-summary-finish-chip
-                    aria-label={`Remove target finish ${tf.defaultFinish}`}
-                    class="inline-flex min-h-[40px] cursor-pointer items-center gap-2 border border-control-dark bg-panel px-3 py-1.5 font-sans text-xs font-semibold text-ink-light transition-colors hover:border-volt hover:text-volt"
-                  >
-                    <span>Finish: {tf.defaultFinish}</span>
-                    <span aria-hidden="true" class="font-mono text-sm leading-none text-muted-dark">&times;</span>
-                  </button>
+                  {tf.defaultDisciplines.length === 0 && !tf.defaultFinish ? (
+                    <p class="font-mono text-xs text-muted-dark">
+                      Select 1 or more disciplines below to build your quote.
+                    </p>
+                  ) : (
+                    <>
+                      {tf.defaultDisciplines.map((disc) => (
+                        <button
+                          type="button"
+                          data-summary-disc-chip={disc}
+                          aria-label={`Remove ${disc} from build ticket`}
+                          class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-volt bg-elevated px-3 py-2.5 font-sans text-xs font-semibold text-volt transition-colors hover:bg-panel"
+                        >
+                          <span>{disc}</span>
+                          <span aria-hidden="true" class="font-mono text-sm leading-none">&times;</span>
+                        </button>
+                      ))}
+                      {tf.defaultFinish && (
+                        <button
+                          type="button"
+                          data-summary-finish-chip
+                          aria-label={`Remove target finish ${tf.defaultFinish}`}
+                          class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-control-dark bg-panel px-3 py-2.5 font-sans text-xs font-semibold text-ink-light transition-colors hover:border-volt hover:text-volt"
+                        >
+                          <span>Finish: {tf.defaultFinish}</span>
+                          <span aria-hidden="true" class="font-mono text-sm leading-none text-muted-dark">&times;</span>
+                        </button>
+                      )}
+                    </>
+                  )}
                 </div>
               </div>
 
               <button
                 type="button"
                 data-ticket-scope-toggle
-                aria-expanded="false"
+                aria-expanded={startsEmpty ? 'true' : 'false'}
                 aria-controls="dgn-scope-drawer"
                 class="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 border border-control-dark bg-panel px-4 py-2 font-mono text-xs font-bold text-ink-light transition-colors hover:border-volt hover:text-volt"
               >
-                <span data-scope-toggle-label>Edit Scope / Finish</span>
-                <span data-scope-toggle-chevron aria-hidden="true">+</span>
+                <span data-scope-toggle-label>{startsEmpty ? 'Hide Scope / Finish' : 'Edit Scope / Finish'}</span>
+                <span data-scope-toggle-chevron aria-hidden="true">{startsEmpty ? '−' : '+'}</span>
               </button>
             </div>
 
-            <p data-ticket-disc-live aria-live="polite" class="font-mono text-[11px] text-muted-dark"></p>
+            <!-- High-Visibility Coral Feedback Region for Scope & Discipline Guard -->
+            <p
+              id="dgn-scope-err"
+              data-ticket-disc-live
+              aria-live="polite"
+              class="hidden text-[13px] font-medium"
+            ></p>
 
-            <!-- Expandable Full Discipline & Finish Selector Grid (100% Live 2-Way Synced) -->
+            <!-- Expandable Full Discipline & Finish Selector Grid (Auto-Expanded When Empty) -->
             <div
               id="dgn-scope-drawer"
               data-ticket-scope-drawer
-              class="mt-4 hidden grid-cols-1 gap-5 border-t border-rule-dark pt-5 lg:grid-cols-2"
+              class:list={[
+                'mt-4 grid-cols-1 gap-5 border-t border-rule-dark pt-5 lg:grid-cols-2',
+                startsEmpty ? 'grid' : 'hidden',
+              ]}
             >
               <!-- Disciplines -->
               <fieldset>
-                <legend class="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink-light">
-                  01 · Disciplines (Select 1+)
+                <legend class="font-mono text-xs font-bold uppercase tracking-[0.08em] text-ink-light">
+                  01 · Disciplines (Select 1+) <span class="text-danger" aria-hidden="true">*</span>
                 </legend>
                 <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Select studio disciplines">
                   {tf.disciplineOptions.map((opt) => {
@@ -166,12 +201,12 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
               <!-- Target Finish -->
               <fieldset>
-                <legend class="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink-light">
-                  02 · Target Film / Finish
+                <legend class="font-mono text-xs font-bold uppercase tracking-[0.08em] text-ink-light">
+                  02 · Target Film / Finish (Optional)
                 </legend>
                 <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label="Select target film finish">
                   {tf.finishOptions.map((fin) => {
-                    const selected = fin === tf.defaultFinish;
+                    const selected = Boolean(tf.defaultFinish) && fin === tf.defaultFinish;
                     return (
                       <button
                         type="button"
@@ -193,18 +228,19 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
             </div>
           </div>
 
-          <!-- Permanently Mounted Error Alert Region (Zero Height When Empty) -->
+          <!-- Validation Summary Alert Region -->
           <div
             id="dgn-form-error"
             data-dgn-error
             role="alert"
             aria-atomic="true"
-            class="text-sm font-medium text-ink-light"
+            class="hidden border border-danger bg-danger/15 p-3.5 text-sm font-medium text-ink-light"
           ></div>
 
-          <!-- Streamlined Contact, Vehicle & Notes Intake -->
+          <!-- Streamlined Contact, Email, Vehicle & Notes Intake -->
           <div class="space-y-4">
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <!-- Row 1: Contact (Name, Phone, Optional Email for written quote) -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div>
                 <label for="dgn-name" class={labelCls}>
                   Full Name <span class="text-danger" aria-hidden="true">*</span>
@@ -215,10 +251,11 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   type="text"
                   required
                   autocomplete="name"
+                  enterkeyhint="next"
                   placeholder={tf.namePlaceholder}
-                  data-err="Please enter your full name."
                   class={inputCls}
                 />
+                <p id="dgn-name-err" data-field-err="name" class="mt-1.5 hidden text-[13px] font-medium text-danger"></p>
               </div>
 
               <div>
@@ -229,14 +266,36 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   id="dgn-phone"
                   name="phone"
                   type="tel"
+                  inputmode="tel"
                   required
                   autocomplete="tel"
+                  enterkeyhint="next"
                   placeholder={tf.phonePlaceholder}
-                  data-err="Please enter a valid 10-digit phone number."
                   class={inputCls}
                 />
+                <p id="dgn-phone-err" data-field-err="phone" class="mt-1.5 hidden text-[13px] font-medium text-danger"></p>
               </div>
 
+              <div class="sm:col-span-2 lg:col-span-1">
+                <label for="dgn-email" class={labelCls}>
+                  Email Address (Optional — for written quote)
+                </label>
+                <input
+                  id="dgn-email"
+                  name="email"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  enterkeyhint="next"
+                  placeholder={tf.emailPlaceholder}
+                  class={inputCls}
+                />
+                <p id="dgn-email-err" data-field-err="email" class="mt-1.5 hidden text-[13px] font-medium text-danger"></p>
+              </div>
+            </div>
+
+            <!-- Row 2: Vehicle -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label for="dgn-vehicle" class={labelCls}>
                   Vehicle Year, Make &amp; Model <span class="text-danger" aria-hidden="true">*</span>
@@ -246,10 +305,11 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   name="vehicle"
                   type="text"
                   required
+                  enterkeyhint="next"
                   placeholder={tf.vehiclePlaceholder}
-                  data-err="Please enter your vehicle year, make, and model."
                   class={inputCls}
                 />
+                <p id="dgn-vehicle-err" data-field-err="vehicle" class="mt-1.5 hidden text-[13px] font-medium text-danger"></p>
               </div>
 
               <div>
@@ -270,6 +330,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
               </div>
             </div>
 
+            <!-- Row 3: Notes + >=44px SMS Photos CTA -->
             <div>
               <label for="dgn-notes" class={labelCls}>
                 Color Reference, Chrome Delete Zones, or Target Dates (Optional)
@@ -278,24 +339,53 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 id="dgn-notes"
                 name="notes"
                 rows="3"
+                enterkeyhint="done"
                 placeholder={tf.notesPlaceholder}
                 class={inputCls}
               ></textarea>
-              <p class="mt-2 font-mono text-xs text-muted-dark">
-                Have color inspo or paint photos? Text them to{' '}
+              <div class="mt-3 flex flex-wrap items-center gap-3">
+                <span class="font-mono text-xs text-muted-dark">
+                  Have color inspo or paint photos?
+                </span>
                 <a
                   href={c.smsHref}
-                  class="font-bold text-ink-light underline decoration-control-dark underline-offset-4 transition-colors hover:text-volt hover:decoration-volt"
+                  aria-label={`Text photos to ${c.phoneDirectSubtext} at ${c.phoneDisplay}`}
+                  class="inline-flex min-h-[44px] items-center gap-1.5 border border-control-dark bg-carbon px-3.5 py-2 font-mono text-xs font-bold text-ink-light tabular-nums transition-colors hover:border-volt hover:text-volt"
                 >
-                  {c.phoneDisplay}
-                </a>{' '}
-                with your ticket ID after logging.
-              </p>
+                  <span>Text Photos · {c.phoneDirectLabel} {c.phoneDisplay}</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
             </div>
           </div>
 
-          <!-- Bottom Submit Bar with Signature 10px Top-Right Chamfer CTA -->
-          <div class="flex flex-col gap-4 border-t border-rule-dark pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <!-- Accessible Network / API Error & Retry Banner Directly Above Submit -->
+          <div
+            id="dgn-network-error"
+            data-dgn-network-error
+            role="alert"
+            aria-live="assertive"
+            class="hidden border border-danger bg-danger/15 p-4 text-sm text-ink-light"
+          >
+            <p data-dgn-network-error-msg class="font-medium text-ink-light"></p>
+            <div class="mt-3 flex flex-wrap items-center gap-2.5">
+              <a
+                href={c.phoneHref}
+                class="inline-flex min-h-[44px] items-center justify-center border border-control-dark bg-carbon px-4 py-2 font-mono text-xs font-bold text-ink-light tabular-nums transition-colors hover:border-volt hover:text-volt"
+              >
+                Call {c.phoneDisplay}
+              </a>
+              <a
+                href={c.smsHref}
+                class="inline-flex min-h-[44px] items-center justify-center border border-control-dark bg-carbon px-4 py-2 font-mono text-xs font-bold text-ink-light tabular-nums transition-colors hover:border-volt hover:text-volt"
+              >
+                Text {c.phoneDisplay}
+              </a>
+            </div>
+          </div>
+
+          <!-- Bottom Submit Bar (Stacks address above button below 1024px; uniform sharp rectangular Volt CTA) -->
+          <div class="flex flex-col gap-4 border-t border-rule-dark pt-6 lg:flex-row lg:items-center lg:justify-between">
             <p class="font-mono text-xs text-muted-dark">
               {c.address} · {c.hoursCompact}
             </p>
@@ -303,7 +393,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
             <button
               type="submit"
               data-dgn-submit
-              class="chamfer-submit inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2.5 bg-volt px-8 py-3.5 font-display text-lg font-black tracking-[0.02em] text-ink-dark transition-colors hover:bg-volt-hover disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              class="focus-on-volt inline-flex min-h-[52px] w-full shrink-0 cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap bg-volt px-8 py-3.5 font-display text-lg font-black tracking-[0.02em] text-ink-dark transition-colors hover:bg-volt-hover disabled:cursor-not-allowed disabled:opacity-60 lg:w-auto"
             >
               <span data-dgn-submit-label>{tf.submitLabel}</span>
               <span aria-hidden="true">&rarr;</span>
@@ -314,7 +404,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         <!-- Permanently Mounted Screen-Reader Receipt Announcement -->
         <div class="sr-only" aria-live="polite" data-dgn-submit-live></div>
 
-        <!-- Instant Numbered Garland Bay Ticket Confirmation -->
+        <!-- Crisp Garland Bay Ticket Confirmation Receipt -->
         <div
           data-dgn-success
           tabindex="-1"
@@ -325,63 +415,65 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
               data-dgn-ticket-id
               class="bg-volt px-3 py-1 font-mono text-xs font-bold uppercase tracking-[0.08em] text-ink-dark tabular-nums"
             >
-              #DGN-PREVIEW
+              #DGN-000
             </span>
-            {isPreviewMode && (
-              <span class="border border-rule-dark bg-carbon px-3 py-1 font-mono text-xs text-muted-dark">
-                Concept Preview · DGN Garage Garland
-              </span>
-            )}
+            <span class="border border-rule-dark bg-carbon px-3 py-1 font-mono text-xs text-muted-dark">
+              907 S Jupiter Rd · Mon–Sat By Appointment
+            </span>
           </div>
 
           <div>
-            <h3 class="font-display text-3xl font-black leading-tight text-ink-light sm:text-4xl">
+            <h3 class="font-display text-3xl font-black leading-tight text-balance text-ink-light sm:text-4xl">
               {tf.successTitle}
             </h3>
-            <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted-dark">
+            <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-pretty text-muted-dark">
               {tf.successBody}
             </p>
           </div>
 
-          <dl class="grid grid-cols-1 gap-px border border-rule-dark bg-rule-dark font-mono text-xs sm:grid-cols-2 lg:grid-cols-4">
+          <dl class="grid grid-cols-1 gap-px border border-rule-dark bg-rule-dark font-mono text-xs sm:grid-cols-2 lg:grid-cols-5">
             <div class="bg-carbon p-4">
-              <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Vehicle</dt>
+              <dt class="text-xs uppercase tracking-[0.08em] text-muted-dark">Client</dt>
+              <dd data-dgn-rec-name class="mt-1 font-bold text-ink-light">-</dd>
+            </div>
+            <div class="bg-carbon p-4">
+              <dt class="text-xs uppercase tracking-[0.08em] text-muted-dark">Contact</dt>
+              <dd data-dgn-rec-contact class="mt-1 font-bold break-words text-ink-light">-</dd>
+            </div>
+            <div class="bg-carbon p-4">
+              <dt class="text-xs uppercase tracking-[0.08em] text-muted-dark">Vehicle</dt>
               <dd data-dgn-rec-vehicle class="mt-1 font-bold text-ink-light">-</dd>
             </div>
             <div class="bg-carbon p-4">
-              <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Disciplines</dt>
+              <dt class="text-xs uppercase tracking-[0.08em] text-muted-dark">Disciplines</dt>
               <dd data-dgn-rec-disciplines class="mt-1 font-bold text-volt">-</dd>
             </div>
-            <div class="bg-carbon p-4">
-              <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Target Finish</dt>
+            <div class="bg-carbon p-4 sm:col-span-2 lg:col-span-1">
+              <dt class="text-xs uppercase tracking-[0.08em] text-muted-dark">Target Finish</dt>
               <dd data-dgn-rec-finish class="mt-1 font-bold text-ink-light">-</dd>
-            </div>
-            <div class="bg-carbon p-4">
-              <dt class="text-[10px] uppercase tracking-[0.08em] text-muted-dark">Vehicle Class</dt>
-              <dd data-dgn-rec-class class="mt-1 font-bold text-ink-light">-</dd>
             </div>
           </dl>
 
           <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <a
               href={c.smsHref}
-              class="focus-on-volt inline-flex min-h-[44px] items-center justify-center gap-2 bg-volt px-5 py-2.5 font-mono text-xs font-bold text-ink-dark transition-colors hover:bg-volt-hover"
+              class="focus-on-volt inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap bg-volt px-5 py-2.5 font-mono text-xs font-bold text-ink-dark transition-colors hover:bg-volt-hover"
             >
-              <span>Text Photos to {c.phoneDisplay}</span>
+              <span>Text Photos · {c.phoneDisplay}</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
             <button
               type="button"
               data-dgn-reset
-              class="min-h-[44px] cursor-pointer border border-control-dark bg-carbon px-5 py-2.5 font-mono text-xs font-bold text-ink-light transition-colors hover:border-volt"
+              class="min-h-[44px] cursor-pointer whitespace-nowrap border border-control-dark bg-carbon px-5 py-2.5 font-mono text-xs font-bold text-ink-light transition-colors hover:border-volt"
             >
               Start Another Build Ticket
             </button>
             <a
               href={c.phoneHref}
-              class="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2.5 font-mono text-xs font-bold text-volt hover:underline"
+              class="inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap px-4 py-2.5 font-mono text-xs font-bold text-volt hover:underline"
             >
-              <span>Call {c.phoneDisplay}</span>
+              <span>Call {c.phoneDirectLabel} · {c.phoneDisplay}</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
           </div>
@@ -395,8 +487,11 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
 <script>
   interface TicketMeta {
+    siteSlug: string;
+    businessName: string;
     phoneDisplay: string;
-    isPreviewMode: boolean;
+    phoneHref: string;
+    smsHref: string;
     defaultDisciplines: string[];
     defaultFinish: string;
     defaultVehicleClass: string;
@@ -406,10 +501,13 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const meta: TicketMeta = metaNode?.textContent
     ? JSON.parse(metaNode.textContent)
     : {
+        siteSlug: 'dgn',
+        businessName: 'DGN Garage',
         phoneDisplay: '(609) 920-3703',
-        isPreviewMode: true,
-        defaultDisciplines: ['Full Vinyl Wrap'],
-        defaultFinish: 'Satin Nardo Grey',
+        phoneHref: 'tel:+16099203703',
+        smsHref: 'sms:+16099203703',
+        defaultDisciplines: [],
+        defaultFinish: '',
         defaultVehicleClass: 'Coupe / Sedan',
       };
 
@@ -418,9 +516,12 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const successBox = document.querySelector<HTMLElement>('[data-dgn-success]');
   const submitLive = document.querySelector<HTMLElement>('[data-dgn-submit-live]');
   const errBox = document.querySelector<HTMLElement>('[data-dgn-error]');
+  const networkErrBox = document.querySelector<HTMLElement>('[data-dgn-network-error]');
+  const networkErrMsg = document.querySelector<HTMLElement>('[data-dgn-network-error-msg]');
   const submitBtn = document.querySelector<HTMLButtonElement>('[data-dgn-submit]');
   const submitLabel = document.querySelector<HTMLElement>('[data-dgn-submit-label]');
 
+  const scopeBox = document.querySelector<HTMLElement>('[data-ticket-scope-box]');
   const summaryChipsWrap = document.querySelector<HTMLElement>('[data-ticket-summary-chips]');
   const scopeToggleBtn = document.querySelector<HTMLButtonElement>('[data-ticket-scope-toggle]');
   const scopeToggleLabel = document.querySelector<HTMLElement>('[data-scope-toggle-label]');
@@ -433,15 +534,22 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
   const discInput = document.querySelector<HTMLInputElement>('[data-ticket-disciplines-input]');
   const finishInput = document.querySelector<HTMLInputElement>('[data-ticket-finish-input]');
+  const nameInput = document.getElementById('dgn-name') as HTMLInputElement | null;
+  const phoneInput = document.getElementById('dgn-phone') as HTMLInputElement | null;
+  const emailInput = document.getElementById('dgn-email') as HTMLInputElement | null;
+  const vehicleInput = document.getElementById('dgn-vehicle') as HTMLInputElement | null;
   const classSelect = document.getElementById('dgn-vehicle-class') as HTMLSelectElement | null;
+  const notesInput = document.getElementById('dgn-notes') as HTMLTextAreaElement | null;
 
   const STRICT_PHONE_RE = /^\+?(?:\(\d{2,4}\)|\d)(?:[\s.-]?(?:\(\d{2,4}\)|\d))*$/;
-  const ERROR_BOX_CLASSES = ['border', 'border-danger', 'bg-danger/15', 'p-3.5'];
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const FALLBACK_FINISH = 'TBD at Bay Consultation';
+  const WRAP_CERAMIC = 'Wrap Ceramic Topcoat';
+  const PRIMARY_WRAP = 'Full Color-Change Wrap';
+  const WRAP_DISCIPLINES = new Set(['Full Color-Change Wrap', 'Chrome Delete & Roof']);
 
   let selectedDisciplines = new Set<string>(meta.defaultDisciplines);
   let selectedFinish: string = meta.defaultFinish;
-  let erroredField: HTMLInputElement | null = null;
   let focusTimer: number | null = null;
 
   const isValidPhone = (raw: string): boolean => {
@@ -449,6 +557,24 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     if (!val || !STRICT_PHONE_RE.test(val)) return false;
     const digits = val.replace(/\D/g, '');
     return digits.length >= 10 && digits.length <= 15;
+  };
+
+  const isValidOptionalEmail = (raw: string): boolean => {
+    const val = raw.trim();
+    return !val || EMAIL_RE.test(val);
+  };
+
+  const hasWrapDiscipline = (): boolean =>
+    Array.from(selectedDisciplines).some((d) => WRAP_DISCIPLINES.has(d));
+
+  const getDisciplineGuardError = (): string => {
+    if (selectedDisciplines.size === 0) {
+      return 'Select at least one discipline above to build your quote.';
+    }
+    if (selectedDisciplines.has(WRAP_CERAMIC) && !hasWrapDiscipline()) {
+      return 'Wrap Ceramic Topcoat is a wrap add-on — also select Full Color-Change Wrap or Chrome Delete & Roof.';
+    }
+    return '';
   };
 
   const cancelPendingFocus = () => {
@@ -461,37 +587,88 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   reserveSection?.addEventListener('pointerdown', cancelPendingFocus);
   reserveSection?.addEventListener('focusin', cancelPendingFocus);
 
-  const clearError = () => {
-    erroredField = null;
-    if (errBox) {
-      errBox.textContent = '';
-      errBox.classList.remove(...ERROR_BOX_CLASSES);
-    }
-    form?.querySelectorAll<HTMLInputElement>('[aria-describedby="dgn-form-error"]').forEach((el) => {
-      el.removeAttribute('aria-describedby');
-    });
-  };
-
-  const showError = (message: string, target?: HTMLInputElement | null) => {
-    erroredField = target || null;
-    if (errBox) {
-      errBox.textContent = message;
-      errBox.classList.add(...ERROR_BOX_CLASSES);
-    }
-    if (target) {
-      target.setAttribute('aria-invalid', 'true');
-      target.setAttribute('aria-describedby', 'dgn-form-error');
-      target.focus();
-    } else if (errBox) {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      errBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
-    }
-  };
-
-  const setDiscNotice = (msg: string) => {
+  const setScopeNotice = (msg: string, tone: 'danger' | 'info' = 'danger') => {
     if (!discLive) return;
+    if (!msg) {
+      discLive.textContent = '';
+      discLive.className = 'hidden text-[13px] font-medium';
+      scopeBox?.classList.remove('border-danger');
+      scopeBox?.classList.add('border-rule-dark');
+      return;
+    }
     discLive.textContent = msg;
-    discLive.classList.toggle('mt-3', Boolean(msg));
+    if (tone === 'danger') {
+      discLive.className =
+        'mt-3 border border-danger bg-danger/15 px-3.5 py-2.5 text-[13px] font-medium text-danger';
+      scopeBox?.classList.remove('border-rule-dark');
+      scopeBox?.classList.add('border-danger');
+    } else {
+      discLive.className = 'mt-3 font-mono text-xs text-muted-dark';
+      scopeBox?.classList.remove('border-danger');
+      scopeBox?.classList.add('border-rule-dark');
+    }
+  };
+
+  const setFieldError = (fieldKey: 'name' | 'phone' | 'email' | 'vehicle', input: HTMLInputElement | null, msg: string) => {
+    const errEl = document.querySelector<HTMLElement>(`[data-field-err="${fieldKey}"]`);
+    if (!input || !errEl) return;
+    if (msg) {
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', errEl.id);
+    } else {
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+    }
+  };
+
+  const hideSummaryError = () => {
+    if (!errBox) return;
+    errBox.textContent = '';
+    errBox.classList.add('hidden');
+  };
+
+  const showSummaryError = (message: string) => {
+    if (!errBox) return;
+    errBox.textContent = message;
+    errBox.classList.remove('hidden');
+  };
+
+  const hideNetworkError = () => {
+    if (!networkErrBox) return;
+    networkErrBox.classList.add('hidden');
+    if (networkErrMsg) networkErrMsg.textContent = '';
+  };
+
+  const showNetworkError = (message: string) => {
+    if (!networkErrBox || !networkErrMsg) return;
+    networkErrMsg.textContent = message;
+    networkErrBox.classList.remove('hidden');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    networkErrBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+  };
+
+  const clearAllErrors = () => {
+    hideSummaryError();
+    hideNetworkError();
+    setFieldError('name', nameInput, '');
+    setFieldError('phone', phoneInput, '');
+    setFieldError('email', emailInput, '');
+    setFieldError('vehicle', vehicleInput, '');
+    if (!getDisciplineGuardError()) {
+      setScopeNotice('');
+    }
+  };
+
+  const refreshSummaryIfResolved = () => {
+    const anyInvalidInput = Boolean(form?.querySelector('[aria-invalid="true"]'));
+    const scopeInvalid = Boolean(getDisciplineGuardError()) && scopeBox?.classList.contains('border-danger');
+    if (!anyInvalidInput && !scopeInvalid) {
+      hideSummaryError();
+    }
   };
 
   const setDrawerOpen = (open: boolean) => {
@@ -512,13 +689,21 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     if (!summaryChipsWrap) return;
     summaryChipsWrap.innerHTML = '';
 
+    if (selectedDisciplines.size === 0 && !selectedFinish) {
+      const emptyPrompt = document.createElement('p');
+      emptyPrompt.className = 'font-mono text-xs text-muted-dark';
+      emptyPrompt.textContent = 'Select 1 or more disciplines below to build your quote.';
+      summaryChipsWrap.appendChild(emptyPrompt);
+      return;
+    }
+
     Array.from(selectedDisciplines).forEach((disc) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.summaryDiscChip = disc;
       btn.setAttribute('aria-label', `Remove ${disc} from build ticket`);
       btn.className =
-        'inline-flex min-h-[40px] cursor-pointer items-center gap-2 border border-volt bg-elevated px-3 py-1.5 font-sans text-xs font-semibold text-volt transition-colors hover:bg-panel';
+        'inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-volt bg-elevated px-3 py-2.5 font-sans text-xs font-semibold text-volt transition-colors hover:bg-panel';
 
       const labelSpan = document.createElement('span');
       labelSpan.textContent = disc;
@@ -529,7 +714,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
       btn.appendChild(labelSpan);
       btn.appendChild(xSpan);
-      btn.addEventListener('click', () => toggleDiscipline(disc, true));
+      btn.addEventListener('click', () => toggleDiscipline(disc, true, false));
       summaryChipsWrap.appendChild(btn);
     });
 
@@ -539,7 +724,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       finBtn.dataset.summaryFinishChip = '';
       finBtn.setAttribute('aria-label', `Remove target finish ${selectedFinish}`);
       finBtn.className =
-        'inline-flex min-h-[40px] cursor-pointer items-center gap-2 border border-control-dark bg-panel px-3 py-1.5 font-sans text-xs font-semibold text-ink-light transition-colors hover:border-volt hover:text-volt';
+        'inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-control-dark bg-panel px-3 py-2.5 font-sans text-xs font-semibold text-ink-light transition-colors hover:border-volt hover:text-volt';
 
       const labelSpan = document.createElement('span');
       labelSpan.textContent = `Finish: ${selectedFinish}`;
@@ -552,7 +737,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       finBtn.appendChild(xSpan);
       finBtn.addEventListener('click', () => {
         setFinish('');
-        setDiscNotice('Target finish cleared. Pick any finish in Edit Scope / Finish or the hero swatches.');
+        setScopeNotice('Target finish cleared. Pick any finish below or in the hero showcase.', 'info');
       });
       summaryChipsWrap.appendChild(finBtn);
     }
@@ -577,6 +762,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         dot.classList.toggle('bg-rule-dark', !active);
       }
     });
+
     const list = Array.from(selectedDisciplines);
     if (discInput) discInput.value = list.join(', ');
     renderSummaryChips();
@@ -585,20 +771,46 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     }
   };
 
-  const toggleDiscipline = (val: string, announceLocal = false) => {
+  const toggleDiscipline = (val: string, announceLocal = false, autoPairWrap = false) => {
     if (!val) return;
     if (selectedDisciplines.has(val)) {
-      if (selectedDisciplines.size > 1) {
-        selectedDisciplines.delete(val);
-        setDiscNotice('');
-      } else if (announceLocal) {
-        setDiscNotice('At least one discipline must remain selected.');
+      selectedDisciplines.delete(val);
+      if (selectedDisciplines.size === 0) {
+        setDrawerOpen(true);
+        if (announceLocal) {
+          setScopeNotice('No disciplines selected — pick at least one service below to build your quote.', 'danger');
+        }
+      } else if (selectedDisciplines.has(WRAP_CERAMIC) && !hasWrapDiscipline()) {
+        setDrawerOpen(true);
+        setScopeNotice(
+          'Wrap Ceramic Topcoat is a wrap add-on — also select Full Color-Change Wrap or Chrome Delete & Roof.',
+          'danger'
+        );
+      } else {
+        setScopeNotice('');
       }
     } else {
       selectedDisciplines.add(val);
-      setDiscNotice('');
+      if (val === WRAP_CERAMIC && !hasWrapDiscipline()) {
+        if (autoPairWrap) {
+          selectedDisciplines.add(PRIMARY_WRAP);
+          setScopeNotice(
+            'Added Full Color-Change Wrap alongside Wrap Ceramic Topcoat.',
+            'info'
+          );
+        } else {
+          setDrawerOpen(true);
+          setScopeNotice(
+            'Wrap Ceramic Topcoat requires Full Color-Change Wrap or Chrome Delete & Roof — add a wrap discipline below.',
+            'danger'
+          );
+        }
+      } else {
+        setScopeNotice('');
+      }
     }
     syncDisciplinesUI(true);
+    refreshSummaryIfResolved();
   };
 
   const setFinish = (fin: string) => {
@@ -621,34 +833,30 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
   discBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (btn.dataset.ticketDiscBtn) toggleDiscipline(btn.dataset.ticketDiscBtn, true);
+      if (btn.dataset.ticketDiscBtn) toggleDiscipline(btn.dataset.ticketDiscBtn, true, false);
     });
   });
 
   finishBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       if (btn.dataset.ticketFinishBtn) {
-        setDiscNotice('');
+        if (!getDisciplineGuardError()) setScopeNotice('');
         setFinish(btn.dataset.ticketFinishBtn);
       }
     });
   });
 
-  // Wire initial SSR chips immediately on load
   renderSummaryChips();
 
   const resetFormState = (overrideFinish?: string) => {
     cancelPendingFocus();
     form?.reset();
-    form?.querySelectorAll<HTMLInputElement>('[aria-invalid]').forEach((el) => {
-      el.removeAttribute('aria-invalid');
-    });
-    clearError();
-    setDiscNotice('');
-    setDrawerOpen(false);
+    clearAllErrors();
+    setScopeNotice('');
     selectedDisciplines = new Set(meta.defaultDisciplines);
-    selectedFinish = overrideFinish || meta.defaultFinish;
+    selectedFinish = overrideFinish ?? meta.defaultFinish;
     if (classSelect) classSelect.value = meta.defaultVehicleClass;
+    setDrawerOpen(selectedDisciplines.size === 0);
     syncDisciplinesUI(true);
     setFinish(selectedFinish);
     if (submitLive) submitLive.textContent = '';
@@ -662,7 +870,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     if (form?.classList.contains('hidden')) {
       resetFormState(detail.finish);
     } else {
-      setDiscNotice('');
+      if (!getDisciplineGuardError()) setScopeNotice('');
       setFinish(detail.finish);
     }
     if (detail.ensureDiscipline && !selectedDisciplines.has(detail.ensureDiscipline)) {
@@ -673,35 +881,71 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       cancelPendingFocus();
       focusTimer = window.setTimeout(() => {
         focusTimer = null;
-        document.getElementById('dgn-name')?.focus({ preventScroll: true });
+        nameInput?.focus({ preventScroll: true });
       }, 300);
     }
   });
 
   window.addEventListener('dgn:toggle-discipline', (e) => {
-    const disc = (e as CustomEvent<{ discipline?: string }>).detail?.discipline;
-    if (!disc) return;
+    const detail = (e as CustomEvent<{ discipline?: string; autoPairWrap?: boolean }>).detail;
+    if (!detail?.discipline) return;
     if (form?.classList.contains('hidden')) {
       resetFormState();
     }
-    toggleDiscipline(disc, false);
+    toggleDiscipline(detail.discipline, false, Boolean(detail.autoPairWrap));
+  });
+
+  window.addEventListener('dgn:add-discipline', (e) => {
+    const detail = (e as CustomEvent<{ discipline?: string; focusForm?: boolean }>).detail;
+    if (!detail?.discipline) return;
+    if (form?.classList.contains('hidden')) {
+      resetFormState();
+    }
+    if (!selectedDisciplines.has(detail.discipline)) {
+      selectedDisciplines.add(detail.discipline);
+    }
+    if (!getDisciplineGuardError()) setScopeNotice('');
+    syncDisciplinesUI(true);
+    refreshSummaryIfResolved();
+    if (detail.focusForm) {
+      cancelPendingFocus();
+      focusTimer = window.setTimeout(() => {
+        focusTimer = null;
+        nameInput?.focus({ preventScroll: true });
+      }, 300);
+    }
   });
 
   if (form && successBox && errBox && submitBtn && submitLabel) {
-    const defaultLabel = form.dataset.submitLabel || 'Log Garland Build Ticket';
-    const loadingLabel = form.dataset.submittingLabel || 'Logging Bay Ticket...';
-    const isPreview = form.dataset.previewMode === 'true' || meta.isPreviewMode;
-    const requiredFields = Array.from(form.querySelectorAll<HTMLInputElement>('[required]'));
-    const phoneInput = document.getElementById('dgn-phone') as HTMLInputElement | null;
+    const defaultLabel = form.dataset.submitLabel || 'Request Build Quote';
+    const loadingLabel = form.dataset.submittingLabel || 'Logging build ticket…';
 
-    requiredFields.forEach((field) => {
-      field.addEventListener('input', () => {
-        const isNowValid = field === phoneInput ? isValidPhone(field.value) : Boolean(field.value.trim());
-        if (isNowValid) {
-          field.removeAttribute('aria-invalid');
-          if (erroredField === field) clearError();
-        }
-      });
+    nameInput?.addEventListener('input', () => {
+      if (nameInput.value.trim()) {
+        setFieldError('name', nameInput, '');
+        refreshSummaryIfResolved();
+      }
+    });
+
+    phoneInput?.addEventListener('input', () => {
+      if (isValidPhone(phoneInput.value)) {
+        setFieldError('phone', phoneInput, '');
+        refreshSummaryIfResolved();
+      }
+    });
+
+    emailInput?.addEventListener('input', () => {
+      if (isValidOptionalEmail(emailInput.value)) {
+        setFieldError('email', emailInput, '');
+        refreshSummaryIfResolved();
+      }
+    });
+
+    vehicleInput?.addEventListener('input', () => {
+      if (vehicleInput.value.trim()) {
+        setFieldError('vehicle', vehicleInput, '');
+        refreshSummaryIfResolved();
+      }
     });
 
     const generateTicketCode = () => {
@@ -710,23 +954,43 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       return `#DGN-${year}-${num}`;
     };
 
-    const showReceipt = (payload: Record<string, string>) => {
-      const ticketCode = generateTicketCode();
+    const normalizeTicketId = (raw?: string) => {
+      const trimmed = (raw || '').trim();
+      if (!trimmed) return generateTicketCode();
+      return trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+    };
+
+    const showReceipt = (
+      ticketCode: string,
+      summary: {
+        name: string;
+        phone: string;
+        email: string;
+        vehicle: string;
+        vehicleClass: string;
+        disciplines: string[];
+        targetFinish: string;
+      }
+    ) => {
       const setTxt = (sel: string, val: string) => {
         const el = successBox.querySelector<HTMLElement>(sel);
         if (el) el.textContent = val || '-';
       };
-      setTxt('[data-dgn-ticket-id]', ticketCode);
-      setTxt('[data-dgn-rec-vehicle]', payload.vehicle || '-');
-      setTxt('[data-dgn-rec-disciplines]', payload.disciplines || '-');
-      setTxt('[data-dgn-rec-finish]', payload.target_finish || FALLBACK_FINISH);
-      setTxt('[data-dgn-rec-class]', payload.vehicle_class || '-');
+      const contactLine = summary.email ? `${summary.phone} · ${summary.email}` : summary.phone;
+      const vehicleLine = summary.vehicleClass ? `${summary.vehicle} (${summary.vehicleClass})` : summary.vehicle;
 
-      clearError();
+      setTxt('[data-dgn-ticket-id]', ticketCode);
+      setTxt('[data-dgn-rec-name]', summary.name);
+      setTxt('[data-dgn-rec-contact]', contactLine);
+      setTxt('[data-dgn-rec-vehicle]', vehicleLine);
+      setTxt('[data-dgn-rec-disciplines]', summary.disciplines.join(', '));
+      setTxt('[data-dgn-rec-finish]', summary.targetFinish || FALLBACK_FINISH);
+
+      clearAllErrors();
       form.classList.add('hidden');
       successBox.classList.remove('hidden');
       if (submitLive) {
-        submitLive.textContent = `Build ticket ${ticketCode} logged for ${payload.vehicle || 'your vehicle'}.`;
+        submitLive.textContent = `Build ticket ${ticketCode} logged for ${summary.vehicle}.`;
       }
       successBox.focus({ preventScroll: true });
     };
@@ -734,57 +998,164 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (submitBtn.disabled) return;
-      clearError();
+      hideSummaryError();
+      hideNetworkError();
 
-      for (const field of requiredFields) {
-        const trimmed = field.value.trim();
-        if (!trimmed) {
-          showError(field.dataset.err || 'Please complete all required fields.', field);
-          return;
-        }
-        if (field === phoneInput && !isValidPhone(trimmed)) {
-          showError('Please enter a valid 10-digit phone number so we can text or call back.', field);
-          return;
-        }
+      const nameVal = (nameInput?.value || '').trim();
+      const phoneVal = (phoneInput?.value || '').trim();
+      const emailVal = (emailInput?.value || '').trim();
+      const vehicleVal = (vehicleInput?.value || '').trim();
+      const vehicleClassVal = classSelect?.value || meta.defaultVehicleClass;
+      const notesVal = (notesInput?.value || '').trim();
+      const honeypotVal = (form.querySelector<HTMLInputElement>('input[name="honeypot"]')?.value || '').trim();
+
+      const invalidTargets: HTMLElement[] = [];
+
+      // Validate ALL fields & disciplines simultaneously
+      const scopeErr = getDisciplineGuardError();
+      if (scopeErr) {
+        setDrawerOpen(true);
+        setScopeNotice(scopeErr, 'danger');
+        const firstDiscBtn = discBtns[0];
+        if (firstDiscBtn) invalidTargets.push(firstDiscBtn);
+      } else {
+        setScopeNotice('');
       }
 
-      const payload = Object.fromEntries(
-        Array.from(new FormData(form)).map(([k, v]) => [k, String(v).trim()])
-      );
+      if (!nameVal) {
+        setFieldError('name', nameInput, 'Please enter your full name.');
+        if (nameInput) invalidTargets.push(nameInput);
+      } else {
+        setFieldError('name', nameInput, '');
+      }
 
-      if (form.querySelector<HTMLInputElement>('input[name="botcheck"]')?.checked) {
-        showReceipt(payload);
+      if (!phoneVal) {
+        setFieldError('phone', phoneInput, 'Please enter your phone number so we can send your quote.');
+        if (phoneInput) invalidTargets.push(phoneInput);
+      } else if (!isValidPhone(phoneVal)) {
+        setFieldError('phone', phoneInput, 'Please enter a valid 10-digit phone number.');
+        if (phoneInput) invalidTargets.push(phoneInput);
+      } else {
+        setFieldError('phone', phoneInput, '');
+      }
+
+      if (!isValidOptionalEmail(emailVal)) {
+        setFieldError('email', emailInput, 'Please enter a valid email address or leave this blank.');
+        if (emailInput) invalidTargets.push(emailInput);
+      } else {
+        setFieldError('email', emailInput, '');
+      }
+
+      if (!vehicleVal) {
+        setFieldError('vehicle', vehicleInput, 'Please enter your vehicle year, make, and model.');
+        if (vehicleInput) invalidTargets.push(vehicleInput);
+      } else {
+        setFieldError('vehicle', vehicleInput, '');
+      }
+
+      if (invalidTargets.length > 0) {
+        showSummaryError(
+          `Please complete the ${invalidTargets.length} highlighted ${invalidTargets.length === 1 ? 'item' : 'items'} below before submitting.`
+        );
+        const firstInvalid = invalidTargets[0];
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        firstInvalid.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        firstInvalid.focus({ preventScroll: true });
         return;
       }
 
-      if (isPreview || !payload.access_key || payload.access_key === 'DEMO_MODE') {
-        showReceipt(payload);
-        return;
-      }
+      const disciplinesList = Array.from(selectedDisciplines);
+      const targetFinishVal = selectedFinish || FALLBACK_FINISH;
 
-      const bodyPayload: Record<string, string> = {
-        ...payload,
-        botcheck: '',
+      const receiptSummary = {
+        name: nameVal,
+        phone: phoneVal,
+        email: emailVal,
+        vehicle: vehicleVal,
+        vehicleClass: vehicleClassVal,
+        disciplines: disciplinesList,
+        targetFinish: targetFinishVal,
       };
+
+      // Quietly accept honeypot submissions without hitting the API
+      if (honeypotVal) {
+        showReceipt(generateTicketCode(), receiptSummary);
+        return;
+      }
+
+      const leadApiUrl = (form.dataset.leadApiUrl || '').trim();
+
+      if (!leadApiUrl) {
+        showReceipt(generateTicketCode(), receiptSummary);
+        return;
+      }
+
+      const apiPayload = {
+        siteSlug: meta.siteSlug,
+        businessName: meta.businessName,
+        submittedAt: new Date().toISOString(),
+        sourceUrl: window.location.href,
+        customer: {
+          name: nameVal,
+          contact: phoneVal,
+          email: emailVal,
+        },
+        vehicle: {
+          model: vehicleVal,
+          sizeClass: vehicleClassVal,
+        },
+        scope: {
+          disciplines: disciplinesList,
+          targetFinish: targetFinishVal,
+        },
+        notes: notesVal,
+        honeypot: honeypotVal,
+      };
+
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 12000);
 
       submitBtn.disabled = true;
       submitBtn.setAttribute('aria-busy', 'true');
       submitLabel.textContent = loadingLabel;
+
       try {
-        const res = await fetch('https://api.web3forms.com/submit', {
+        const res = await fetch(leadApiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(bodyPayload),
+          body: JSON.stringify(apiPayload),
+          signal: controller.signal,
         });
-        const json = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
-        if (res.ok && json.success) {
-          showReceipt(payload);
+
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          referenceId?: string;
+          ticketId?: string;
+          id?: string;
+          message?: string;
+          error?: string;
+        };
+
+        if (res.ok && data.ok !== false) {
+          const ref = normalizeTicketId(data.referenceId || data.ticketId || data.id);
+          showReceipt(ref, receiptSummary);
         } else {
-          showError(json.message || `Unable to submit right now. Please call or text ${meta.phoneDisplay}.`);
+          const detail = data.message || data.error;
+          showNetworkError(
+            detail
+              ? `${detail} Your form details are preserved—retry below or reach Owner Direct at ${meta.phoneDisplay}.`
+              : `Unable to submit your build ticket right now (HTTP ${res.status}). Your form details are preserved—retry below or call/text Owner Direct at ${meta.phoneDisplay}.`
+          );
         }
-      } catch {
-        showError(`Network error while logging ticket. Please call or text ${meta.phoneDisplay}.`);
+      } catch (err) {
+        const isTimeout = err instanceof DOMException && err.name === 'AbortError';
+        showNetworkError(
+          isTimeout
+            ? `The request timed out after 12 seconds. Your details are preserved—retry below or call/text Owner Direct at ${meta.phoneDisplay}.`
+            : `Network error while logging your build ticket. Your details are preserved—retry below or call/text Owner Direct at ${meta.phoneDisplay}.`
+        );
       } finally {
+        window.clearTimeout(timeoutId);
         submitBtn.disabled = false;
         submitBtn.removeAttribute('aria-busy');
         submitLabel.textContent = defaultLabel;
@@ -793,7 +1164,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
     document.querySelector<HTMLButtonElement>('[data-dgn-reset]')?.addEventListener('click', () => {
       resetFormState();
-      document.getElementById('dgn-name')?.focus({ preventScroll: true });
+      nameInput?.focus({ preventScroll: true });
     });
   }
 </script>

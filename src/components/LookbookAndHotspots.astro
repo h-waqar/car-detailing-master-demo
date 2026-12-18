@@ -13,21 +13,21 @@ const resolvedLookbook = c.lookbookSection.items.map((item) => ({
 }));
 ---
 
-<section id="lookbook" aria-labelledby="hotspots-heading" class="scroll-mt-20 border-b border-rule-dark bg-panel py-16 md:py-24">
+<section id="lookbook" aria-labelledby="hotspots-heading" class="scroll-mt-20 border-b border-rule-dark bg-panel py-12 md:py-24">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <!-- Part A: Interactive Wrap Craftsmanship Hotspot Plate -->
     <div class="border border-rule-dark bg-carbon p-5 sm:p-8">
       <div class="max-w-3xl">
-        <p class="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-volt">
+        <p class="font-mono text-xs font-bold uppercase tracking-[0.08em] text-volt">
           {c.hotspotsSection.eyebrow}
         </p>
         <h2
           id="hotspots-heading"
-          class="mt-2 font-display text-4xl font-black leading-[0.98] tracking-[0.01em] text-ink-light sm:text-5xl"
+          class="mt-2 font-display text-4xl font-black leading-[0.98] tracking-[0.01em] text-balance text-ink-light sm:text-5xl"
         >
           {c.hotspotsSection.heading}
         </h2>
-        <p class="mt-2.5 max-w-[65ch] text-sm leading-relaxed text-muted-dark sm:text-base">
+        <p class="mt-2.5 max-w-[65ch] text-sm leading-relaxed text-pretty text-muted-dark sm:text-base">
           {c.hotspotsSection.subheading}
         </p>
       </div>
@@ -60,7 +60,7 @@ const resolvedLookbook = c.lookbookSection.items.map((item) => ({
               />
             )}
 
-            <!-- 3 Numbered Interactive Anatomical Pin Targets (hidden on <640px where tab selector controls checkpoints cleanly; 44x44px hit areas on sm+) -->
+            <!-- 3 Numbered Interactive Anatomical Pin Targets (visible & tappable across all viewports; 26x26 visual inside 44x44 tap target on mobile) -->
             {c.hotspotsSection.hotspots.map((spot, idx) => (
               <button
                 type="button"
@@ -68,12 +68,12 @@ const resolvedLookbook = c.lookbookSection.items.map((item) => ({
                 aria-pressed={idx === 0 ? 'true' : 'false'}
                 aria-label={`Checkpoint ${spot.number}: ${spot.title}`}
                 style={`left: ${spot.xPercent}%; top: ${spot.yPercent}%;`}
-                class="focus-hotspot group absolute hidden h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center sm:flex"
+                class="focus-hotspot group absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center"
               >
                 <span
                   data-hotspot-pin-box
                   class:list={[
-                    'flex h-8 w-8 items-center justify-center border-2 font-mono text-xs font-bold tabular-nums shadow-[0_4px_14px_rgba(0,0,0,0.65)] transition-colors',
+                    'flex h-[26px] w-[26px] items-center justify-center border-2 font-mono text-xs font-bold leading-none tabular-nums shadow-[0_4px_14px_rgba(0,0,0,0.65)] transition-colors sm:h-8 sm:w-8',
                     idx === 0
                       ? 'border-ink-dark bg-volt text-ink-dark'
                       : 'border-volt bg-carbon/90 text-ink-light group-hover:bg-volt group-hover:text-ink-dark',
@@ -84,16 +84,15 @@ const resolvedLookbook = c.lookbookSection.items.map((item) => ({
               </button>
             ))}
           </div>
-          <p class="mt-2 font-mono text-[11px] text-muted-dark">
-            <span class="sm:hidden">Satin Nardo Coupe · Select checkpoints 01–03 below.</span>
-            <span class="hidden sm:inline">Satin Nardo Coupe · Tap pins 01–03 to inspect seam and heat protocol.</span>
+          <p class="mt-2 font-mono text-xs text-muted-dark">
+            Satin Nardo Coupe · Tap pins 01–03 on the photo or checkpoints below.
           </p>
         </div>
 
         <!-- Synchronized Checkpoint Detail Readout & Step Selector (5 of 12) -->
         <div class="flex flex-col justify-between border border-rule-dark bg-panel p-5 sm:p-6 lg:col-span-5">
           <div>
-            <!-- Responsive Step Selector: Full-width >=48px rows on mobile & 1024-1279px; 3-col on sm/md and xl+ with zero ellipsis truncation -->
+            <!-- Responsive Step Selector -->
             <div role="tablist" aria-label="Wrap edge checkpoints" class="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
               {c.hotspotsSection.hotspots.map((spot, idx) => (
                 <button
@@ -142,10 +141,10 @@ const resolvedLookbook = c.lookbookSection.items.map((item) => ({
               >
                 {initialSpot.number} · {initialSpot.specBadge}
               </p>
-              <h3 data-hotspot-title class="mt-2 font-display text-2xl font-black leading-tight text-ink-light">
+              <h3 data-hotspot-title class="mt-2 font-display text-2xl font-black leading-tight text-balance text-ink-light">
                 {initialSpot.title}
               </h3>
-              <p data-hotspot-detail class="mt-3 max-w-[65ch] text-sm leading-[1.7] text-muted-dark">
+              <p data-hotspot-detail class="mt-3 max-w-[65ch] text-sm leading-[1.7] text-pretty text-muted-dark">
                 {initialSpot.detail}
               </p>
             </div>
@@ -166,22 +165,22 @@ const resolvedLookbook = c.lookbookSection.items.map((item) => ({
       <p class="sr-only" aria-live="polite" data-hotspot-live></p>
     </div>
 
-    <!-- Part B: Filterable Asymmetric Lookbook (1 Lead 21:9 + 3× 4:5 Portraits + 2× 16:10 Completed Builds) -->
+    <!-- Part B: Filterable Studio Lookbook (Responsive 1-col mobile / 2-col tablet / 6-col desktop with Discipline 04 Studio Detail) -->
     <div class="mt-16 border-t border-rule-dark pt-16">
       <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div class="max-w-xl">
-          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-volt">
+          <p class="font-mono text-xs font-bold uppercase tracking-[0.08em] text-volt">
             {c.lookbookSection.eyebrow}
           </p>
-          <h2 class="mt-2 font-display text-4xl font-black leading-[0.98] text-ink-light sm:text-5xl">
+          <h2 class="mt-2 font-display text-4xl font-black leading-[0.98] text-balance text-ink-light sm:text-5xl">
             {c.lookbookSection.heading}
           </h2>
-          <p class="mt-2.5 max-w-[65ch] text-sm leading-relaxed text-muted-dark sm:text-base">
+          <p class="mt-2.5 max-w-[65ch] text-sm leading-relaxed text-pretty text-muted-dark sm:text-base">
             {c.lookbookSection.subheading}
           </p>
         </div>
 
-        <!-- Live Filter Bar (Single horizontal row on desktop; anodized elevated active state preserves Volt restraint) -->
+        <!-- Live Filter Bar -->
         <div role="group" aria-label="Filter lookbook builds" class="flex flex-wrap gap-2 lg:shrink-0">
           {c.lookbookSection.filters.map((f, idx) => (
             <button
@@ -211,33 +210,31 @@ const resolvedLookbook = c.lookbookSection.items.map((item) => ({
 
       <p class="sr-only" aria-live="polite" data-lookbook-live></p>
 
-      <!-- Asymmetric 6-Column Lookbook Grid -->
-      <div data-lookbook-grid class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-6">
+      <!-- Responsive 1-col Mobile / 2-col Tablet / 6-col Desktop Lookbook Grid -->
+      <div data-lookbook-grid class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-6">
         {resolvedLookbook.map((item) => {
           const defaultColClass =
             item.layoutRole === 'lead'
-              ? 'md:col-span-6'
-              : item.layoutRole === 'portrait'
-                ? 'md:col-span-2'
-                : 'md:col-span-3';
+              ? 'sm:col-span-2 lg:col-span-6'
+              : 'sm:col-span-1 lg:col-span-2';
           const defaultAspectClass =
             item.layoutRole === 'lead'
-              ? 'aspect-[16/9] lg:aspect-[21/9]'
+              ? 'aspect-[16/10] sm:aspect-[16/9] lg:aspect-[21/9]'
               : item.layoutRole === 'portrait'
-                ? 'aspect-[4/5]'
-                : 'aspect-[16/10]';
+                ? 'aspect-[4/3] lg:aspect-square'
+                : 'aspect-[16/10] sm:aspect-[4/3] lg:aspect-[16/10]';
+
+          const naturalW = typeof item.resolvedSrc === 'string' ? 1280 : item.resolvedSrc.width;
           const imgWidths =
             item.layoutRole === 'lead'
               ? [640, 1024, 1344]
-              : item.layoutRole === 'portrait'
-                ? [420, 720]
-                : [540, 960];
+              : naturalW >= 1200
+                ? [720, 960, 1200]
+                : [720, 864];
           const imgSizes =
             item.layoutRole === 'lead'
               ? '(min-width: 1280px) 1216px, 100vw'
-              : item.layoutRole === 'portrait'
-                ? '(min-width: 1280px) 392px, (min-width: 768px) 32vw, 100vw'
-                : '(min-width: 1280px) 598px, (min-width: 768px) 48vw, 100vw';
+              : '(min-width: 1024px) 600px, (min-width: 640px) 48vw, 100vw';
 
           return (
             <figure
@@ -278,24 +275,35 @@ const resolvedLookbook = c.lookbookSection.items.map((item) => ({
                 )}
               </div>
 
-              <!-- Printed Spec Caption Directly Below Frame (Zero Text Covering Finishes) -->
+              <!-- Printed Spec Caption Directly Below Frame -->
               <figcaption class="flex flex-1 flex-col justify-between border-t border-rule-dark p-4 sm:p-5">
                 <div>
-                  <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+                  <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
                     <span class="text-muted-dark">
                       <span class="font-bold uppercase tracking-[0.06em] text-ink-light">{item.code}</span> · {item.categoryLabel}
                     </span>
                     <span class="text-muted-dark tabular-nums">{item.bayTime}</span>
                   </div>
-                  <h3 class="mt-1.5 font-display text-xl font-extrabold tracking-[0.01em] text-ink-light sm:text-2xl">
+                  <h3 class="mt-1.5 font-display text-xl font-extrabold tracking-[0.01em] text-balance text-ink-light sm:text-2xl">
                     {item.vehicle}
                   </h3>
                   <p class="mt-1 font-mono text-xs text-ink-light/90">
                     {item.finishSpec}
                   </p>
-                  <p class="mt-2 max-w-[65ch] text-xs leading-relaxed text-muted-dark sm:text-sm">
+                  <p class="mt-2 max-w-[65ch] text-xs leading-relaxed text-pretty text-muted-dark sm:text-sm">
                     {item.note}
                   </p>
+                </div>
+
+                <div class="mt-4 border-t border-rule-dark pt-3">
+                  <button
+                    type="button"
+                    data-lookbook-spec={item.disciplineValue}
+                    class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 font-mono text-xs font-bold text-ink-light transition-colors hover:text-volt"
+                  >
+                    <span>Spec This Scope</span>
+                    <span class="text-volt" aria-hidden="true">&rarr;</span>
+                  </button>
                 </div>
               </figcaption>
             </figure>
@@ -392,14 +400,27 @@ const resolvedLookbook = c.lookbookSection.items.map((item) => ({
     });
   });
 
-  // --- Part B: Filterable Lookbook with Uniform Filtered Alignment ---
+  // --- Part B: Filterable Lookbook + Spec This Scope Action ---
   const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lookbook-filter]'));
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-lookbook-card]'));
   const lookbookLive = document.querySelector<HTMLElement>('[data-lookbook-live]');
 
+  const COL_CLASSES = ['sm:col-span-2', 'sm:col-span-1', 'lg:col-span-6', 'lg:col-span-4', 'lg:col-span-3', 'lg:col-span-2'];
+  const ASPECT_CLASSES = [
+    'aspect-[16/10]',
+    'sm:aspect-[16/9]',
+    'sm:aspect-[4/3]',
+    'lg:aspect-[21/9]',
+    'lg:aspect-[16/10]',
+    'lg:aspect-square',
+    'aspect-[4/3]',
+    'aspect-[5/4]',
+  ];
+
   const applyFilter = (category: string, label: string) => {
     const isAll = category === 'all';
-    let shown = 0;
+    const matchingCards = cards.filter((c) => isAll || c.dataset.category === category);
+    const shown = matchingCards.length;
 
     filterBtns.forEach((btn) => {
       const active = btn.dataset.lookbookFilter === category;
@@ -425,24 +446,28 @@ const resolvedLookbook = c.lookbookSection.items.map((item) => ({
       const frame = card.querySelector<HTMLElement>('[data-lookbook-frame]');
       card.classList.toggle('hidden', !matches);
       card.classList.toggle('flex', matches);
-      if (matches) shown += 1;
 
-      card.classList.remove('md:col-span-6', 'md:col-span-3', 'md:col-span-2');
+      card.classList.remove(...COL_CLASSES);
       if (isAll) {
-        card.classList.add(role === 'lead' ? 'md:col-span-6' : role === 'portrait' ? 'md:col-span-2' : 'md:col-span-3');
+        if (role === 'lead') card.classList.add('sm:col-span-2', 'lg:col-span-6');
+        else card.classList.add('sm:col-span-1', 'lg:col-span-2');
+      } else if (shown === 1) {
+        card.classList.add('sm:col-span-2', 'lg:col-span-4');
       } else {
-        card.classList.add('md:col-span-3');
+        card.classList.add('sm:col-span-1', 'lg:col-span-3');
       }
 
       if (frame) {
-        frame.classList.remove('aspect-[16/9]', 'lg:aspect-[21/9]', 'aspect-[4/5]', 'aspect-[16/10]', 'aspect-[4/3]', 'aspect-square');
+        frame.classList.remove(...ASPECT_CLASSES);
         if (isAll) {
-          if (role === 'lead') frame.classList.add('aspect-[16/9]', 'lg:aspect-[21/9]');
-          else if (role === 'portrait') frame.classList.add('aspect-[4/5]');
-          else frame.classList.add('aspect-[16/10]');
+          if (role === 'lead') frame.classList.add('aspect-[16/10]', 'sm:aspect-[16/9]', 'lg:aspect-[21/9]');
+          else if (role === 'portrait') frame.classList.add('aspect-[4/3]', 'lg:aspect-square');
+          else frame.classList.add('aspect-[16/10]', 'sm:aspect-[4/3]', 'lg:aspect-[16/10]');
+        } else if (shown === 1) {
+          frame.classList.add('aspect-[16/10]');
         } else {
-          // Normalize filtered cards to uniform 4:3 so side-by-side cards align cleanly with zero dead whitespace
-          frame.classList.add('aspect-[4/3]');
+          // Balanced 5:4 frame keeps portrait detail shots and landscape plates crisp & aligned with zero upscaling
+          frame.classList.add('aspect-[5/4]');
         }
       }
     });
@@ -456,6 +481,21 @@ const resolvedLookbook = c.lookbookSection.items.map((item) => ({
     btn.addEventListener('click', () => {
       const cat = btn.dataset.lookbookFilter || 'all';
       applyFilter(cat, btn.textContent?.trim() || 'All Builds');
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-lookbook-spec]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const discipline = btn.dataset.lookbookSpec;
+      if (!discipline) return;
+      window.dispatchEvent(
+        new CustomEvent('dgn:add-discipline', { detail: { discipline, focusForm: true } })
+      );
+      const target = document.getElementById('reserve');
+      if (target) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      }
     });
   });
 </script>

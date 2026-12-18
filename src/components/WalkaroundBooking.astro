@@ -2,47 +2,45 @@
 import { clientConfig as c } from '../data/client';
 
 const bk = c.booking;
-const isPreviewMode = c.demoMode || !c.web3formsKey || c.web3formsKey === 'DEMO_MODE';
 const defaultChoice = bk.serviceChoices[0];
 
 const bookingDataJson = JSON.stringify({
+  businessName: c.businessName,
   phoneDisplay: c.phoneDisplay,
+  phoneHref: c.phoneHref,
+  smsHref: c.smsHref,
   defaultService: defaultChoice.value,
-  isPreviewMode,
   serviceChoices: bk.serviceChoices,
 }).replace(/</g, '\\u003c');
 
 const inputCls =
-  'w-full rounded-[2px] border border-control-edge bg-slate-bay px-3.5 py-3 text-base sm:text-[15px] text-ink placeholder:text-muted transition-colors hover:border-muted focus:border-ink focus:outline-2 focus:outline-transparent focus:ring-2 focus:ring-ink aria-[invalid=true]:border-guards-text aria-[invalid=true]:focus:border-guards-text aria-[invalid=true]:focus:ring-guards-text';
+  'w-full rounded-[2px] border border-control-edge bg-slate-bay px-3.5 py-3 text-base sm:text-[15px] text-ink placeholder:text-placeholder transition-colors hover:border-muted focus:border-ink focus:outline-2 focus:outline-transparent focus:ring-2 focus:ring-ink aria-[invalid=true]:border-guards-text aria-[invalid=true]:focus:border-guards-text aria-[invalid=true]:focus:ring-guards-text';
 const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em] text-ink';
 ---
 
-<!-- Reversed 65/35 Split: Consolidated Walkaround Form Left (8 cols), Sticky Erik & Carrollton Shop Card Right (4 cols) -->
-<section id="walkaround" aria-labelledby="walkaround-heading" class="scroll-mt-28 bg-bay-card py-16 md:py-24">
+<!-- Walkaround Section: Erik Owner Accountability Card First on Mobile/Tablet (order-first lg:order-none), Sticky Right on Desktop -->
+<section id="walkaround" aria-labelledby="walkaround-heading" class="scroll-mt-28 bg-slate-bay py-10 md:py-20">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="max-w-2xl">
-      <p class="text-xs font-semibold uppercase tracking-[0.08em] text-guards-text">
-        {bk.eyebrow}
-      </p>
       <h2
         id="walkaround-heading"
-        class="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl"
+        class="font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl"
       >
         {bk.heading}
       </h2>
-      <p class="mt-3 max-w-[65ch] text-base leading-relaxed text-muted">
+      <p class="mt-2.5 max-w-[65ch] text-base leading-relaxed text-muted">
         {bk.subheading}
       </p>
     </div>
 
-    <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
-      <!-- LEFT ~65% (8 of 12): Consolidated Walkaround Assessment Form -->
-      <div class="rounded-[4px] border border-steel-rule bg-slate-bay p-5 sm:p-8 lg:col-span-8">
+    <div class="mt-6 grid grid-cols-1 gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+      <!-- LEFT ~65% on Desktop (8 of 12): Walkaround Assessment Form -->
+      <div class="rounded-[4px] border border-steel-rule bg-bay-card p-4 sm:p-8 lg:col-span-8">
         <div class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-steel-rule pb-4">
           <h3 class="font-display text-xl font-bold text-ink">
             {bk.formCardHeading}
           </h3>
-          <span class="font-mono text-[11px] text-brass">
+          <span class="font-mono text-xs text-brass">
             {c.walkInNote}
           </span>
         </div>
@@ -50,31 +48,20 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         <form
           id="gw-walkaround-form"
           data-gw-form
-          data-preview-mode={String(isPreviewMode)}
+          data-lead-api-url={c.leadApiUrl}
           data-submit-label={bk.submitLabel}
           data-submitting-label={bk.submittingLabel}
           novalidate
           class="space-y-6"
         >
-          <input type="hidden" name="access_key" value={c.web3formsKey} />
-          <input type="hidden" name="subject" value={`New Walkaround Request | ${c.businessName}`} />
-          <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <input type="checkbox" name="honeypot" value="1" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-          <!-- Permanently mounted inline error alert region -->
-          <div
-            id="gw-form-error"
-            data-gw-error
-            role="alert"
-            aria-atomic="true"
-            class="text-sm font-medium text-ink"
-          ></div>
-
-          <!-- Single Consolidated 5-Option Scope Selector (Defaults Honestly to Not Sure) -->
-          <fieldset class="rounded-[4px] border border-steel-rule bg-bay-card p-4">
-            <legend class="px-1 font-display text-sm font-bold text-ink">
+          <!-- Consolidated 5-Option Scope Selector (Flattened: No Outer Cutout Fieldset Border) -->
+          <fieldset class="space-y-3 border-0 p-0">
+            <legend class="block w-full font-display text-sm font-bold text-ink">
               {bk.serviceSelectorLabel}
             </legend>
-            <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {bk.serviceChoices.map((choice, idx) => (
                 <label
                   data-gw-service-tile={choice.value}
@@ -115,7 +102,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                       {choice.label}
                     </span>
                     {choice.note && (
-                      <span class="mt-0.5 block font-mono text-[11px] text-muted">
+                      <span class="mt-0.5 block font-mono text-xs text-muted">
                         {choice.note}
                       </span>
                     )}
@@ -123,18 +110,21 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 </label>
               ))}
             </div>
-            <p
-              data-gw-service-tip
-              aria-live="polite"
-              class="mt-3 max-w-[65ch] border-t border-steel-rule pt-2.5 text-xs leading-relaxed text-muted"
-            >
-              {defaultChoice.erikTip}
-            </p>
+            <!-- Full-Width Divider Wrapper (Inner max-w-[65ch]) -->
+            <div class="border-t border-steel-rule pt-3">
+              <p
+                data-gw-service-tip
+                aria-live="polite"
+                class="max-w-[65ch] text-xs leading-relaxed text-muted"
+              >
+                {defaultChoice.erikTip}
+              </p>
+            </div>
           </fieldset>
 
-          <!-- Contact & Vehicle Fields -->
+          <!-- Contact & Vehicle Fields with Simultaneous Inline Validation -->
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
+            <div data-gw-field-wrap="gw-name" class="scroll-mt-[120px]">
               <label for="gw-name" class={labelCls}>
                 Name <span class="text-guards-text" aria-hidden="true">*</span>
               </label>
@@ -144,13 +134,20 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 type="text"
                 required
                 autocomplete="name"
+                inputmode="text"
+                enterkeyhint="next"
                 placeholder={bk.namePlaceholder}
                 data-err="Please enter your full name."
                 class={inputCls}
               />
+              <p
+                id="gw-name-error"
+                data-gw-field-error="gw-name"
+                class="mt-1.5 hidden text-[13px] font-medium leading-snug text-guards-text"
+              ></p>
             </div>
 
-            <div>
+            <div data-gw-field-wrap="gw-contact" class="scroll-mt-[120px]">
               <label for="gw-contact" class={labelCls}>
                 Phone or Email <span class="text-guards-text" aria-hidden="true">*</span>
               </label>
@@ -159,13 +156,21 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 name="contact"
                 type="text"
                 required
+                autocomplete="on"
+                inputmode="text"
+                enterkeyhint="next"
                 placeholder={bk.contactPlaceholder}
                 data-err="Please enter a phone number or email address."
                 class={inputCls}
               />
+              <p
+                id="gw-contact-error"
+                data-gw-field-error="gw-contact"
+                class="mt-1.5 hidden text-[13px] font-medium leading-snug text-guards-text"
+              ></p>
             </div>
 
-            <div class="sm:col-span-2">
+            <div data-gw-field-wrap="gw-vehicle" class="scroll-mt-[120px] sm:col-span-2">
               <label for="gw-vehicle" class={labelCls}>
                 Year, Make &amp; Model <span class="text-guards-text" aria-hidden="true">*</span>
               </label>
@@ -174,37 +179,76 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 name="vehicle"
                 type="text"
                 required
+                autocomplete="off"
+                inputmode="text"
+                enterkeyhint="next"
                 placeholder={bk.vehiclePlaceholder}
                 data-err="Please enter your vehicle year, make, and model."
                 class={inputCls}
               />
+              <p
+                id="gw-vehicle-error"
+                data-gw-field-error="gw-vehicle"
+                class="mt-1.5 hidden text-[13px] font-medium leading-snug text-guards-text"
+              ></p>
             </div>
           </div>
 
-          <!-- Direct SMS Photo Action (Replaces Broken Dropzone) -->
-          <div class="flex flex-col gap-3 rounded-[4px] border border-steel-rule bg-bay-card p-4 sm:flex-row sm:items-center sm:justify-between">
+          <!-- Direct SMS Photo Action (Flattened Surface Shift, Atomic Phone Wrap) -->
+          <div class="flex flex-col gap-3 rounded-[2px] bg-slate-bay p-4 sm:flex-row sm:items-center sm:justify-between">
             <p class="max-w-[65ch] text-xs leading-relaxed text-muted">
-              Have paint defect photos? Text sunlight pics directly.
+              Have paint defect photos? Text sunlight pics straight to Erik.
             </p>
             <a
               href={c.smsHref}
-              class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-[2px] border border-control-edge bg-slate-bay px-4 py-2 font-mono text-xs font-medium text-ink tabular-nums transition-colors hover:border-ink"
+              class="inline-flex min-h-[44px] shrink-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 rounded-[2px] border border-control-edge bg-bay-card px-4 py-2 font-mono text-xs font-medium text-ink transition-colors hover:border-ink"
             >
-              <span>Text Erik Photos · {c.phoneDisplay}</span>
+              <span>Text Erik Photos</span>
+              <span class="text-sep" aria-hidden="true">·</span>
+              <span class="whitespace-nowrap tabular-nums">{c.phoneDisplay}</span>
               <span class="text-guards-text" aria-hidden="true">&rarr;</span>
             </a>
           </div>
 
           <!-- Notes -->
-          <div>
+          <div data-gw-field-wrap="gw-notes" class="scroll-mt-[120px]">
             <label for="gw-notes" class={labelCls}>Notes (Optional)</label>
             <textarea
               id="gw-notes"
               name="notes"
               rows="3"
+              autocomplete="off"
+              inputmode="text"
+              enterkeyhint="done"
               placeholder={bk.notesPlaceholder}
               class={inputCls}
             ></textarea>
+          </div>
+
+          <!-- Accessible Summary Alert & Network Retry Banner Directly Above Submit -->
+          <div
+            id="gw-form-error"
+            data-gw-error
+            role="alert"
+            aria-atomic="true"
+            class="hidden rounded-[2px] border border-guards-text bg-guards/20 p-4 text-sm text-ink"
+          >
+            <p data-gw-error-text class="font-medium text-ink"></p>
+            <div data-gw-error-fallback class="mt-3 hidden flex-wrap items-center gap-3">
+              <a
+                href={c.phoneHref}
+                class="inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-ink/60 bg-slate-bay px-3.5 py-2 font-mono text-xs font-medium text-ink transition-colors hover:border-ink"
+              >
+                <span>Call / Text</span>
+                <span class="whitespace-nowrap tabular-nums">{c.phoneDisplay}</span>
+              </a>
+              <button
+                type="submit"
+                class="inline-flex min-h-[44px] cursor-pointer items-center rounded-[2px] bg-guards px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-guards-hover"
+              >
+                Try Sending Again
+              </button>
+            </div>
           </div>
 
           <button
@@ -220,21 +264,19 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         <!-- Permanently mounted SR announcement for receipt -->
         <div class="sr-only" aria-live="polite" data-gw-submit-live></div>
 
-        <!-- Instant Walkaround Receipt -->
+        <!-- Clean Customer Walkaround Confirmation Receipt (Zero Demo/Concept Preview Labels) -->
         <div
           data-gw-success
           tabindex="-1"
           class="hidden space-y-5 py-2 focus:outline-none"
         >
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded-[2px] border border-guards-stroke bg-bay-card px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink">
-              Walkaround Logged
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="rounded-[2px] border border-guards-stroke bg-slate-bay px-2.5 py-1 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink">
+              Walkaround Request Received
             </span>
-            {isPreviewMode && (
-              <span class="rounded-[2px] border border-steel-rule bg-bay-card px-2.5 py-1 font-mono text-[11px] text-muted">
-                Concept Preview · Built for Erik
-              </span>
-            )}
+            <span data-gw-rec-ref class="font-mono text-xs font-medium text-brass tabular-nums">
+              #GW-000000
+            </span>
           </div>
 
           <div>
@@ -242,22 +284,30 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
               {bk.successTitle}
             </h3>
             <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted">
-              {bk.successBody}
+              {bk.responseSla}
             </p>
           </div>
 
-          <dl class="divide-y divide-steel-rule rounded-[2px] border border-steel-rule bg-bay-card font-mono text-xs">
+          <dl class="divide-y divide-steel-rule rounded-[2px] border border-steel-rule bg-slate-bay font-mono text-xs">
             <div class="flex items-center justify-between gap-4 px-4 py-3">
-              <dt class="uppercase tracking-[0.08em] text-muted">Vehicle</dt>
+              <dt class="uppercase tracking-[0.06em] text-muted">Reference</dt>
+              <dd data-gw-rec-ref-row class="text-right font-medium text-brass tabular-nums">#GW-000000</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 px-4 py-3">
+              <dt class="uppercase tracking-[0.06em] text-muted">Vehicle</dt>
               <dd data-gw-rec-vehicle class="text-right font-medium text-ink">Pending</dd>
             </div>
             <div class="flex items-center justify-between gap-4 px-4 py-3">
-              <dt class="uppercase tracking-[0.08em] text-muted">Scope Requested</dt>
+              <dt class="uppercase tracking-[0.06em] text-muted">Scope Requested</dt>
               <dd data-gw-rec-service class="text-right font-medium text-guards-text">Pending</dd>
             </div>
             <div class="flex items-center justify-between gap-4 px-4 py-3">
-              <dt class="uppercase tracking-[0.08em] text-muted">Next Step</dt>
-              <dd class="text-right font-medium text-ink">10-Min Bay Light Check</dd>
+              <dt class="uppercase tracking-[0.06em] text-muted">Reply Contact</dt>
+              <dd data-gw-rec-contact class="text-right font-medium text-ink">Pending</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 px-4 py-3">
+              <dt class="uppercase tracking-[0.06em] text-muted">Response Window</dt>
+              <dd class="text-right font-medium text-ink">Within 2 Business Hours</dd>
             </div>
           </dl>
 
@@ -265,35 +315,44 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
             <button
               type="button"
               data-gw-reset
-              class="min-h-[44px] cursor-pointer rounded-[2px] border border-control-edge bg-bay-card px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink"
+              class="min-h-[44px] cursor-pointer rounded-[2px] border border-control-edge bg-slate-bay px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink"
             >
               Submit Another Vehicle
             </button>
             <a
               href={c.smsHref}
-              class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[2px] px-4 py-2.5 text-sm font-semibold text-ink underline decoration-control-edge underline-offset-4 hover:decoration-ink"
+              class="group inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[2px] px-4 py-2.5 text-sm font-semibold text-ink"
             >
-              <span>Text Erik Photos</span>
-              <span class="font-mono font-medium tabular-nums">{c.phoneDisplay}</span>
+              <span class="underline decoration-control-edge underline-offset-4 group-hover:decoration-ink">Text Erik Photos</span>
+              <span class="whitespace-nowrap font-mono font-medium tabular-nums">{c.phoneDisplay}</span>
               <span class="text-guards-text" aria-hidden="true">&rarr;</span>
             </a>
           </div>
         </div>
       </div>
 
-      <!-- RIGHT ~35% (4 of 12): Sticky Erik Founder & Carrollton Bay Directory Card -->
-      <aside aria-labelledby="founder-card-heading" class="space-y-5 lg:sticky lg:top-28 lg:col-span-4">
-        <div class="rounded-[4px] border border-steel-rule bg-slate-bay p-6">
+      <!-- OWNER ACCOUNTABILITY CARD: Elevated ABOVE Form on Mobile & Tablet (order-first lg:order-none), Sticky Right on Desktop -->
+      <aside aria-labelledby="founder-card-heading" class="order-first space-y-5 lg:sticky lg:top-28 lg:order-none lg:col-span-4">
+        <div class="rounded-[4px] border border-steel-rule bg-bay-card p-5 sm:p-6">
+          <!-- High-Trust Owner Badge Header (Crisp GW Monogram + ERIK · OWNER Lockup) -->
           <div class="flex items-start justify-between gap-3 border-b border-steel-rule pb-4">
-            <div>
-              <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
-                Owner &amp; Lead Detailer
-              </p>
-              <h3 id="founder-card-heading" class="mt-1 font-display text-xl font-extrabold text-ink">
-                {bk.founderPromiseHeading}
-              </h3>
+            <div class="flex items-center gap-3">
+              <span
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] border border-steel-rule bg-slate-bay font-display text-base font-extrabold tracking-tight text-ink shadow-[inset_0_-3px_0_0_#D9412E]"
+                aria-hidden="true"
+              >
+                GW
+              </span>
+              <div>
+                <p class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-brass">
+                  Erik <span class="text-sep" aria-hidden="true">·</span> Owner
+                </p>
+                <h3 id="founder-card-heading" class="mt-0.5 font-display text-xl font-extrabold text-ink">
+                  {bk.founderPromiseHeading}
+                </h3>
+              </div>
             </div>
-            <span class="shrink-0 rounded-[2px] border border-brass/50 bg-bay-card px-2.5 py-1 font-mono text-xs font-medium text-brass tabular-nums">
+            <span class="shrink-0 rounded-[2px] border border-brass/50 bg-slate-bay px-2.5 py-1 font-mono text-xs font-medium text-brass tabular-nums">
               {c.googleRating}<span aria-hidden="true">★</span><span class="sr-only"> out of 5 stars</span> ({c.reviewCountDisplay})
             </span>
           </div>
@@ -302,17 +361,27 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
             {bk.founderPromiseBody}
           </p>
 
-          <!-- Direct Phone CTA -->
+          <!-- Single-Bay Owner Credentials -->
+          <ul class="mt-4 space-y-2 border-t border-steel-rule pt-4">
+            {bk.founderCredentials.map((cred) => (
+              <li class="flex items-start gap-2.5 text-[13px] leading-snug text-ink">
+                <span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-brass" aria-hidden="true"></span>
+                <span>{cred}</span>
+              </li>
+            ))}
+          </ul>
+
+          <!-- Direct Bay Line CTA (12px Minimum Typography) -->
           <div class="mt-5">
             <a
               href={c.phoneHref}
-              class="group flex min-h-[56px] w-full items-center justify-between gap-3 rounded-[2px] border border-guards-stroke bg-bay-card px-4 py-3.5 transition-colors hover:border-guards hover:bg-guards"
+              class="group flex min-h-[56px] w-full items-center justify-between gap-3 rounded-[2px] border border-guards-stroke bg-slate-bay px-4 py-3.5 transition-colors hover:border-guards hover:bg-guards"
             >
               <div>
-                <span class="block font-mono text-[10px] uppercase tracking-[0.1em] text-guards-text transition-colors group-hover:text-white">
+                <span class="block font-mono text-xs uppercase tracking-[0.06em] text-guards-text transition-colors group-hover:text-white">
                   Carrollton Bay Line
                 </span>
-                <span class="mt-0.5 block font-mono text-base font-medium text-ink tabular-nums transition-colors group-hover:text-white sm:text-lg">
+                <span class="mt-0.5 block whitespace-nowrap font-mono text-base font-medium text-ink tabular-nums transition-colors group-hover:text-white sm:text-lg">
                   {c.phoneDisplay}
                 </span>
               </div>
@@ -322,10 +391,10 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
             </a>
           </div>
 
-          <!-- Shop Directory -->
-          <dl class="mt-6 divide-y divide-steel-rule border-y border-steel-rule text-sm">
+          <!-- Compact Bay Location & Hours (No Orphaned Bottom Border, No Back-to-Back Email Duplication) -->
+          <dl class="mt-5 divide-y divide-steel-rule border-t border-steel-rule text-sm">
             <div class="py-3.5">
-              <dt class="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+              <dt class="font-mono text-xs uppercase tracking-[0.06em] text-muted">
                 Bay Address
               </dt>
               <dd class="mt-1 text-ink">
@@ -334,34 +403,20 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   href={c.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="mt-1 inline-flex min-h-[44px] items-center gap-1 font-mono text-xs text-ink underline decoration-control-edge underline-offset-4 transition-colors hover:decoration-ink"
+                  class="group mt-1 inline-flex min-h-[44px] items-center gap-1 font-mono text-xs text-ink transition-colors"
                 >
-                  <span>Google Maps</span>
+                  <span class="underline decoration-control-edge underline-offset-4 group-hover:decoration-ink">Google Maps</span>
                   <span aria-hidden="true">&#8599;</span>
                   <span class="sr-only"> (opens in a new tab)</span>
                 </a>
               </dd>
             </div>
 
-            <div class="py-3.5">
-              <dt class="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+            <div class="pt-3.5">
+              <dt class="font-mono text-xs uppercase tracking-[0.06em] text-muted">
                 Hours
               </dt>
               <dd class="mt-1 text-ink">{c.hoursDisplay}</dd>
-            </div>
-
-            <div class="py-3.5">
-              <dt class="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
-                Email
-              </dt>
-              <dd class="mt-1">
-                <a
-                  href={c.emailHref}
-                  class="inline-flex min-h-[44px] items-center text-ink underline decoration-control-edge underline-offset-4 transition-colors hover:decoration-ink"
-                >
-                  {c.email}
-                </a>
-              </dd>
             </div>
           </dl>
         </div>
@@ -376,9 +431,11 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   import type { BookingServiceChoice } from '../data/client';
 
   interface BookingMeta {
+    businessName: string;
     phoneDisplay: string;
+    phoneHref: string;
+    smsHref: string;
     defaultService: string;
-    isPreviewMode: boolean;
     serviceChoices: BookingServiceChoice[];
   }
 
@@ -386,9 +443,11 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const bookingMeta: BookingMeta = bookingDataNode?.textContent
     ? JSON.parse(bookingDataNode.textContent)
     : {
+        businessName: 'G-WERKZ DETAIL',
         phoneDisplay: '(469) 237-6096',
+        phoneHref: 'tel:+14692376096',
+        smsHref: 'sms:+14692376096',
         defaultService: 'Not Sure — Check It With Erik',
-        isPreviewMode: true,
         serviceChoices: [],
       };
 
@@ -404,6 +463,8 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const successBox = document.querySelector<HTMLElement>('[data-gw-success]');
   const submitLive = document.querySelector<HTMLElement>('[data-gw-submit-live]');
   const errBox = document.querySelector<HTMLElement>('[data-gw-error]');
+  const errText = document.querySelector<HTMLElement>('[data-gw-error-text]');
+  const errFallback = document.querySelector<HTMLElement>('[data-gw-error-fallback]');
   const serviceTiles = Array.from(document.querySelectorAll<HTMLLabelElement>('[data-gw-service-tile]'));
   const serviceRadios = Array.from(document.querySelectorAll<HTMLInputElement>('[data-gw-service-radio]'));
   const serviceTipEl = document.querySelector<HTMLElement>('[data-gw-service-tip]');
@@ -412,9 +473,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const PHONE_CHARS_RE = /^[+\d\s().-]+$/;
-  const ERROR_BOX_CLASSES = ['rounded-[2px]', 'border', 'border-guards-text', 'bg-guards/20', 'p-3.5'];
 
-  let erroredField: HTMLInputElement | null = null;
   let focusTimer: number | null = null;
 
   const isValidContact = (raw: string): boolean => {
@@ -435,31 +494,51 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   sectionEl?.addEventListener('pointerdown', cancelPendingFocus);
   sectionEl?.addEventListener('focusin', cancelPendingFocus);
 
-  const clearError = () => {
-    erroredField = null;
-    if (errBox) {
-      errBox.textContent = '';
-      errBox.classList.remove(...ERROR_BOX_CLASSES);
+  const getFieldErrorEl = (field: HTMLInputElement): HTMLElement | null =>
+    form?.querySelector<HTMLElement>(`[data-gw-field-error="${field.id}"]`) ?? null;
+
+  const setFieldError = (field: HTMLInputElement, message: string | null) => {
+    const fieldErrEl = getFieldErrorEl(field);
+    if (message) {
+      field.setAttribute('aria-invalid', 'true');
+      if (fieldErrEl) {
+        fieldErrEl.textContent = message;
+        fieldErrEl.classList.remove('hidden');
+        field.setAttribute('aria-describedby', fieldErrEl.id);
+      }
+    } else {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+      if (fieldErrEl) {
+        fieldErrEl.textContent = '';
+        fieldErrEl.classList.add('hidden');
+      }
     }
-    form?.querySelectorAll<HTMLInputElement>('[aria-describedby="gw-form-error"]').forEach((el) => {
-      el.removeAttribute('aria-describedby');
-    });
   };
 
-  const showError = (message: string, target?: HTMLInputElement | null) => {
-    erroredField = target || null;
-    if (errBox) {
-      errBox.textContent = message;
-      errBox.classList.add(...ERROR_BOX_CLASSES);
+  const hideSummaryAlert = () => {
+    if (errBox) errBox.classList.add('hidden');
+    if (errText) errText.textContent = '';
+    if (errFallback) {
+      errFallback.classList.add('hidden');
+      errFallback.classList.remove('flex');
     }
-    if (target) {
-      target.setAttribute('aria-invalid', 'true');
-      target.setAttribute('aria-describedby', 'gw-form-error');
-      target.focus();
-    } else if (errBox) {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      errBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+  };
+
+  const showSummaryAlert = (message: string, showCallFallback = false) => {
+    if (errText) errText.textContent = message;
+    if (errFallback) {
+      errFallback.classList.toggle('hidden', !showCallFallback);
+      errFallback.classList.toggle('flex', showCallFallback);
     }
+    if (errBox) errBox.classList.remove('hidden');
+  };
+
+  const clearAllErrors = () => {
+    hideSummaryAlert();
+    form?.querySelectorAll<HTMLInputElement>('[required]').forEach((field) => {
+      setFieldError(field, null);
+    });
   };
 
   const syncServiceTilesUI = (activeValue: string) => {
@@ -508,14 +587,21 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const resetFormState = (preserveService?: string) => {
     cancelPendingFocus();
     form?.reset();
-    form?.querySelectorAll<HTMLInputElement>('[aria-invalid]').forEach((el) => {
-      el.removeAttribute('aria-invalid');
-    });
-    clearError();
+    clearAllErrors();
     selectServiceValue(preserveService || bookingMeta.defaultService);
     if (submitLive) submitLive.textContent = '';
     successBox?.classList.add('hidden');
     form?.classList.remove('hidden');
+  };
+
+  const generateRefId = (): string => {
+    const suffix = Math.random().toString(36).slice(2, 8).toUpperCase();
+    return `GW-${suffix}`;
+  };
+
+  const formatRefBadge = (raw: string): string => {
+    const clean = raw.trim().replace(/^#+/, '');
+    return `#${clean || generateRefId()}`;
   };
 
   window.addEventListener('gw:select-service', (e) => {
@@ -535,101 +621,190 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
   if (form && successBox && errBox && submitBtn && submitLabel) {
     const defaultLabel = form.dataset.submitLabel || 'Send Request to Erik';
-    const loadingLabel = form.dataset.submittingLabel || 'Sending to Erik...';
-    const isPreview = form.dataset.previewMode === 'true' || bookingMeta.isPreviewMode;
+    const loadingLabel = form.dataset.submittingLabel || 'Sending to Erik…';
     const requiredFields = Array.from(form.querySelectorAll<HTMLInputElement>('[required]'));
     const contactInput = document.getElementById('gw-contact') as HTMLInputElement | null;
 
+    const validateField = (field: HTMLInputElement): string | null => {
+      const trimmed = field.value.trim();
+      if (!trimmed) {
+        return field.dataset.err || 'This field is required.';
+      }
+      if (field === contactInput && !isValidContact(trimmed)) {
+        return 'Please enter a valid phone number (7 to 15 digits) or email address.';
+      }
+      return null;
+    };
+
     requiredFields.forEach((field) => {
       field.addEventListener('input', () => {
-        const isNowValid =
-          field === contactInput ? isValidContact(field.value) : Boolean(field.value.trim());
-        if (isNowValid) {
-          field.removeAttribute('aria-invalid');
-          if (erroredField === field) {
-            clearError();
+        if (field.getAttribute('aria-invalid') !== 'true') return;
+        const msg = validateField(field);
+        if (!msg) {
+          setFieldError(field, null);
+          const remainingInvalid = requiredFields.filter(
+            (f) => f.getAttribute('aria-invalid') === 'true'
+          );
+          if (remainingInvalid.length === 0) {
+            hideSummaryAlert();
+          } else {
+            showSummaryAlert(
+              remainingInvalid.length === 1
+                ? 'Please complete the remaining highlighted field above.'
+                : `Please complete the ${remainingInvalid.length} highlighted fields above.`
+            );
           }
         }
       });
     });
 
-    const showReceipt = (payload: Record<string, string>) => {
+    const showReceipt = (payload: Record<string, string>, referenceId: string) => {
+      const formattedRef = formatRefBadge(referenceId);
       const setTxt = (sel: string, val: string) => {
         const el = successBox.querySelector<HTMLElement>(sel);
         if (el) el.textContent = val || 'Pending';
       };
+      setTxt('[data-gw-rec-ref]', formattedRef);
+      setTxt('[data-gw-rec-ref-row]', formattedRef);
       setTxt('[data-gw-rec-vehicle]', payload.vehicle || 'Pending');
       setTxt('[data-gw-rec-service]', payload.service || bookingMeta.defaultService);
+      setTxt('[data-gw-rec-contact]', payload.contact || 'Pending');
 
-      clearError();
+      clearAllErrors();
       form.classList.add('hidden');
       successBox.classList.remove('hidden');
       if (submitLive) {
-        submitLive.textContent = `Walkaround request logged for ${payload.vehicle || 'your vehicle'} (${payload.service || bookingMeta.defaultService}).`;
+        submitLive.textContent = `Walkaround request ${formattedRef} received for ${payload.vehicle || 'your vehicle'} (${payload.service || bookingMeta.defaultService}).`;
       }
       successBox.focus({ preventScroll: true });
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      successBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
     };
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (submitBtn.disabled) return;
-      clearError();
+      hideSummaryAlert();
 
+      // Validate ALL required fields simultaneously
+      const invalidFields: HTMLInputElement[] = [];
       for (const field of requiredFields) {
-        const trimmed = field.value.trim();
-        if (!trimmed) {
-          showError(field.dataset.err || 'Please complete all required fields.', field);
-          return;
-        }
-        if (field === contactInput && !isValidContact(trimmed)) {
-          showError(
-            'Please enter a valid phone number (7 to 15 digits) or email address.',
-            field
-          );
-          return;
-        }
+        const errMsg = validateField(field);
+        setFieldError(field, errMsg);
+        if (errMsg) invalidFields.push(field);
       }
 
-      const payload = Object.fromEntries(
+      if (invalidFields.length > 0) {
+        const summaryMsg =
+          invalidFields.length === 1
+            ? validateField(invalidFields[0]) || 'Please complete the highlighted field above.'
+            : `Please complete the ${invalidFields.length} highlighted fields above before sending.`;
+        showSummaryAlert(summaryMsg, false);
+
+        const firstInvalid = invalidFields[0];
+        const fieldWrap =
+          form.querySelector<HTMLElement>(`[data-gw-field-wrap="${firstInvalid.id}"]`) ??
+          firstInvalid;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        firstInvalid.focus({ preventScroll: true });
+        fieldWrap.scrollIntoView({
+          behavior: reduced ? 'auto' : 'smooth',
+          block: 'start',
+        });
+        return;
+      }
+
+      const rawEntries = Object.fromEntries(
         Array.from(new FormData(form)).map(([k, v]) => [k, String(v).trim()])
       );
+      const honeypotVal = form.querySelector<HTMLInputElement>('input[name="honeypot"]')?.checked
+        ? '1'
+        : '';
 
-      if (form.querySelector<HTMLInputElement>('input[name="botcheck"]')?.checked) {
-        showReceipt(payload);
+      if (honeypotVal) {
+        showReceipt(rawEntries, generateRefId());
         return;
       }
 
-      if (isPreview || !payload.access_key || payload.access_key === 'DEMO_MODE') {
-        showReceipt(payload);
+      const leadApiUrl = (form.dataset.leadApiUrl || '').trim();
+      if (!leadApiUrl) {
+        showReceipt(rawEntries, generateRefId());
         return;
       }
 
-      const bodyPayload: Record<string, string> = {
-        ...payload,
-        botcheck: '',
+      const jsonBody = {
+        siteSlug: 'gwerkz',
+        businessName: bookingMeta.businessName,
+        submittedAt: new Date().toISOString(),
+        sourceUrl: window.location.href,
+        customer: {
+          name: rawEntries.name || '',
+          contact: rawEntries.contact || '',
+        },
+        vehicle: {
+          model: rawEntries.vehicle || '',
+        },
+        scope: {
+          service: rawEntries.service || bookingMeta.defaultService,
+        },
+        notes: rawEntries.notes || '',
+        honeypot: honeypotVal,
       };
-      if (payload.contact && EMAIL_RE.test(payload.contact)) {
-        bodyPayload.replyto = payload.contact;
-      }
+
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 12000);
 
       submitBtn.disabled = true;
       submitBtn.setAttribute('aria-busy', 'true');
       submitLabel.textContent = loadingLabel;
+
       try {
-        const res = await fetch('https://api.web3forms.com/submit', {
+        const res = await fetch(leadApiUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(bodyPayload),
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(jsonBody),
+          signal: controller.signal,
         });
-        const json = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
-        if (res.ok && json.success) {
-          showReceipt(payload);
+
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          referenceId?: string;
+          id?: string;
+          message?: string;
+          error?: string;
+        };
+
+        if (res.ok && data.ok !== false) {
+          showReceipt(rawEntries, data.referenceId || data.id || generateRefId());
         } else {
-          showError(json.message || `Unable to submit right now. Please call or text ${bookingMeta.phoneDisplay}.`);
+          const serverMsg =
+            data.message ||
+            data.error ||
+            `We couldn't reach Erik's booking line right now (status ${res.status}).`;
+          showSummaryAlert(
+            `${serverMsg} Your details are still saved below — try sending again or call/text ${bookingMeta.phoneDisplay}.`,
+            true
+          );
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          errBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
         }
-      } catch {
-        showError(`Network error while sending request. Please call or text ${bookingMeta.phoneDisplay}.`);
+      } catch (err) {
+        const isTimeout = err instanceof DOMException && err.name === 'AbortError';
+        const reason = isTimeout
+          ? 'The request timed out after 12 seconds.'
+          : 'A network error interrupted your submission.';
+        showSummaryAlert(
+          `${reason} Your details are still saved below — try sending again or call/text ${bookingMeta.phoneDisplay}.`,
+          true
+        );
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        errBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
       } finally {
+        window.clearTimeout(timeoutId);
         submitBtn.disabled = false;
         submitBtn.removeAttribute('aria-busy');
         submitLabel.textContent = defaultLabel;

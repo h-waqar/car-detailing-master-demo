@@ -2,13 +2,13 @@
 import { clientConfig as c } from '../data/client';
 ---
 
-<section aria-label="G-WERKZ workshop standards and featured review" class="border-b border-steel-rule bg-bay-card">
+<section aria-label="G-WERKZ workshop standards and verified Google rating" class="border-b border-steel-rule bg-bay-card">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <dl class="grid grid-cols-1 divide-y divide-steel-rule sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
       {c.standards.map((item, idx) => (
         <div
           class:list={[
-            'py-5 lg:py-6',
+            'py-3.5 sm:py-5 lg:py-6',
             idx < 2 && 'sm:border-b sm:border-steel-rule lg:border-b-0',
             idx % 2 === 0 ? 'sm:pr-5 sm:border-r sm:border-steel-rule lg:border-r-0 lg:px-5' : 'sm:pl-5 lg:px-5',
             idx === 0 && 'lg:pl-0',
@@ -16,7 +16,7 @@ import { clientConfig as c } from '../data/client';
           ]}
         >
           <dt class="flex items-center gap-2 font-display text-sm font-bold text-ink">
-            <span class="font-mono text-[11px] font-medium text-muted tabular-nums">{item.code}</span>
+            <span class="font-mono text-xs font-medium text-muted tabular-nums">{item.code}</span>
             <span>{item.title}</span>
           </dt>
           <dd class="mt-1.5 text-xs leading-relaxed text-muted sm:text-[13px]">
@@ -26,34 +26,43 @@ import { clientConfig as c } from '../data/client';
       ))}
     </dl>
 
-    <!-- Lifted Verified Google Review Pull-Quote (~25% Scroll Band for Immediate Trust on Mobile) -->
-    <div class="flex flex-col gap-3 border-t border-steel-rule py-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-      <div class="flex flex-col gap-1.5">
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px]">
-          <span class="text-brass tabular-nums">
-            <span aria-hidden="true">★★★★★</span>
-            <span class="ml-1 font-medium">{c.googleRating}</span>
-            <span class="sr-only"> out of 5 stars</span>
-          </span>
-          <span class="text-steel-rule" aria-hidden="true">·</span>
-          <span class="text-ink font-medium">{c.featuredPullQuote.author}</span>
-          <span class="text-muted">({c.featuredPullQuote.meta} · Google)</span>
-        </div>
-        <blockquote class="max-w-[65ch] text-sm leading-relaxed text-ink">
-          “{c.featuredPullQuote.text}”
-        </blockquote>
+    <!-- Verified Carrollton Owner-Operated Proof Bar (Zero Duplicated Review Quote) -->
+    <div class="flex flex-col gap-3 border-t border-steel-rule py-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+        <span class="font-mono text-xs font-medium text-brass tabular-nums">
+          <span aria-hidden="true">★★★★★</span>
+          <span class="ml-1.5">{c.googleRating}</span>
+          <span class="sr-only"> out of 5 stars</span>
+        </span>
+        <span class="text-sep" aria-hidden="true">·</span>
+        <span class="text-sm font-medium text-ink">
+          {c.reviewCountDisplay} Verified Google Reviews in Carrollton
+        </span>
+        <span class="hidden text-sep sm:inline" aria-hidden="true">·</span>
+        <span class="text-sm text-muted">
+          Owner-operated by {c.founderName} at {c.streetAddress}
+        </span>
       </div>
 
-      <a
-        href={c.googleReviewsUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 self-start rounded-[2px] border border-control-edge bg-slate-bay px-4 py-2 font-mono text-xs font-medium text-ink transition-colors hover:border-ink lg:self-center"
-      >
-        <span>Read {c.reviewCountDisplay} Google Reviews</span>
-        <span class="text-guards-text" aria-hidden="true">&rarr;</span>
-        <span class="sr-only"> (opens in a new tab)</span>
-      </a>
+      <div class="flex flex-wrap items-center gap-3">
+        <a
+          href="#shop-proof"
+          class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[2px] border border-control-edge bg-slate-bay px-4 py-2 font-mono text-xs font-medium text-ink transition-colors hover:border-ink"
+        >
+          <span>See Builds &amp; Reviews</span>
+          <span class="text-guards-text" aria-hidden="true">&rarr;</span>
+        </a>
+        <a
+          href={c.googleReviewsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 px-1 font-mono text-xs font-medium text-muted transition-colors hover:text-ink"
+        >
+          <span class="underline decoration-control-edge underline-offset-4 hover:decoration-ink">Google Profile</span>
+          <span aria-hidden="true">&#8599;</span>
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
     </div>
   </div>
 </section>

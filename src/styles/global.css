@@ -9,9 +9,11 @@
   --color-bay-card: #1C1F24;
   --color-bay-elevated: #242931;
   --color-steel-rule: #2D323B;
+  --color-sep: #6C7482;
   --color-control-edge: #616B7A;
   --color-ink: #F1F3F5;
   --color-muted: #A4ACB8;
+  --color-placeholder: #7F8794;
   --color-guards: #C83624;
   --color-guards-hover: #A82B1C;
   --color-guards-stroke: #D9412E;
@@ -46,6 +48,19 @@
   h4 {
     font-family: var(--font-display);
     letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  p,
+  dd,
+  blockquote {
+    text-wrap: pretty;
+  }
+
+  input,
+  textarea,
+  select {
+    scroll-margin-top: 120px;
   }
 
   ::selection {
@@ -60,13 +75,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .micron-bar,
-  [data-gw-sticky-bar] {
-    transition: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

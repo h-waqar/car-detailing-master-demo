@@ -1,13 +1,18 @@
 ---
 import { clientConfig as c } from '../data/client';
 const year = new Date().getFullYear();
+
+const formattedAreas =
+  c.serviceAreas.length > 1
+    ? `${c.serviceAreas.slice(0, -1).join(', ')} & ${c.serviceAreas[c.serviceAreas.length - 1]}`
+    : c.serviceAreas[0] ?? '';
 ---
 
 <!-- 2-Band Horizontal Carrollton Landmark Footer (Single Clean Safe-Area Clearance) -->
 <footer class="border-t border-steel-rule bg-[#101215] pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <!-- Band 1: Brand Identity | Carrollton Landmark Bay | Direct Line & Verified Socials -->
-    <div class="grid grid-cols-1 gap-8 py-10 lg:grid-cols-12 lg:items-center lg:gap-0">
+    <div class="grid grid-cols-1 gap-5 py-6 lg:grid-cols-12 lg:items-center lg:gap-0 lg:py-10">
       <div class="lg:col-span-4 lg:pr-8">
         <div class="inline-flex items-center gap-2.5">
           <span
@@ -20,13 +25,13 @@ const year = new Date().getFullYear();
             {c.businessName}
           </span>
         </div>
-        <p class="mt-2.5 max-w-sm text-sm leading-relaxed text-muted">
+        <p class="mt-2 max-w-sm text-sm leading-relaxed text-muted">
           Paint correction, Gtechniq ceramic, detailing, tint &amp; PPF by {c.founderName}.
         </p>
       </div>
 
-      <div class="border-y border-steel-rule py-6 lg:col-span-5 lg:border-x lg:border-y-0 lg:px-8 lg:py-2">
-        <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+      <div class="border-y border-steel-rule py-4 lg:col-span-5 lg:border-x lg:border-y-0 lg:px-8 lg:py-2">
+        <p class="font-mono text-xs uppercase tracking-[0.08em] text-muted">
           Carrollton Bay
         </p>
         <p class="mt-1 text-sm font-medium text-ink">
@@ -34,9 +39,9 @@ const year = new Date().getFullYear();
             href={c.googleMapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex min-h-[44px] flex-wrap items-center gap-1 underline decoration-control-edge underline-offset-4 transition-colors hover:decoration-ink"
+            class="group inline-flex min-h-[44px] flex-wrap items-center gap-1 transition-colors"
           >
-            <span>{c.address}</span>
+            <span class="underline decoration-control-edge underline-offset-4 group-hover:decoration-ink">{c.address}</span>
             <span aria-hidden="true">&#8599;</span>
             <span class="sr-only"> (opens in a new tab)</span>
           </a>
@@ -50,7 +55,7 @@ const year = new Date().getFullYear();
         <div class="flex flex-col lg:items-end">
           <a
             href={c.phoneHref}
-            class="inline-flex min-h-[44px] items-center font-mono text-base font-medium text-ink tabular-nums transition-colors hover:text-guards-text"
+            class="inline-flex min-h-[44px] items-center whitespace-nowrap font-mono text-base font-medium text-ink tabular-nums transition-colors hover:text-guards-text"
           >
             {c.phoneDisplay}
           </a>
@@ -90,39 +95,46 @@ const year = new Date().getFullYear();
     <!-- Band 2: Single-Row Inline Navigation + Service Areas & Verification Strip -->
     <div class="flex flex-col gap-4 border-t border-steel-rule py-6">
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+        <nav aria-label="Footer navigation" class="-mx-2.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-sm">
           {c.navLinks.map((link) => (
-            <a href={link.href} class="inline-flex min-h-[44px] items-center text-ink transition-colors hover:text-guards-text">
+            <a
+              href={link.href}
+              class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2.5 text-ink transition-colors hover:text-guards-text"
+            >
               {link.label}
             </a>
           ))}
           <a
             href="#walkaround"
-            class="inline-flex min-h-[44px] items-center gap-1 font-semibold text-guards-text transition-colors hover:text-ink"
+            class="inline-flex min-h-[44px] min-w-[44px] items-center gap-1 px-2.5 font-semibold text-guards-text transition-colors hover:text-ink"
           >
             <span>Book Paint Walkaround</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
         </nav>
 
-        <p class="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
-          Serving {c.serviceAreas.join(' · ')}
+        <p class="font-sans text-xs text-muted">
+          Serving {formattedAreas}
         </p>
       </div>
 
-      <div class="flex flex-col items-start justify-between gap-2 border-t border-steel-rule/70 pt-3 font-mono text-[11px] text-muted sm:flex-row sm:items-center">
-        <p>&copy; {year} {c.businessName} · {c.city}, {c.state}</p>
+      <div class="flex flex-col items-start justify-between gap-2 border-t border-steel-rule/70 pt-3 font-mono text-xs text-muted sm:flex-row sm:items-center">
+        <p>
+          &copy; {year} {c.businessName} <span class="text-sep" aria-hidden="true">·</span> {c.city}, {c.state}
+        </p>
         <a
           href={c.googleReviewsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex min-h-[44px] items-center gap-1.5 text-ink tabular-nums underline decoration-control-edge underline-offset-4 transition-colors hover:decoration-ink"
+          class="group inline-flex min-h-[44px] items-center gap-1.5 text-ink tabular-nums transition-colors"
         >
           <span class="text-brass" aria-hidden="true">★</span>
           <span>{c.googleRating}</span>
           <span class="sr-only"> out of 5 stars</span>
-          <span class="text-muted">·</span>
-          <span>Read {c.reviewCountDisplay} Google Reviews</span>
+          <span class="text-sep" aria-hidden="true">·</span>
+          <span class="underline decoration-control-edge underline-offset-4 transition-colors group-hover:decoration-ink">
+            Read {c.reviewCountDisplay} Google Reviews
+          </span>
           <span class="text-guards-text" aria-hidden="true">&rarr;</span>
           <span class="sr-only"> (opens in a new tab)</span>
         </a>

@@ -10,10 +10,10 @@ const localImages = import.meta.glob<{ default: ImageMetadata }>(
  * emit identical optimized WebP URLs capped to the max-w-7xl layout width.
  */
 export const HERO_IMAGE_OPTS = {
-  widths: [640, 800, 1024, 1200] as number[],
+  widths: [720, 960, 1200] as number[],
   format: 'webp' as const,
   quality: 84,
-  sizes: '(min-width: 1280px) 710px, (min-width: 1024px) 55vw, calc(100vw - 32px)',
+  sizes: '(min-width: 1280px) 720px, (min-width: 1024px) 58vw, calc(100vw - 32px)',
 };
 
 export function resolveImage(src: string): ImageMetadata | string {

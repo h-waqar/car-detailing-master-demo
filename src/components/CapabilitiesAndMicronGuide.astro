@@ -1,299 +1,521 @@
 ---
+import { Image } from 'astro:assets';
 import { clientConfig as c } from '../data/client';
+import { resolveImage } from '../lib/images';
 
 const micronStagesJson = JSON.stringify(c.micronGuide.stages).replace(/</g, '\\u003c');
 const initialStage = c.micronGuide.stages[1];
 const initialRetainedPct = (initialStage.clearRemainingMicrons / initialStage.clearStartMicrons) * 100;
 const initialLeveledPct = (initialStage.clearRemovedMicrons / initialStage.clearStartMicrons) * 100;
+const initialHasCeramic = initialStage.ceramicAddedMicrons > 0;
+
+const swirlImg = resolveImage(c.inspectionBench.swirlImage);
+const gaugeImg = resolveImage(c.inspectionBench.gaugeImage);
+const initialCase = c.inspectionBench.cases[0];
+const casesJson = JSON.stringify(c.inspectionBench.cases).replace(/</g, '\\u003c');
 ---
 
-<section id="capabilities" aria-labelledby="capabilities-heading" class="scroll-mt-28 border-b border-steel-rule bg-slate-bay py-16 md:py-24">
+<!-- Section 1: Dedicated Workshop Services & Honest Ballpark Pricing -->
+<section id="capabilities" aria-labelledby="capabilities-heading" class="scroll-mt-28 border-b border-steel-rule bg-slate-bay py-10 md:py-20">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-      <!-- Left Column (6 of 12): Honest Custom-Quote Workshop Scope Menu -->
-      <div class="lg:col-span-6">
-        <p class="text-xs font-semibold uppercase tracking-[0.08em] text-guards-text">
-          {c.capabilitiesSection.eyebrow}
-        </p>
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-2xl">
         <h2
           id="capabilities-heading"
-          class="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl"
+          class="font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl"
         >
           {c.capabilitiesSection.heading}
         </h2>
-        <p class="mt-3 max-w-[65ch] text-base leading-relaxed text-muted">
+        <p class="mt-2.5 max-w-[65ch] text-base leading-relaxed text-muted">
           {c.capabilitiesSection.subheading}
         </p>
+      </div>
+      <p class="font-mono text-xs text-muted">
+        All quotes written in person after bay-light &amp; depth checks
+      </p>
+    </div>
 
-        <!-- 3 Workshop Scope Rows -->
-        <div class="mt-8 space-y-4">
-          {c.services.map((svc) => (
-            <article
+    <!-- 3 Balanced Workshop Service Cards -->
+    <div class="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:gap-5 lg:grid-cols-3">
+      {c.services.map((svc) => (
+        <article
+          class:list={[
+            'flex flex-col justify-between rounded-[4px] border bg-bay-card p-4 transition-colors sm:p-6',
+            svc.badge ? 'border-guards-stroke' : 'border-steel-rule',
+          ]}
+        >
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs font-medium text-muted tabular-nums">
+                {svc.index}
+              </span>
+              {svc.badge && (
+                <span class="rounded-[2px] border border-brass/50 bg-slate-bay px-2.5 py-0.5 font-mono text-xs font-medium text-brass">
+                  {svc.badge}
+                </span>
+              )}
+            </div>
+
+            <h3 id={`svc-${svc.id}`} class="mt-2.5 font-display text-xl font-bold text-ink">
+              {svc.name}
+            </h3>
+
+            <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted">
+              {svc.summary}
+            </p>
+
+            <ul class="mt-4 space-y-2 border-t border-steel-rule pt-4">
+              {svc.bullets.map((b) => (
+                <li class="flex items-start gap-2.5 text-[13px] leading-snug text-ink">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-guards-stroke" aria-hidden="true"></span>
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="mt-6 space-y-3.5 border-t border-steel-rule pt-4">
+            <div class="space-y-1 font-mono text-xs tabular-nums">
+              <p class="font-medium text-brass">{svc.quoteCue}</p>
+              <p class="text-muted">{svc.bayTime}</p>
+            </div>
+
+            <button
+              type="button"
+              aria-label={`Quote ${svc.name}`}
+              data-gw-quote-service={svc.formValue}
               class:list={[
-                'rounded-[4px] border bg-bay-card p-5 transition-colors sm:p-6',
-                svc.badge ? 'border-guards-stroke' : 'border-steel-rule',
+                'inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[2px] px-4 py-2.5 text-xs font-semibold transition-colors',
+                svc.badge
+                  ? 'bg-guards text-white hover:bg-guards-hover'
+                  : 'border border-control-edge bg-slate-bay text-ink hover:border-ink',
               ]}
             >
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                  <span class="font-mono text-xs font-medium text-muted tabular-nums">
-                    {svc.index}
-                  </span>
-                  <h3 id={`svc-${svc.id}`} class="font-display text-xl font-bold text-ink">
-                    {svc.name}
-                  </h3>
-                </div>
-                {svc.badge && (
-                  <span class="rounded-[2px] border border-brass/50 bg-slate-bay px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-brass">
-                    {svc.badge}
-                  </span>
-                )}
-              </div>
+              <span>Ask About This</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </article>
+      ))}
+    </div>
 
-              <p class="mt-2.5 max-w-[65ch] text-sm leading-relaxed text-muted">
-                {svc.summary}
-              </p>
-
-              <ul class="mt-4 space-y-2 border-t border-steel-rule pt-4">
-                {svc.bullets.map((b) => (
-                  <li class="flex items-start gap-2.5 text-[13px] leading-snug text-ink">
-                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-guards-stroke" aria-hidden="true"></span>
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-steel-rule pt-4">
-                <p class="font-mono text-xs tabular-nums">
-                  <span class="font-medium text-ink">{svc.bayTime}</span>
-                  <span class="mx-1.5 text-steel-rule" aria-hidden="true">·</span>
-                  <span class="text-muted">{svc.quoteCue}</span>
-                </p>
-
-                <button
-                  type="button"
-                  aria-label={`Quote ${svc.name}`}
-                  data-gw-quote-service={svc.formValue}
-                  class:list={[
-                    'inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[2px] px-4 py-2 text-xs font-semibold transition-colors',
-                    svc.badge
-                      ? 'bg-guards text-white hover:bg-guards-hover'
-                      : 'border border-control-edge bg-slate-bay text-ink hover:border-ink',
-                  ]}
-                >
-                  <span>Ask About This</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </button>
-              </div>
-            </article>
+    <!-- Additional In-House Services Strip (Flattened Inner Surface Contrast) -->
+    <div class="mt-6 rounded-[4px] border border-steel-rule bg-bay-card p-5">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <h3 class="shrink-0 font-mono text-xs font-medium uppercase tracking-[0.08em] text-muted">
+          {c.capabilitiesSection.addonsHeading}
+        </h3>
+        <div class="grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-3 lg:max-w-4xl">
+          {c.addonServices.map((addon) => (
+            <button
+              type="button"
+              data-gw-quote-service={addon.formValue}
+              class="group flex min-h-[44px] cursor-pointer flex-col items-start rounded-[2px] bg-slate-bay px-3.5 py-3 text-left ring-1 ring-control-edge/60 transition-colors hover:bg-bay-elevated hover:ring-ink"
+            >
+              <span class="font-display text-sm font-bold text-ink group-hover:text-guards-text">
+                {addon.label}
+              </span>
+              <span class="mt-0.5 text-xs leading-snug text-muted">
+                {addon.note}
+              </span>
+            </button>
           ))}
         </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-        <!-- Additional In-House Services Strip -->
-        <div class="mt-6 rounded-[4px] border border-steel-rule bg-bay-card p-5">
-          <h3 class="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-            {c.capabilitiesSection.addonsHeading}
+<!-- Section 2: Consolidated Paint Inspection & Clearcoat Math (Dedicated #micron-guide Anchor) -->
+<section id="micron-guide" aria-labelledby="micron-guide-heading" class="scroll-mt-28 border-b border-steel-rule bg-bay-card py-10 md:py-20">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl">
+      <h2
+        id="micron-guide-heading"
+        class="font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl"
+      >
+        {c.micronGuide.sectionHeading}
+      </h2>
+      <p class="mt-2.5 max-w-[65ch] text-base leading-relaxed text-muted">
+        {c.micronGuide.sectionSubheading}
+      </p>
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 gap-5 sm:mt-8 sm:gap-6 lg:grid-cols-12 lg:items-start">
+      <!-- Left Column (6 of 12): Interactive Clearcoat Math Simulator (0px CLS + Direct Stage Quote CTA) -->
+      <div class="rounded-[4px] border border-steel-rule bg-slate-bay lg:col-span-6">
+        <div class="border-b border-steel-rule p-4 sm:p-6">
+          <h3 class="font-display text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
+            {c.micronGuide.heading}
           </h3>
-          <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            {c.addonServices.map((addon) => (
+          <p class="mt-1.5 max-w-[65ch] text-sm leading-relaxed text-muted">
+            {c.micronGuide.subheading}
+          </p>
+
+          <!-- 3-Stage Accessible Tab Selector -->
+          <div
+            role="tablist"
+            aria-label="Paint correction and ceramic micron stages"
+            class="mt-4 grid grid-cols-1 gap-1.5 rounded-[2px] border border-control-edge bg-bay-card p-1 sm:grid-cols-3"
+          >
+            {c.micronGuide.stages.map((st) => {
+              const isDefault = st.id === initialStage.id;
+              return (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`micron-tab-${st.id}`}
+                  aria-selected={isDefault ? 'true' : 'false'}
+                  aria-controls="micron-readout-panel"
+                  tabindex={isDefault ? 0 : -1}
+                  data-micron-tab={st.id}
+                  class:list={[
+                    'min-h-[44px] cursor-pointer rounded-[2px] px-3 py-2 text-center font-display text-xs font-bold transition-colors sm:text-[13px]',
+                    isDefault
+                      ? 'bg-guards text-white'
+                      : 'bg-transparent text-muted hover:text-ink',
+                  ]}
+                >
+                  {st.tabLabel}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <!-- Interactive Paint Cross-Section Visualizer + Telemetry (Flattened Inner Surfaces) -->
+        <div
+          id="micron-readout-panel"
+          role="tabpanel"
+          aria-labelledby={`micron-tab-${initialStage.id}`}
+          tabindex="0"
+          class="p-4 focus-visible:outline-offset-[-2px] sm:p-6"
+        >
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h4 data-micron-headline class="font-display text-lg font-bold text-ink">
+              {initialStage.headline}
+            </h4>
+            <span data-micron-bay class="font-mono text-xs font-medium text-brass tabular-nums">
+              {initialStage.bayStay}
+            </span>
+          </div>
+
+          <!-- Proportionally Accurate 45µm Clearcoat Budget Bar + Reserved Fixed-Height Topcoat Row -->
+          <div class="mt-4 rounded-[2px] bg-bay-card p-4">
+            <div class="flex flex-col gap-0.5 font-mono text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:gap-x-3">
+              <span data-micron-budget-label>Clearcoat Budget ({initialStage.clearStartMicrons} µm)</span>
+              <span data-micron-remaining-label class="font-medium text-ink tabular-nums">
+                {initialStage.clearRemainingMicrons} µm Retained
+              </span>
+            </div>
+
+            <!-- Permanently Reserved Topcoat Row (0px CLS Across All 3 Tabs) -->
+            <div data-bar-ceramic-wrap class="mt-3 space-y-1.5">
+              <div class="flex min-h-[1.25rem] items-center gap-1.5 font-mono text-xs">
+                <span
+                  data-ceramic-swatch
+                  class:list={[
+                    'h-2 w-2 shrink-0 rounded-[1px]',
+                    initialHasCeramic ? 'bg-brass' : 'bg-[#4A5260]',
+                  ]}
+                  aria-hidden="true"
+                ></span>
+                <span
+                  data-ceramic-status
+                  class:list={[
+                    'truncate',
+                    initialHasCeramic ? 'font-medium text-brass' : 'text-muted',
+                  ]}
+                >
+                  {initialHasCeramic
+                    ? `+${initialStage.ceramicAddedMicrons} µm Gtechniq CSL Topcoat — Bonds atop clearcoat`
+                    : 'Optional Gtechniq CSL Topcoat (+2 µm) — Not added'}
+                </span>
+              </div>
+              <div class="flex h-2 w-full overflow-hidden rounded-[1px] bg-slate-bay" aria-hidden="true">
+                <div
+                  data-bar-ceramic
+                  class="micron-bar h-full min-w-0 shrink-0 bg-brass"
+                  style={`width: ${initialHasCeramic ? initialRetainedPct : 0}%;`}
+                ></div>
+              </div>
+            </div>
+
+            <!-- Factory Clearcoat Budget Bar (Always 100% of 45µm; #647082 >= 3.0:1 WCAG 1.4.11) -->
+            <div
+              class="mt-2.5 flex h-6 w-full overflow-hidden rounded-[2px] bg-slate-bay"
+              aria-hidden="true"
+            >
+              <div
+                data-bar-retained
+                class="micron-bar min-w-0 shrink-0 bg-[#647082]"
+                style={`width: ${initialRetainedPct}%;`}
+              ></div>
+              <div
+                data-bar-leveled
+                class="micron-bar min-w-0 shrink-0 bg-guards"
+                style={`width: ${initialLeveledPct}%;`}
+              ></div>
+            </div>
+
+            <!-- Color-Matched Bar Legend (12px Floor) -->
+            <div class="mt-3.5 grid grid-cols-2 gap-3 border-t border-steel-rule pt-3 font-mono text-xs sm:grid-cols-3">
+              <div class="flex items-start gap-2">
+                <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-[1px] bg-[#647082]" aria-hidden="true"></span>
+                <div>
+                  <span class="block text-muted">Retained</span>
+                  <span data-micron-retained class="font-medium text-ink tabular-nums">
+                    {initialStage.clearRemainingMicrons} µm
+                  </span>
+                </div>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-[1px] bg-guards" aria-hidden="true"></span>
+                <div>
+                  <span class="block text-muted">Clear Cut</span>
+                  <span data-micron-cut class="font-medium text-guards-text tabular-nums">
+                    ~{initialStage.clearRemovedMicrons} µm
+                  </span>
+                </div>
+              </div>
+              <div class="col-span-2 flex items-start gap-2 sm:col-span-1">
+                <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-[1px] bg-brass" aria-hidden="true"></span>
+                <div>
+                  <span class="block text-muted">Gtechniq CSL</span>
+                  <span data-micron-sio2 class="font-medium text-brass tabular-nums">
+                    {initialHasCeramic ? `+${initialStage.ceramicAddedMicrons} µm Seal` : 'Optional'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Swirl Removal Readout -->
+            <div class="mt-3 flex items-center justify-between border-t border-steel-rule pt-3 font-mono text-xs">
+              <span class="uppercase tracking-[0.06em] text-muted">Swirl Removal</span>
+              <span data-micron-defect class="font-medium text-ink tabular-nums">
+                {initialStage.defectReduction}
+              </span>
+            </div>
+          </div>
+
+          <!-- Best For & Erik's Craft Note (Flattened Hairline Rows, Zero Nested Box Borders) -->
+          <dl class="mt-4 divide-y divide-steel-rule rounded-[2px] bg-bay-card text-sm">
+            <div class="px-4 py-3">
+              <dt class="font-mono text-xs uppercase tracking-[0.06em] text-muted">
+                Best Suited For
+              </dt>
+              <dd data-micron-best class="mt-1 min-h-[2.75rem] text-ink sm:min-h-[1.5rem]">
+                {initialStage.bestFor}
+              </dd>
+            </div>
+
+            <div class="px-4 py-3">
+              <dt class="font-mono text-xs uppercase tracking-[0.06em] text-brass">
+                Erik’s Bay Note
+              </dt>
+              <dd data-micron-note class="mt-1 min-h-[4.25rem] max-w-[65ch] leading-relaxed text-muted sm:min-h-[3rem]">
+                {initialStage.erikNote}
+              </dd>
+            </div>
+          </dl>
+
+          <!-- Direct Booking CTA for Active Calculator Stage -->
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-steel-rule pt-4">
+            <span class="font-mono text-xs text-muted">
+              Matches your paint reading
+            </span>
+            <button
+              type="button"
+              data-micron-quote-btn
+              data-gw-quote-service={initialStage.formValue}
+              class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[2px] bg-guards px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-guards-hover"
+            >
+              <span>Quote this stage</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+
+          <!-- Factory Orange Peel Note (Full-Width Wrapper Divider, Inner max-w-[65ch]) -->
+          <div class="mt-4 border-t border-steel-rule pt-4">
+            <p class="max-w-[65ch] text-xs leading-relaxed text-muted">
+              {c.micronGuide.orangePeelNote}
+            </p>
+          </div>
+
+          <p class="sr-only" aria-live="polite" data-micron-live>
+            Showing {initialStage.headline}: approximately {initialStage.clearRemovedMicrons} microns leveled, {initialStage.clearRemainingMicrons} microns clearcoat retained, {initialStage.defectReduction} typical swirl removal.
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Column (6 of 12): Bay Inspection Reference Plates & Common Defects Measured -->
+      <div class="rounded-[4px] border border-steel-rule bg-slate-bay p-4 sm:p-6 lg:col-span-6">
+        <h3 class="font-display text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
+          {c.inspectionBench.heading}
+        </h3>
+        <p class="mt-1.5 max-w-[65ch] text-sm leading-relaxed text-muted">
+          {c.inspectionBench.subheading}
+        </p>
+
+        <!-- Twin Diagnostic Plates (Pixel-Aligned Bottom Edges, Zero Black Band Above Caption) -->
+        <div class="mt-4 grid grid-cols-1 gap-3.5 sm:mt-5 sm:grid-cols-[16fr_9fr] sm:items-stretch">
+          <figure class="flex flex-col overflow-hidden rounded-[2px] bg-bay-card">
+            <div class="aspect-[4/3] w-full shrink-0 overflow-hidden bg-[#101215]">
+              {typeof swirlImg === 'string' ? (
+                <Image
+                  src={swirlImg}
+                  alt={c.inspectionBench.swirlAlt}
+                  width={1152}
+                  height={864}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover"
+                />
+              ) : (
+                <Image
+                  src={swirlImg}
+                  alt={c.inspectionBench.swirlAlt}
+                  widths={[640, 960]}
+                  sizes="(min-width: 1280px) 420px, (min-width: 640px) 58vw, 100vw"
+                  format="webp"
+                  quality={84}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover"
+                />
+              )}
+            </div>
+            <figcaption class="flex flex-1 items-start border-t border-steel-rule bg-bay-card px-3 py-2.5 font-mono text-xs uppercase tracking-[0.04em] text-muted">
+              {c.inspectionBench.swirlCaption}
+            </figcaption>
+          </figure>
+
+          <figure class="flex w-full flex-col overflow-hidden rounded-[2px] bg-bay-card">
+            <div class="aspect-[4/3] w-full shrink-0 overflow-hidden bg-[#101215] sm:aspect-[3/4]">
+              {typeof gaugeImg === 'string' ? (
+                <Image
+                  src={gaugeImg}
+                  alt={c.inspectionBench.gaugeAlt}
+                  width={864}
+                  height={1152}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover object-[50%_42%]"
+                />
+              ) : (
+                <Image
+                  src={gaugeImg}
+                  alt={c.inspectionBench.gaugeAlt}
+                  widths={[480, 760]}
+                  sizes="(min-width: 1280px) 240px, (min-width: 640px) 34vw, 100vw"
+                  format="webp"
+                  quality={84}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover object-[50%_42%]"
+                />
+              )}
+            </div>
+            <figcaption class="flex flex-1 items-start border-t border-steel-rule bg-bay-card px-3 py-2.5 font-mono text-xs leading-snug text-brass tabular-nums">
+              {c.inspectionBench.gaugeCaption}
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Common Defects I Measure (Consistent RETAINED Column 3 Across Both Tabs) -->
+        <div class="mt-6 border-t border-steel-rule pt-5">
+          <h4 class="font-display text-base font-bold text-ink">
+            {c.inspectionBench.casesHeading}
+          </h4>
+
+          <div
+            role="tablist"
+            aria-orientation="horizontal"
+            aria-label="Workshop paint defect cases"
+            class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"
+          >
+            {c.inspectionBench.cases.map((item, idx) => (
               <button
                 type="button"
-                data-gw-quote-service={addon.formValue}
-                class="group flex min-h-[44px] cursor-pointer flex-col items-start rounded-[2px] border border-control-edge bg-slate-bay p-3 text-left transition-colors hover:border-ink"
+                role="tab"
+                id={`diag-tab-${item.id}`}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                aria-controls="diag-telemetry-panel"
+                tabindex={idx === 0 ? 0 : -1}
+                data-diag-tab={item.id}
+                class:list={[
+                  'flex min-h-[44px] w-full cursor-pointer flex-col gap-1 rounded-[2px] border px-3.5 py-2.5 text-left transition-colors',
+                  idx === 0
+                    ? 'border-brass bg-bay-card'
+                    : 'border-control-edge bg-slate-bay hover:border-ink',
+                ]}
               >
-                <span class="font-display text-sm font-bold text-ink group-hover:text-guards-text">
-                  {addon.label}
+                <span class="flex items-center justify-between gap-2 font-mono text-xs tabular-nums">
+                  <span class="text-muted">{item.code}</span>
+                  <span class="font-medium text-brass">{item.depthNote}</span>
                 </span>
-                <span class="mt-1 text-xs leading-snug text-muted">
-                  {addon.note}
+                <span class="font-display text-sm font-bold text-ink">
+                  {item.label}
                 </span>
               </button>
             ))}
           </div>
-        </div>
-      </div>
 
-      <!-- Right Column (6 of 12): Sticky Interactive Clearcoat Micron Simulator -->
-      <div id="micron-guide" class="scroll-mt-28 lg:sticky lg:top-28 lg:col-span-6">
-        <div class="rounded-[4px] border border-steel-rule bg-bay-card">
-          <div class="border-b border-steel-rule p-5 sm:p-6">
-            <p class="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-brass">
-              {c.micronGuide.eyebrow}
-            </p>
-            <h3 class="mt-2 font-display text-2xl font-extrabold tracking-[-0.025em] text-ink">
-              {c.micronGuide.heading}
-            </h3>
-            <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted">
-              {c.micronGuide.subheading}
-            </p>
-
-            <!-- 3-Stage Accessible Tab Selector (4-way Arrow + Home/End support, >=44px touch targets) -->
-            <div
-              role="tablist"
-              aria-label="Paint correction and ceramic micron stages"
-              class="mt-5 grid grid-cols-1 gap-1.5 rounded-[2px] border border-control-edge bg-slate-bay p-1 sm:grid-cols-3"
-            >
-              {c.micronGuide.stages.map((st) => {
-                const isDefault = st.id === initialStage.id;
-                return (
-                  <button
-                    type="button"
-                    role="tab"
-                    id={`micron-tab-${st.id}`}
-                    aria-selected={isDefault ? 'true' : 'false'}
-                    aria-controls="micron-readout-panel"
-                    tabindex={isDefault ? 0 : -1}
-                    data-micron-tab={st.id}
+          <div
+            id="diag-telemetry-panel"
+            role="tabpanel"
+            aria-labelledby={`diag-tab-${initialCase.id}`}
+            tabindex="0"
+            data-diag-panel
+            class="mt-3 rounded-[2px] bg-bay-card p-4 focus-visible:outline-offset-[-2px]"
+          >
+            <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-[2px] bg-steel-rule">
+              {initialCase.telemetry.map((t, tIdx) => (
+                <div class="bg-slate-bay px-3 py-2.5">
+                  <dt
+                    data-diag-dt={tIdx}
+                    class="font-mono text-xs uppercase tracking-[0.06em] text-muted"
+                  >
+                    {t.label}
+                  </dt>
+                  <dd
+                    data-diag-dd={tIdx}
                     class:list={[
-                      'min-h-[44px] cursor-pointer rounded-[2px] px-3 py-2 text-center font-display text-xs font-bold transition-colors sm:text-[13px]',
-                      isDefault
-                        ? 'bg-guards text-white'
-                        : 'bg-transparent text-muted hover:text-ink',
+                      'mt-1 font-mono text-xs font-medium tabular-nums',
+                      t.accent === 'brass'
+                        ? 'text-brass'
+                        : t.accent === 'red'
+                          ? 'text-guards-text'
+                          : 'text-ink',
                     ]}
                   >
-                    {st.tabLabel}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <!-- Interactive Paint Cross-Section Visualizer + Telemetry -->
-          <div
-            id="micron-readout-panel"
-            role="tabpanel"
-            aria-labelledby={`micron-tab-${initialStage.id}`}
-            tabindex="0"
-            class="p-5 focus-visible:outline-offset-[-2px] sm:p-6"
-          >
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <h4 data-micron-headline class="font-display text-lg font-bold text-ink">
-                {initialStage.headline}
-              </h4>
-              <span data-micron-bay class="font-mono text-xs font-medium text-brass tabular-nums">
-                {initialStage.bayStay}
-              </span>
-            </div>
-
-            <!-- Proportionally Accurate 45µm Clearcoat Budget Bar + Stacked Gtechniq Topcoat Layer -->
-            <div class="mt-5 rounded-[4px] border border-steel-rule bg-slate-bay p-4">
-              <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[11px] text-muted">
-                <span data-micron-budget-label>Clearcoat Budget ({initialStage.clearStartMicrons} µm)</span>
-                <span data-micron-remaining-label class="font-medium text-ink tabular-nums">
-                  {initialStage.clearRemainingMicrons} µm Retained
-                </span>
-              </div>
-
-              <!-- Optional Gtechniq CSL Topcoat Callout & Physical Layer Atop Retained Clearcoat -->
-              <div
-                data-bar-ceramic-wrap
-                class:list={[
-                  'mt-3 space-y-1.5',
-                  initialStage.ceramicAddedMicrons === 0 && 'hidden',
-                ]}
-              >
-                <div class="flex items-center justify-between font-mono text-[11px]">
-                  <span class="inline-flex items-center gap-1.5 font-medium text-brass">
-                    <span class="h-2 w-2 rounded-[1px] bg-brass" aria-hidden="true"></span>
-                    <span>+{initialStage.ceramicAddedMicrons || 2} µm Gtechniq CSL Seal (Topcoat)</span>
-                  </span>
-                  <span class="text-muted">Bonds atop retained clear</span>
+                    {t.value}
+                  </dd>
                 </div>
-                <div class="flex h-2 w-full overflow-hidden rounded-[1px] bg-bay-card" aria-hidden="true">
-                  <div
-                    data-bar-ceramic
-                    class="micron-bar h-full min-w-0 shrink-0 bg-brass"
-                    style={`width: ${initialStage.ceramicAddedMicrons > 0 ? initialRetainedPct : 0}%;`}
-                  ></div>
-                </div>
-              </div>
-
-              <!-- Factory Clearcoat Budget Bar (Always 100% of 45µm, Zero Dead Gap; #647082 >= 3.0:1 WCAG 1.4.11) -->
-              <div
-                class="mt-2.5 flex h-6 w-full overflow-hidden rounded-[2px] border border-steel-rule bg-bay-card"
-                aria-hidden="true"
-              >
-                <div
-                  data-bar-retained
-                  class="micron-bar min-w-0 shrink-0 bg-[#647082]"
-                  style={`width: ${initialRetainedPct}%;`}
-                ></div>
-                <div
-                  data-bar-leveled
-                  class="micron-bar min-w-0 shrink-0 bg-guards"
-                  style={`width: ${initialLeveledPct}%;`}
-                ></div>
-              </div>
-
-              <!-- Color-Matched Bar Legend (1:1 Swatch Mapping) -->
-              <div class="mt-3.5 grid grid-cols-2 gap-3 border-t border-steel-rule pt-3 font-mono text-[11px] sm:grid-cols-3">
-                <div class="flex items-start gap-2">
-                  <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-[1px] bg-[#647082]" aria-hidden="true"></span>
-                  <div>
-                    <span class="block text-muted">Clearcoat Retained</span>
-                    <span data-micron-retained class="font-medium text-ink tabular-nums">
-                      {initialStage.clearRemainingMicrons} µm
-                    </span>
-                  </div>
-                </div>
-                <div class="flex items-start gap-2">
-                  <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-[1px] bg-guards" aria-hidden="true"></span>
-                  <div>
-                    <span class="block text-muted">Clear Cut</span>
-                    <span data-micron-cut class="font-medium text-guards-text tabular-nums">
-                      ~{initialStage.clearRemovedMicrons} µm
-                    </span>
-                  </div>
-                </div>
-                <div class="col-span-2 flex items-start gap-2 sm:col-span-1">
-                  <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-[1px] bg-brass" aria-hidden="true"></span>
-                  <div>
-                    <span class="block text-muted">Gtechniq CSL</span>
-                    <span data-micron-sio2 class="font-medium text-brass tabular-nums">
-                      {initialStage.ceramicAddedMicrons > 0 ? `+${initialStage.ceramicAddedMicrons} µm Seal` : 'Optional'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Pure Performance Metric Readout (No Bar Swatch) -->
-              <div class="mt-3 flex items-center justify-between border-t border-steel-rule pt-3 font-mono text-xs">
-                <span class="uppercase tracking-[0.06em] text-muted">Swirl Removal</span>
-                <span data-micron-defect class="font-medium text-ink tabular-nums">
-                  {initialStage.defectReduction}
-                </span>
-              </div>
-            </div>
-
-            <!-- Best For & Erik's Craft Note -->
-            <dl class="mt-5 space-y-3 text-sm">
-              <div class="rounded-[2px] border border-steel-rule bg-slate-bay/70 px-4 py-3">
-                <dt class="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
-                  Best Suited For
-                </dt>
-                <dd data-micron-best class="mt-1 text-ink">
-                  {initialStage.bestFor}
-                </dd>
-              </div>
-
-              <div class="rounded-[2px] border border-steel-rule bg-slate-bay/70 px-4 py-3">
-                <dt class="text-xs font-semibold uppercase tracking-[0.06em] text-brass">
-                  Erik’s Bay Note
-                </dt>
-                <dd data-micron-note class="mt-1 max-w-[65ch] leading-relaxed text-muted">
-                  {initialStage.erikNote}
-                </dd>
-              </div>
+              ))}
             </dl>
 
-            <!-- Factory Orange Peel Note -->
-            <p class="mt-5 max-w-[65ch] border-t border-steel-rule pt-4 text-xs leading-relaxed text-muted">
-              {c.micronGuide.orangePeelNote}
+            <p data-diag-fix-note class="mt-3.5 max-w-[65ch] text-sm leading-relaxed text-ink">
+              {initialCase.fixNote}
             </p>
-            <p class="sr-only" aria-live="polite" data-micron-live>
-              Showing {initialStage.headline}: approximately {initialStage.clearRemovedMicrons} microns leveled, {initialStage.clearRemainingMicrons} microns clearcoat retained, {initialStage.defectReduction} typical swirl removal.
-            </p>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-steel-rule pt-3.5">
+              <span class="font-mono text-xs text-muted">
+                Measured live on your panels
+              </span>
+              <button
+                type="button"
+                data-diag-quote-btn
+                data-diag-quote-service={initialCase.recommendedService}
+                class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[2px] bg-guards px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-guards-hover"
+              >
+                <span data-diag-quote-label>{initialCase.ctaLabel}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
           </div>
+
+          <p class="sr-only" aria-live="polite" data-diag-live></p>
         </div>
       </div>
     </div>
@@ -301,21 +523,10 @@ const initialLeveledPct = (initialStage.clearRemovedMicrons / initialStage.clear
 </section>
 
 <script id="gw-micron-data" type="application/json" set:html={micronStagesJson} />
+<script id="gw-diag-data" type="application/json" set:html={casesJson} />
 
 <script>
-  interface MicronStage {
-    id: string;
-    tabLabel: string;
-    headline: string;
-    clearStartMicrons: number;
-    clearRemovedMicrons: number;
-    clearRemainingMicrons: number;
-    ceramicAddedMicrons: number;
-    defectReduction: string;
-    bayStay: string;
-    bestFor: string;
-    erikNote: string;
-  }
+  import type { DiagnosticCase, MicronStage } from '../data/client';
 
   const rawData = document.getElementById('gw-micron-data')?.textContent;
   const stages: MicronStage[] = rawData ? JSON.parse(rawData) : [];
@@ -327,7 +538,8 @@ const initialLeveledPct = (initialStage.clearRemovedMicrons / initialStage.clear
   const budgetLabelEl = document.querySelector<HTMLElement>('[data-micron-budget-label]');
   const remLabelEl = document.querySelector<HTMLElement>('[data-micron-remaining-label]');
   const barRetained = document.querySelector<HTMLElement>('[data-bar-retained]');
-  const barCeramicWrap = document.querySelector<HTMLElement>('[data-bar-ceramic-wrap]');
+  const ceramicSwatch = document.querySelector<HTMLElement>('[data-ceramic-swatch]');
+  const ceramicStatus = document.querySelector<HTMLElement>('[data-ceramic-status]');
   const barCeramic = document.querySelector<HTMLElement>('[data-bar-ceramic]');
   const barLeveled = document.querySelector<HTMLElement>('[data-bar-leveled]');
   const retainedEl = document.querySelector<HTMLElement>('[data-micron-retained]');
@@ -336,6 +548,7 @@ const initialLeveledPct = (initialStage.clearRemovedMicrons / initialStage.clear
   const defectEl = document.querySelector<HTMLElement>('[data-micron-defect]');
   const bestEl = document.querySelector<HTMLElement>('[data-micron-best]');
   const noteEl = document.querySelector<HTMLElement>('[data-micron-note]');
+  const micronQuoteBtn = document.querySelector<HTMLButtonElement>('[data-micron-quote-btn]');
   const liveEl = document.querySelector<HTMLElement>('[data-micron-live]');
 
   const activateStage = (id: string, focusTab = false) => {
@@ -371,7 +584,18 @@ const initialLeveledPct = (initialStage.clearRemovedMicrons / initialStage.clear
 
     if (barRetained) barRetained.style.width = `${retainedPct}%`;
     if (barLeveled) barLeveled.style.width = `${leveledPct}%`;
-    if (barCeramicWrap) barCeramicWrap.classList.toggle('hidden', !hasCeramic);
+    if (ceramicSwatch) {
+      ceramicSwatch.classList.toggle('bg-brass', hasCeramic);
+      ceramicSwatch.classList.toggle('bg-[#4A5260]', !hasCeramic);
+    }
+    if (ceramicStatus) {
+      ceramicStatus.textContent = hasCeramic
+        ? `+${st.ceramicAddedMicrons} µm Gtechniq CSL Topcoat — Bonds atop clearcoat`
+        : 'Optional Gtechniq CSL Topcoat (+2 µm) — Not added';
+      ceramicStatus.classList.toggle('font-medium', hasCeramic);
+      ceramicStatus.classList.toggle('text-brass', hasCeramic);
+      ceramicStatus.classList.toggle('text-muted', !hasCeramic);
+    }
     if (barCeramic) barCeramic.style.width = hasCeramic ? `${retainedPct}%` : '0%';
 
     if (retainedEl) retainedEl.textContent = `${st.clearRemainingMicrons} µm`;
@@ -380,6 +604,7 @@ const initialLeveledPct = (initialStage.clearRemovedMicrons / initialStage.clear
     if (defectEl) defectEl.textContent = st.defectReduction;
     if (bestEl) bestEl.textContent = st.bestFor;
     if (noteEl) noteEl.textContent = st.erikNote;
+    if (micronQuoteBtn) micronQuoteBtn.dataset.gwQuoteService = st.formValue;
     if (liveEl) {
       const ceramicNote = hasCeramic ? `, plus ${st.ceramicAddedMicrons} microns Gtechniq CSL topcoat` : '';
       liveEl.textContent = `Showing ${st.headline}: approximately ${st.clearRemovedMicrons} microns leveled, ${st.clearRemainingMicrons} microns clearcoat retained${ceramicNote}, ${st.defectReduction} typical swirl removal.`;
@@ -404,15 +629,95 @@ const initialLeveledPct = (initialStage.clearRemovedMicrons / initialStage.clear
     });
   });
 
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Diagnostic Defects Switcher
+  const diagDataNode = document.getElementById('gw-diag-data');
+  const diagCases: DiagnosticCase[] = diagDataNode?.textContent ? JSON.parse(diagDataNode.textContent) : [];
+  const diagTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-diag-tab]'));
+  const diagPanel = document.querySelector<HTMLElement>('[data-diag-panel]');
+  const diagFixNote = document.querySelector<HTMLElement>('[data-diag-fix-note]');
+  const diagQuoteBtn = document.querySelector<HTMLButtonElement>('[data-diag-quote-btn]');
+  const diagQuoteLabel = document.querySelector<HTMLElement>('[data-diag-quote-label]');
+  const diagLiveEl = document.querySelector<HTMLElement>('[data-diag-live]');
+
+  const setDiagCase = (caseId: string, shouldFocus = false) => {
+    const chosen = diagCases.find((item) => item.id === caseId);
+    if (!chosen) return;
+
+    diagTabs.forEach((tab) => {
+      const active = tab.dataset.diagTab === caseId;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      tab.classList.toggle('border-brass', active);
+      tab.classList.toggle('bg-bay-card', active);
+      tab.classList.toggle('border-control-edge', !active);
+      tab.classList.toggle('bg-slate-bay', !active);
+      tab.classList.toggle('hover:border-ink', !active);
+      if (active && shouldFocus) tab.focus();
+    });
+
+    diagPanel?.setAttribute('aria-labelledby', `diag-tab-${chosen.id}`);
+
+    chosen.telemetry.forEach((metric, idx) => {
+      const dt = document.querySelector<HTMLElement>(`[data-diag-dt="${idx}"]`);
+      const dd = document.querySelector<HTMLElement>(`[data-diag-dd="${idx}"]`);
+      if (dt) dt.textContent = metric.label;
+      if (dd) {
+        dd.textContent = metric.value;
+        dd.classList.remove('text-brass', 'text-guards-text', 'text-ink');
+        dd.classList.add(
+          metric.accent === 'brass'
+            ? 'text-brass'
+            : metric.accent === 'red'
+              ? 'text-guards-text'
+              : 'text-ink'
+        );
+      }
+    });
+
+    if (diagFixNote) diagFixNote.textContent = chosen.fixNote;
+    if (diagQuoteBtn) diagQuoteBtn.dataset.diagQuoteService = chosen.recommendedService;
+    if (diagQuoteLabel) diagQuoteLabel.textContent = chosen.ctaLabel;
+
+    if (diagLiveEl) {
+      diagLiveEl.textContent = `Showing diagnostic case ${chosen.code}: ${chosen.label}, ${chosen.depthNote}.`;
+    }
+  };
+
+  diagTabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.diagTab) setDiagCase(tab.dataset.diagTab);
+    });
+    tab.addEventListener('keydown', (e) => {
+      let nextIdx: number | null = null;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') nextIdx = (idx + 1) % diagTabs.length;
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') nextIdx = (idx - 1 + diagTabs.length) % diagTabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = diagTabs.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        const nextId = diagTabs[nextIdx]?.dataset.diagTab;
+        if (nextId) setDiagCase(nextId, true);
+      }
+    });
+  });
+
+  const scrollToWalkaround = (svc: string) => {
+    if (!svc) return;
+    window.dispatchEvent(new CustomEvent('gw:select-service', { detail: { service: svc } }));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('walkaround')?.scrollIntoView({
+      behavior: reduced ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
+
   document.querySelectorAll<HTMLButtonElement>('[data-gw-quote-service]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const svc = btn.dataset.gwQuoteService || '';
-      window.dispatchEvent(new CustomEvent('gw:select-service', { detail: { service: svc } }));
-      document.getElementById('walkaround')?.scrollIntoView({
-        behavior: prefersReducedMotion ? 'auto' : 'smooth',
-        block: 'start',
-      });
+      scrollToWalkaround(btn.dataset.gwQuoteService || '');
     });
+  });
+
+  diagQuoteBtn?.addEventListener('click', () => {
+    scrollToWalkaround(diagQuoteBtn.dataset.diagQuoteService || '');
   });
 </script>

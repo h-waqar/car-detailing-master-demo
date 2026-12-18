@@ -2,21 +2,21 @@
 import { clientConfig as c } from '../data/client';
 ---
 
-<header data-gw-header class="sticky top-0 z-50 border-b border-steel-rule bg-slate-bay/95 backdrop-blur-sm">
+<header data-gw-header class="sticky top-0 z-50 border-b border-[#242931] bg-[#101215]/96 backdrop-blur-md">
   <!-- Top Workshop Utility Micro-Bar (Desktop >= 768px) -->
-  <div class="hidden border-b border-steel-rule/80 bg-[#101215] md:block">
-    <div class="mx-auto flex min-h-[32px] max-w-7xl items-center justify-between gap-4 px-4 font-mono text-[11px] text-muted sm:px-6 lg:px-8">
+  <div class="hidden border-b border-[#242931] bg-[#101215] md:block">
+    <div class="mx-auto flex min-h-[34px] max-w-7xl items-center justify-between gap-4 px-4 font-mono text-xs text-muted sm:px-6 lg:px-8">
       <div class="flex min-w-0 items-center gap-3">
         <a
           href={c.googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex min-h-[32px] min-w-0 items-center py-1 transition-colors hover:text-ink focus-visible:outline-offset-[-2px]"
+          class="inline-flex min-h-[34px] min-w-0 items-center py-1 transition-colors hover:text-ink focus-visible:outline-offset-[-2px]"
         >
           <span class="truncate">{c.address}</span>
           <span class="sr-only"> (opens in a new tab)</span>
         </a>
-        <span class="shrink-0 text-steel-rule" aria-hidden="true">|</span>
+        <span class="shrink-0 text-sep" aria-hidden="true">|</span>
         <span class="shrink-0">{c.hoursCompact}</span>
       </div>
       <div class="flex shrink-0 items-center gap-4">
@@ -24,7 +24,7 @@ import { clientConfig as c } from '../data/client';
           href={c.social.instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex min-h-[32px] items-center gap-1 py-1 transition-colors hover:text-ink focus-visible:outline-offset-[-2px]"
+          class="inline-flex min-h-[34px] items-center gap-1 py-1 transition-colors hover:text-ink focus-visible:outline-offset-[-2px]"
         >
           <span aria-hidden="true">IG</span><span class="sr-only">Instagram</span> {c.social.handle}
           <span class="sr-only"> (opens in a new tab)</span>
@@ -33,7 +33,7 @@ import { clientConfig as c } from '../data/client';
           href={c.social.tiktokUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex min-h-[32px] items-center py-1 transition-colors hover:text-ink focus-visible:outline-offset-[-2px]"
+          class="inline-flex min-h-[34px] items-center py-1 transition-colors hover:text-ink focus-visible:outline-offset-[-2px]"
         >
           TikTok
           <span class="sr-only"> (opens in a new tab)</span>
@@ -59,7 +59,7 @@ import { clientConfig as c } from '../data/client';
         <span class="font-display text-base font-extrabold tracking-[-0.02em] text-ink sm:text-lg">
           {c.businessName}
         </span>
-        <span class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+        <span class="mt-0.5 font-mono text-xs tracking-[0.06em] text-muted">
           Carrollton, TX
         </span>
       </span>
@@ -82,9 +82,9 @@ import { clientConfig as c } from '../data/client';
       <div class="hidden items-center gap-4 md:flex">
         <a
           href={c.phoneHref}
-          class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-medium text-ink tabular-nums transition-colors hover:text-guards-text"
+          class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-medium text-ink whitespace-nowrap tabular-nums transition-colors hover:text-guards-text"
         >
-          <svg class="h-3.5 w-3.5 text-guards-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="h-3.5 w-3.5 shrink-0 text-guards-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
           </svg>
           <span>{c.phoneDisplay}</span>
@@ -133,48 +133,73 @@ import { clientConfig as c } from '../data/client';
         </a>
       ))}
     </nav>
-    <div class="mt-4 flex flex-col gap-3 border-t border-steel-rule pt-4 md:hidden">
-      <p class="font-mono text-[11px] text-muted">
-        {c.address} · {c.hoursCompact}
-      </p>
-      <div class="flex flex-wrap items-center gap-5 text-sm font-medium text-ink">
+
+    <div class="mt-4 flex flex-col gap-3 border-t border-steel-rule pt-4">
+      <a
+        href={c.phoneHref}
+        data-gw-mobile-link
+        class="flex min-h-[44px] items-center justify-between gap-3 rounded-[2px] border border-control-edge bg-slate-bay px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink"
+      >
+        <span class="inline-flex items-center gap-2">
+          <svg class="h-4 w-4 shrink-0 text-guards-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
+          <span>Call / Text</span>
+        </span>
+        <span class="font-mono text-xs font-medium whitespace-nowrap tabular-nums text-ink">{c.phoneDisplay}</span>
+      </a>
+
+      <div class="flex flex-col gap-3 md:hidden">
+        <p class="font-mono text-xs leading-relaxed text-muted">
+          {c.address} <span class="text-sep" aria-hidden="true">·</span> {c.hoursCompact}
+        </p>
+        <div class="flex flex-wrap items-center gap-5 text-sm font-medium text-ink">
+          <a
+            href={c.social.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-gw-mobile-link
+            class="inline-flex min-h-[44px] items-center underline decoration-control-edge underline-offset-4 hover:decoration-ink"
+          >
+            Instagram {c.social.handle}
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          <a
+            href={c.social.tiktokUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-gw-mobile-link
+            class="inline-flex min-h-[44px] items-center underline decoration-control-edge underline-offset-4 hover:decoration-ink"
+          >
+            TikTok
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
         <a
-          href={c.social.instagramUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+          href="#walkaround"
           data-gw-mobile-link
-          class="inline-flex min-h-[44px] items-center underline decoration-control-edge underline-offset-4 hover:decoration-ink"
+          class="inline-flex min-h-[44px] w-full items-center justify-center rounded-[2px] bg-guards px-4 py-3 text-sm font-semibold text-white hover:bg-guards-hover"
         >
-          Instagram {c.social.handle}
-          <span class="sr-only"> (opens in a new tab)</span>
-        </a>
-        <a
-          href={c.social.tiktokUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-gw-mobile-link
-          class="inline-flex min-h-[44px] items-center underline decoration-control-edge underline-offset-4 hover:decoration-ink"
-        >
-          TikTok
-          <span class="sr-only"> (opens in a new tab)</span>
+          Book Free Paint Walkaround
         </a>
       </div>
-      <a
-        href="#walkaround"
-        data-gw-mobile-link
-        class="inline-flex min-h-[44px] w-full items-center justify-center rounded-[2px] bg-guards px-4 py-3 text-sm font-semibold text-white hover:bg-guards-hover"
-      >
-        Book Free Paint Walkaround
-      </a>
     </div>
   </div>
 </header>
 
-<!-- Mobile Sticky Bottom Quick-Actions Landmark (Inert & aria-hidden when #walkaround or footer enters view) -->
+<!-- Click-to-Close Dimmed Backdrop Scrim for Mobile/Tablet Drawer -->
+<div
+  data-gw-drawer-backdrop
+  aria-hidden="true"
+  class="fixed inset-0 z-40 hidden bg-black/70 lg:hidden"
+></div>
+
+<!-- Mobile Sticky Bottom Quick-Actions Landmark (Hidden at y=0 until Hero CTAs scroll out, and when #walkaround, footer, or menu is open) -->
 <nav
   aria-label="Quick actions"
+  aria-hidden="true"
   data-gw-sticky-bar
-  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-control-edge bg-slate-bay/95 backdrop-blur-sm transition-transform duration-200 motion-reduce:transition-none md:hidden"
+  class="pointer-events-none invisible fixed inset-x-0 bottom-0 z-40 grid translate-y-full grid-cols-2 border-t border-control-edge bg-[#101215]/96 backdrop-blur-md transition-transform duration-200 motion-reduce:transition-none md:hidden"
   style="padding-bottom: env(safe-area-inset-bottom, 0px);"
 >
   <a
@@ -199,43 +224,71 @@ import { clientConfig as c } from '../data/client';
   const header = document.querySelector<HTMLElement>('[data-gw-header]');
   const toggleBtn = document.querySelector<HTMLButtonElement>('[data-gw-menu-toggle]');
   const drawer = document.querySelector<HTMLElement>('[data-gw-mobile-drawer]');
+  const backdrop = document.querySelector<HTMLElement>('[data-gw-drawer-backdrop]');
   const openIcon = toggleBtn?.querySelector<SVGElement>('[data-icon-open]');
   const closeIcon = toggleBtn?.querySelector<SVGElement>('[data-icon-close]');
   const stickyBar = document.querySelector<HTMLElement & { inert: boolean }>('[data-gw-sticky-bar]');
 
+  let menuOpen = false;
+  let heroCtasVisible = true;
+  const bottomVisible = new Set<Element>();
+
+  const syncStickyBar = () => {
+    if (!stickyBar) return;
+    const shouldHide = heroCtasVisible || bottomVisible.size > 0 || menuOpen;
+    if (shouldHide && stickyBar.contains(document.activeElement)) {
+      (document.activeElement as HTMLElement).blur();
+    }
+    stickyBar.classList.toggle('translate-y-full', shouldHide);
+    stickyBar.classList.toggle('pointer-events-none', shouldHide);
+    stickyBar.classList.toggle('invisible', shouldHide);
+    stickyBar.setAttribute('aria-hidden', String(shouldHide));
+    stickyBar.inert = shouldHide;
+  };
+
+  if (stickyBar) {
+    stickyBar.inert = true;
+  }
+
   const setOpen = (isOpen: boolean) => {
     if (!toggleBtn || !drawer) return;
+    menuOpen = isOpen;
     toggleBtn.setAttribute('aria-expanded', String(isOpen));
     toggleBtn.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
     drawer.classList.toggle('hidden', !isOpen);
+    backdrop?.classList.toggle('hidden', !isOpen);
+    document.body.classList.toggle('overflow-hidden', isOpen);
     openIcon?.classList.toggle('hidden', isOpen);
     closeIcon?.classList.toggle('hidden', !isOpen);
+    syncStickyBar();
   };
 
   toggleBtn?.addEventListener('click', () => {
     setOpen(toggleBtn.getAttribute('aria-expanded') !== 'true');
   });
 
+  backdrop?.addEventListener('click', () => setOpen(false));
+
   document.querySelectorAll<HTMLAnchorElement>('[data-gw-mobile-link]').forEach((link) => {
     link.addEventListener('click', () => setOpen(false));
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && toggleBtn?.getAttribute('aria-expanded') === 'true') {
+    if (e.key === 'Escape' && menuOpen) {
       setOpen(false);
-      toggleBtn.focus();
+      toggleBtn?.focus();
     }
   });
 
   document.addEventListener('click', (e) => {
-    if (toggleBtn?.getAttribute('aria-expanded') === 'true' && header && !header.contains(e.target as Node)) {
+    if (menuOpen && header && !header.contains(e.target as Node) && e.target !== backdrop) {
       setOpen(false);
     }
   });
 
   header?.addEventListener('focusout', (e) => {
     const next = e.relatedTarget as Node | null;
-    if (toggleBtn?.getAttribute('aria-expanded') === 'true' && next && !header.contains(next)) {
+    if (menuOpen && next && !header.contains(next)) {
       setOpen(false);
     }
   });
@@ -244,33 +297,42 @@ import { clientConfig as c } from '../data/client';
     if (e.matches) setOpen(false);
   });
 
+  const heroCtasEl = document.querySelector<HTMLElement>('[data-gw-hero-ctas]');
   const walkaroundEl = document.getElementById('walkaround');
   const footerEl = document.querySelector('footer');
   const hideTargets = [walkaroundEl, footerEl].filter((el): el is HTMLElement => Boolean(el));
 
-  if (stickyBar && hideTargets.length > 0 && 'IntersectionObserver' in window) {
-    const visibleTargets = new Set<Element>();
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            visibleTargets.add(entry.target);
-          } else {
-            visibleTargets.delete(entry.target);
-          }
-        });
-        const shouldHide = visibleTargets.size > 0;
-        if (shouldHide && stickyBar.contains(document.activeElement)) {
-          (document.activeElement as HTMLElement).blur();
-        }
-        stickyBar.classList.toggle('translate-y-full', shouldHide);
-        stickyBar.classList.toggle('pointer-events-none', shouldHide);
-        stickyBar.classList.toggle('invisible', shouldHide);
-        stickyBar.setAttribute('aria-hidden', String(shouldHide));
-        stickyBar.inert = shouldHide;
-      },
-      { threshold: 0.05 }
-    );
-    hideTargets.forEach((el) => obs.observe(el));
+  if (stickyBar && 'IntersectionObserver' in window) {
+    if (heroCtasEl) {
+      const heroObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            heroCtasVisible = entry.isIntersecting;
+          });
+          syncStickyBar();
+        },
+        { threshold: 0.05 }
+      );
+      heroObs.observe(heroCtasEl);
+    } else {
+      heroCtasVisible = false;
+    }
+
+    if (hideTargets.length > 0) {
+      const bottomObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              bottomVisible.add(entry.target);
+            } else {
+              bottomVisible.delete(entry.target);
+            }
+          });
+          syncStickyBar();
+        },
+        { threshold: 0.05 }
+      );
+      hideTargets.forEach((el) => bottomObs.observe(el));
+    }
   }
 </script>

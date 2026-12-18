@@ -6,54 +6,55 @@ import { clientConfig as c } from '../data/client';
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <!-- Header -->
     <div class="max-w-2xl">
-      <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#0F766E]">
+      <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#0F766E]">
         {c.pricingSection.label}
       </p>
       <h2
         id="pricing-heading"
-        class="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#0E1A18] sm:text-4xl"
+        class="mt-2 text-balance font-display text-3xl font-bold tracking-[-0.03em] text-[#0E1A18] sm:text-4xl"
       >
         {c.pricingSection.heading}
       </h2>
-      <p class="mt-3 max-w-[65ch] text-base leading-relaxed text-[#4D605C]">
+      <p class="mt-3 max-w-[65ch] text-pretty text-base leading-relaxed text-[#4D605C]">
         {c.pricingSection.subheading}
       </p>
     </div>
 
-    <!-- 4-Segment Vehicle Class Selector -->
+    <!-- 4-Segment Vehicle Size Selector -->
     <div
       role="group"
-      aria-label="Vehicle footprint pricing selector"
-      class="mt-7 grid grid-cols-2 gap-1.5 rounded-[6px] border border-[#738882] bg-white p-1.5 md:grid-cols-4"
+      aria-label="Vehicle size pricing selector"
+      class="mt-7 grid grid-cols-2 gap-1.5 rounded-[6px] border border-[#738882] bg-white p-1.5 md:grid-cols-4 md:gap-0 md:divide-x md:divide-[#D7E0DD]"
     >
       {c.vehicleClasses.map((vc, idx) => (
-        <button
-          type="button"
-          data-class-btn={vc.id}
-          data-class-label={vc.label}
-          data-class-examples-text={vc.examples}
-          aria-pressed={idx === 0 ? 'true' : 'false'}
-          class:list={[
-            'min-h-[44px] cursor-pointer rounded-[4px] border px-3 py-2.5 text-left transition-colors sm:px-4',
-            idx === 0
-              ? 'border-[#0F766E] bg-[#0F766E] text-white'
-              : 'border-transparent bg-transparent text-[#0E1A18] hover:bg-[#F2F5F4]',
-          ]}
-        >
-          <span class="block font-display text-[13px] font-semibold leading-tight sm:text-sm">
-            <span class="sm:hidden">{vc.shortLabel}</span>
-            <span class="hidden sm:inline">{vc.label}</span>
-          </span>
-          <span
-            data-class-sub
+        <div class="md:px-1.5 md:first:pl-0 md:last:pr-0">
+          <button
+            type="button"
+            data-class-btn={vc.id}
+            data-class-label={vc.label}
+            data-class-examples-text={vc.examples}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
             class:list={[
-              'mt-0.5 hidden truncate text-[11px] lg:block',
-              idx === 0 ? 'text-[#E6F4F1]' : 'text-[#4D605C]',
+              'min-h-[44px] w-full cursor-pointer rounded-[4px] border px-3 py-2.5 text-left transition-colors sm:px-4',
+              idx === 0
+                ? 'border-[#0F766E] bg-[#0F766E] text-white'
+                : 'border-[#D7E0DD] bg-transparent text-[#0E1A18] hover:bg-[#F2F5F4] md:border-transparent',
             ]}
           >
-            {vc.examples}
-          </span>
-        </button>
+            <span class="block font-display text-[13px] font-semibold leading-tight sm:text-sm">
+              {vc.label}
+            </span>
+            <span
+              data-class-sub
+              class:list={[
+                'mt-0.5 hidden truncate text-xs lg:block',
+                idx === 0 ? 'text-[#E6F4F1]' : 'text-[#4D605C]',
+              ]}
+            >
+              {vc.examples}
+            </span>
+          </button>
+        </div>
       ))}
     </div>
 
@@ -63,10 +64,79 @@ import { clientConfig as c } from '../data/client';
       <span data-class-examples class="font-medium text-[#0E1A18]">{c.vehicleClasses[0].examples}</span>
     </p>
 
-    <!-- 3-Row Tabular Pricing Ledger -->
-    <div class="mt-5 overflow-hidden rounded-[6px] border border-[#D7E0DD] bg-white lg:mt-6">
+    <!-- Interactive Condition Add-Ons Bar (Directly Above Pricing Tiers for Immediate Live Feedback) -->
+    <div class="mt-4 rounded-[6px] border border-[#B8C7C2] bg-white p-4 sm:p-5">
+      <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h3 id="condition-modifiers-heading" class="font-display text-base font-bold text-[#0E1A18]">
+            {c.pricingSection.modifierHeading}
+          </h3>
+          <p class="mt-0.5 max-w-[65ch] text-pretty text-sm text-[#4D605C]">
+            {c.pricingSection.modifierSubheading}
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span
+            data-modifier-summary
+            class="rounded-[4px] border border-[#B8C7C2] bg-[#F2F5F4] px-3 py-2 font-mono text-xs font-medium text-[#0E1A18] tabular-nums"
+          >
+            Add-ons: $0 selected
+          </span>
+          <button
+            type="button"
+            data-clear-modifiers
+            class="hidden min-h-[44px] cursor-pointer items-center rounded-[4px] px-3 font-sans text-xs font-semibold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
       <div
-        class="hidden grid-cols-12 border-b border-[#D7E0DD] bg-[#F2F5F4]/80 px-6 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#4D605C] lg:grid"
+        role="group"
+        aria-labelledby="condition-modifiers-heading"
+        class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {c.conditionModifiers.map((mod) => (
+          <button
+            type="button"
+            data-modifier-btn={mod.id}
+            data-modifier-label={mod.label}
+            data-min-add={String(mod.minAdd)}
+            data-max-add={String(mod.maxAdd)}
+            aria-pressed="false"
+            class="group flex min-h-[44px] cursor-pointer flex-col items-start rounded-[4px] border border-[#738882] bg-[#F2F5F4]/60 px-3 py-2.5 text-left transition-colors hover:border-[#0F766E]"
+          >
+            <div class="flex w-full items-start justify-between gap-2">
+              <span class="font-display text-sm font-semibold leading-snug text-[#0E1A18]">
+                {mod.label}
+              </span>
+              <span
+                data-mod-check
+                class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border border-[#738882] bg-white text-white"
+                aria-hidden="true"
+              >
+                <svg class="hidden h-3 w-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M4.5 10.5 8 14l7.5-8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </div>
+            <p class="mt-1 text-xs leading-snug text-[#4D605C]">
+              {mod.note}
+            </p>
+            <span class="mt-2 font-mono text-[13px] font-medium text-[#0F766E] tabular-nums">
+              {mod.minAdd === mod.maxAdd ? `+$${mod.minAdd}` : `+$${mod.minAdd}–$${mod.maxAdd}`}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- 3-Row Tabular Pricing Ledger -->
+    <div class="mt-5 overflow-hidden rounded-[6px] border border-[#B8C7C2] bg-white lg:mt-6">
+      <div
+        class="hidden grid-cols-12 border-b border-[#D7E0DD] bg-[#F2F5F4]/80 px-6 py-3 font-mono text-xs font-medium uppercase tracking-[0.1em] text-[#4D605C] lg:grid"
         aria-hidden="true"
       >
         <div class="col-span-2">Tier &amp; Bay Time</div>
@@ -90,7 +160,7 @@ import { clientConfig as c } from '../data/client';
                 <span class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-[#4D605C]">
                   {pkg.code}
                 </span>
-                <span class="inline-flex items-center rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4] px-2 py-0.5 font-mono text-[11px] text-[#0E1A18] tabular-nums">
+                <span class="inline-flex items-center rounded-[4px] border border-[#B8C7C2] bg-[#F2F5F4] px-2 py-0.5 font-mono text-xs text-[#0E1A18] tabular-nums">
                   {pkg.turnaround}
                 </span>
               </div>
@@ -102,13 +172,13 @@ import { clientConfig as c } from '../data/client';
                     {pkg.name}
                   </h3>
                   {pkg.recommended && pkg.recommendedLabel && (
-                    <span class="rounded-[4px] border border-[#0F766E]/30 bg-[#E6F4F1] px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#0F766E]">
+                    <span class="rounded-[4px] border border-[#0F766E]/30 bg-[#E6F4F1] px-2 py-0.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#0F766E]">
                       {pkg.recommendedLabel}
                     </span>
                   )}
                 </div>
 
-                <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-[#4D605C] sm:text-[15px]">
+                <p class="mt-2 max-w-[65ch] text-pretty text-sm leading-relaxed text-[#4D605C] sm:text-[15px]">
                   {pkg.summary}
                 </p>
 
@@ -124,7 +194,7 @@ import { clientConfig as c } from '../data/client';
                 </ul>
               </div>
 
-              <!-- Live Price + Modifiers Readout + Action -->
+              <!-- Live Price + Add-Ons Readout + Action -->
               <div class="flex flex-col gap-4 border-t border-[#D7E0DD] pt-4 sm:flex-row sm:items-center sm:justify-between lg:col-span-4 lg:flex-col lg:items-end lg:justify-start lg:border-t-0 lg:pt-0 lg:text-right">
                 <div>
                   <p
@@ -141,7 +211,7 @@ import { clientConfig as c } from '../data/client';
                   <p
                     data-pkg-sub={pkg.id}
                     data-custom-note={pkg.customNote || 'Quoted after walkaround'}
-                    class="mt-1 font-mono text-[11px] text-[#4D605C]"
+                    class="mt-1 font-mono text-[13px] text-[#4D605C]"
                   >
                     {initialPrice === null ? pkg.customNote : 'Coupe / Sedan · Base Rate'}
                   </p>
@@ -168,80 +238,11 @@ import { clientConfig as c } from '../data/client';
       </div>
     </div>
 
-    <!-- Interactive Cabin & Exterior Condition Modifier Bar -->
-    <div class="mt-6 rounded-[6px] border border-[#D7E0DD] bg-white p-5 sm:p-6">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h3 id="condition-modifiers-heading" class="font-display text-base font-bold text-[#0E1A18]">
-            {c.pricingSection.modifierHeading}
-          </h3>
-          <p class="mt-1 max-w-[65ch] text-sm text-[#4D605C]">
-            {c.pricingSection.modifierSubheading}
-          </p>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <span
-            data-modifier-summary
-            class="rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4] px-3 py-2 font-mono text-xs font-medium text-[#0E1A18] tabular-nums"
-          >
-            Add-ons: $0 selected
-          </span>
-          <button
-            type="button"
-            data-clear-modifiers
-            class="hidden min-h-[44px] cursor-pointer items-center rounded-[4px] px-3 font-sans text-xs font-semibold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
-          >
-            Reset
-          </button>
-        </div>
-      </div>
-
-      <div
-        role="group"
-        aria-labelledby="condition-modifiers-heading"
-        class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
-      >
-        {c.conditionModifiers.map((mod) => (
-          <button
-            type="button"
-            data-modifier-btn={mod.id}
-            data-modifier-label={mod.label}
-            data-min-add={String(mod.minAdd)}
-            data-max-add={String(mod.maxAdd)}
-            aria-pressed="false"
-            class="group flex min-h-[44px] cursor-pointer flex-col items-start rounded-[4px] border border-[#738882] bg-[#F2F5F4]/60 p-3.5 text-left transition-colors hover:border-[#0F766E]"
-          >
-            <div class="flex w-full items-start justify-between gap-2">
-              <span class="font-display text-sm font-semibold text-[#0E1A18]">
-                {mod.label}
-              </span>
-              <span
-                data-mod-check
-                class="flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border border-[#738882] bg-white text-white"
-                aria-hidden="true"
-              >
-                <svg class="hidden h-3 w-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <path d="M4.5 10.5 8 14l7.5-8" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-            </div>
-            <p class="mt-1 text-xs leading-snug text-[#4D605C]">
-              {mod.note}
-            </p>
-            <span class="mt-2.5 font-mono text-[11px] font-medium text-[#0F766E] tabular-nums">
-              {mod.minAdd === mod.maxAdd ? `+$${mod.minAdd}` : `+$${mod.minAdd}–$${mod.maxAdd}`}
-            </span>
-          </button>
-        ))}
-      </div>
-    </div>
-
     <!-- Bottom Disclaimer & Live A11y Region -->
-    <div class="mt-4 flex flex-col justify-between gap-2 font-mono text-[11px] text-[#4D605C] sm:flex-row sm:items-center">
-      <p>{c.pricingSection.disclaimer}</p>
+    <div class="mt-4 flex flex-col justify-between gap-2 text-sm text-[#4D605C] sm:flex-row sm:items-center">
+      <p class="max-w-[65ch] text-pretty leading-relaxed">{c.pricingSection.disclaimer}</p>
       <p class="sr-only" aria-live="polite" data-pricing-live>
-        Showing baseline estimates for Coupe / Sedan with no add-ons selected.
+        Showing baseline estimates for Coupe / Sedan with no condition add-ons selected.
       </p>
     </div>
   </div>
@@ -258,7 +259,7 @@ import { clientConfig as c } from '../data/client';
   const clearModBtn = document.querySelector<HTMLButtonElement>('[data-clear-modifiers]');
   const liveRegion = document.querySelector<HTMLElement>('[data-pricing-live]');
 
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const classLabels: Record<ClassId, string> = {
     sedan: 'Coupe / Sedan',
     midsize: 'Midsize SUV',
@@ -288,7 +289,8 @@ import { clientConfig as c } from '../data/client';
       b.classList.toggle('border-[#0F766E]', isSelected);
       b.classList.toggle('bg-[#0F766E]', isSelected);
       b.classList.toggle('text-white', isSelected);
-      b.classList.toggle('border-transparent', !isSelected);
+      b.classList.toggle('border-[#D7E0DD]', !isSelected);
+      b.classList.toggle('md:border-transparent', !isSelected);
       b.classList.toggle('bg-transparent', !isSelected);
       b.classList.toggle('text-[#0E1A18]', !isSelected);
       b.classList.toggle('hover:bg-[#F2F5F4]', !isSelected);
@@ -317,7 +319,7 @@ import { clientConfig as c } from '../data/client';
     svg?.classList.toggle('hidden', !isActive);
   };
 
-  const renderPrices = (animate = false, emitSync = true) => {
+  const renderPrices = (animate = false, emitSync = true, userInteracted = false) => {
     // Always cancel any pending fade timer to prevent stale closure overwrites
     window.clearTimeout(fadeTimer);
     const { min: modMin, max: modMax } = getModifierTotals();
@@ -368,14 +370,14 @@ import { clientConfig as c } from '../data/client';
             if (subEl) subEl.textContent = `${classLabels[activeClass]} · Includes +$${modMin} add-on`;
           } else {
             node.textContent = `Est. $${base + modMin}–$${base + modMax}`;
-            if (subEl) subEl.textContent = `${classLabels[activeClass]} · Includes +$${modMin}–$${modMax} modifiers`;
+            if (subEl) subEl.textContent = `${classLabels[activeClass]} · Includes +$${modMin}–$${modMax} add-ons`;
           }
         }
         node.classList.remove('is-updating');
       });
     };
 
-    if (animate && !prefersReducedMotion) {
+    if (animate && !prefersReducedMotion()) {
       priceNodes.forEach((n) => n.classList.add('is-updating'));
       fadeTimer = window.setTimeout(applyUpdate, 100);
     } else {
@@ -383,7 +385,7 @@ import { clientConfig as c } from '../data/client';
     }
 
     if (liveRegion) {
-      liveRegion.textContent = `Showing estimates for ${classLabels[activeClass]} with ${selectedModifiers.size} condition modifiers.`;
+      liveRegion.textContent = `Showing estimates for ${classLabels[activeClass]} with ${selectedModifiers.size} condition add-ons.`;
     }
 
     if (emitSync) {
@@ -393,6 +395,7 @@ import { clientConfig as c } from '../data/client';
             source: 'ledger',
             vehicleClass: activeClass,
             modifiers: Array.from(selectedModifiers.keys()),
+            userInteracted,
           },
         })
       );
@@ -405,7 +408,7 @@ import { clientConfig as c } from '../data/client';
       if (next === activeClass) return;
       activeClass = next;
       setClassUI(next);
-      renderPrices(true, true);
+      renderPrices(true, true, true);
     });
   });
 
@@ -424,14 +427,14 @@ import { clientConfig as c } from '../data/client';
         });
         setModifierUI(btn, true);
       }
-      renderPrices(false, true);
+      renderPrices(false, true, true);
     });
   });
 
   clearModBtn?.addEventListener('click', () => {
     selectedModifiers.clear();
     modButtons.forEach((btn) => setModifierUI(btn, false));
-    renderPrices(false, true);
+    renderPrices(false, true, true);
   });
 
   // Bidirectional sync: update PricingLedger whenever EstimateWizard changes class or modifiers
@@ -454,7 +457,7 @@ import { clientConfig as c } from '../data/client';
       }
       setModifierUI(btn, active);
     });
-    renderPrices(false, false);
+    renderPrices(false, false, false);
   });
 
   // Select Package -> syncs class, package, and active modifiers directly into Step 2 of EstimateWizard
@@ -475,7 +478,7 @@ import { clientConfig as c } from '../data/client';
       );
 
       document.getElementById('estimate')?.scrollIntoView({
-        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
         block: 'start',
       });
     });

@@ -52,6 +52,7 @@ export interface DisciplineSpec {
   intro: string;
   calloutTitle: string;
   calloutBody: string;
+  promiseBar: string;
   imageSrc: string;
   imageAlt: string;
   imageCaption: string;
@@ -118,6 +119,7 @@ export interface ClientConfig {
   googleRating: string;
   reviewCount: number;
   reviewCountDisplay: string;
+  leadApiUrl: string;
   demoMode: boolean;
   web3formsKey: string;
   navLinks: NavItem[];
@@ -193,6 +195,13 @@ export interface ClientConfig {
       note: string;
     };
     dropOffWindows: string[];
+    dropOffOptionsByTier: Record<
+      string,
+      {
+        windows: string[];
+        helper: string;
+      }
+    >;
     namePlaceholder: string;
     contactPlaceholder: string;
     vehiclePlaceholder: string;
@@ -223,9 +232,9 @@ export const clientConfig: ClientConfig = {
   googleReviewsUrl:
     'https://www.google.com/maps/search/?api=1&query=Detail+Doctor+1705+P+Ave+Plano+TX+75074',
   serviceAreas: ['Plano', 'Allen', 'Richardson', 'Murphy', 'Frisco', 'North Dallas'],
-  hoursDisplay: 'Mon–Sat: 8:00 AM – 6:00 PM (By Appointment) | Sun: Closed',
-  hoursShort: 'Mon–Sat · 8:00 AM – 6:00 PM',
-  hoursCompact: 'Mon–Sat: 8:00 AM – 6:00 PM',
+  hoursDisplay: 'Mon–Sat: 8:00\u00A0AM\u00A0–\u00A06:00\u00A0PM (By Appointment) | Sun: Closed',
+  hoursShort: 'Mon–Sat · 8:00\u00A0AM\u00A0–\u00A06:00\u00A0PM',
+  hoursCompact: 'Mon–Sat: 8:00\u00A0AM\u00A0–\u00A06:00\u00A0PM',
   hoursNote: 'By appointment · Sun Closed',
   openingHoursSchema: ['Mo-Sa 08:00-18:00'],
   phoneDisplay: '(469) 342-4675',
@@ -236,6 +245,7 @@ export const clientConfig: ClientConfig = {
   googleRating: '5.0',
   reviewCount: 20,
   reviewCountDisplay: '20+',
+  leadApiUrl: import.meta.env.PUBLIC_LEAD_API_URL ?? '',
   demoMode: true,
   web3formsKey: 'DEMO_MODE',
   navLinks: [
@@ -246,7 +256,7 @@ export const clientConfig: ClientConfig = {
   ],
   hero: {
     statusLabel: 'By Appointment · 1705 P Ave, Plano',
-    ratingLine: '5.0★ Google Rating · Downtown Plano Bay',
+    ratingLine: '5.0★ · 20+ Google Reviews · Downtown Plano Bay',
     headline: 'Deep Cabin Restoration & Swirl-Free Paint in Downtown Plano',
     subheadline:
       'Dry-vapor steam cleaning, non-greasy leather care, and safe machine polishing for Plano daily drivers and family SUVs.',
@@ -273,7 +283,8 @@ export const clientConfig: ClientConfig = {
     ],
     primaryCtaLabel: 'Build Your Estimate',
     secondaryCtaLabel: 'Call / Text',
-    studioMetaLine: '1705 P Ave, Downtown Plano · Mon–Sat 8 AM – 6 PM · Indoor bay, by appointment',
+    studioMetaLine:
+      '1705 P Ave, Downtown Plano · Mon–Sat 8:00\u00A0AM\u00A0–\u00A06:00\u00A0PM · Indoor bay, by appointment',
     cabinImageSrc: '/images/hero-cabin.webp',
     cabinImageAlt:
       'Spotless perforated leather luxury SUV cockpit with clean stitching, dust-free vents, and dry factory finish inside Detail Doctor in Downtown Plano',
@@ -284,28 +295,28 @@ export const clientConfig: ClientConfig = {
     exteriorCaption: 'PAINT · POLISH & CERAMIC',
   },
   featuredQuote: {
-    text: 'Dropped off on P Ave before work and picked up on time. Spotless, neutral cabin with zero greasy shine.',
+    text: 'Dropped off on P Ave before work and picked up on time at 4:30. Opened the door to a clean, neutral cabin with no heavy pine spray or slick steering wheel.',
     author: 'Priya N.',
     city: 'Plano, TX',
-    vehicle: 'Porsche Macan S',
+    vehicle: '2022 Porsche Macan S',
     linkLabel: 'More Plano feedback',
   },
   pricingSection: {
     label: 'Transparent Menu',
-    heading: 'Vehicle-Class Pricing & Condition Estimator',
+    heading: 'Vehicle Size Pricing & Condition Estimator',
     subheading:
       'Choose your vehicle size and toggle real-world wear for a realistic Plano baseline before booking.',
-    modifierHeading: 'Condition & Add-On Modifiers',
+    modifierHeading: 'Condition Add-Ons',
     modifierSubheading:
-      'Toggle what applies so your estimate reflects true bay time.',
+      'Toggle what applies so package totals below reflect true bay time.',
     disclaimer:
       'Confirmed during your 15-minute drop-off walkaround at 1705 P Ave. No surprise charges at pickup.',
   },
   vehicleClasses: [
     { id: 'sedan', label: 'Coupe / Sedan', shortLabel: 'Coupe / Sedan', examples: 'Model 3, BMW 3 Series, Accord' },
     { id: 'midsize', label: 'Midsize SUV', shortLabel: 'Midsize SUV', examples: 'Macan, Lexus RX, Model Y' },
-    { id: 'fullsize', label: '3-Row SUV / Truck', shortLabel: '3-Row / Truck', examples: 'Lexus GX, Tahoe, F-150' },
-    { id: 'exotic', label: 'Exotic / Oversized', shortLabel: 'Exotic / XL', examples: '911 GT, Sprinter, Lifted' },
+    { id: 'fullsize', label: '3-Row SUV / Truck', shortLabel: '3-Row SUV / Truck', examples: 'Lexus GX, Tahoe, F-150' },
+    { id: 'exotic', label: 'Exotic / Oversized', shortLabel: 'Exotic / Oversized', examples: '911 GT, Sprinter, Lifted' },
   ],
   services: [
     {
@@ -412,7 +423,7 @@ export const clientConfig: ClientConfig = {
     heading: 'Two Specialties Under One Bright Plano Roof',
     subheading:
       'No greasy sprays or temporary paint fillers. See what happens inside our bay.',
-    promiseBar: 'Predictable 3–6 hr bay turnaround · Indoor cure · Walkaround handover',
+    promiseBar: '3–7 hr interior & full-detail turnaround · Indoor bay · Walkaround handover',
   },
   disciplines: [
     {
@@ -425,6 +436,7 @@ export const clientConfig: ClientConfig = {
       calloutTitle: 'No Silicone Dressing Policy',
       calloutBody:
         'Dashboards, door panels, and seats get water-based UV care that dries clean and natural.',
+      promiseBar: '3–7 hr interior & full-detail turnaround · Indoor bay · Walkaround handover',
       imageSrc: '/images/proof-steam-detail.webp',
       imageAlt:
         'Detail technician in teal nitrile gloves using a dry-vapor steam nozzle and soft boar-hair brush along luxury dashboard vents and leather stitching',
@@ -458,10 +470,11 @@ export const clientConfig: ClientConfig = {
       calloutTitle: 'Zero Glaze Fillers',
       calloutBody:
         'Every polished panel gets a clean solvent wipe, so removed swirls stay gone after washes.',
+      promiseBar: 'Same-day polish to 1–3 day indoor ceramic cure · Walkaround handover',
       imageSrc: '/images/discipline-paint-polish.webp',
       imageAlt:
         'Detail technician in dark-teal nitrile gloves operating a dual-action machine polisher on a deep midnight-blue luxury SUV fender inside a bright white detailing bay',
-      imageCaption: 'MACHINE POLISHING IN OUR PLANO BAY',
+      imageCaption: 'DUAL-ACTION MACHINE POLISHING & CERAMIC PREP',
       steps: [
         {
           title: 'Gentle Pre-Wash & Iron Removal',
@@ -486,8 +499,8 @@ export const clientConfig: ClientConfig = {
     label: 'Before & After',
     heading: 'Interior Recovery & Paint Clarity Side by Side',
     subheading:
-      'Toggle before and after on real cabin and paint jobs from our Downtown Plano bay.',
-    lightingNote: 'Photographed Inside Our Plano Bay',
+      'Toggle before and after to compare typical interior and paint restoration benchmarks.',
+    lightingNote: "Typical Plano cabin & paint standards — ask for your vehicle's photos at pickup",
   },
   results: [
     {
@@ -521,7 +534,7 @@ export const clientConfig: ClientConfig = {
   ],
   reviewsSection: {
     heading: 'Trusted by Drivers Across Plano, Frisco & Richardson',
-    badge: '5.0★ Google Rating · Plano Client Feedback',
+    badge: '5.0★ · 20+ Google Reviews',
   },
   reviews: [
     {
@@ -618,21 +631,63 @@ export const clientConfig: ClientConfig = {
       note: 'Tell us what bothers you most and we will advise the right tier in person.',
     },
     dropOffWindows: [
-      'Weekday Morning (8:00 – 11:00 AM)',
-      'Weekday Afternoon (1:00 – 4:00 PM)',
-      'Saturday Morning (8:00 AM – 12:00 PM)',
+      'Weekday Morning (8:00 – 10:30 AM)',
+      'Weekday Afternoon Drop-Off (1:00 – 4:00 PM · Next-Day Pickup)',
+      'Saturday Morning (8:00 – 10:00 AM)',
       'Flexible (Next Open Bay)',
     ],
-    namePlaceholder: 'Hannah Brooks',
+    dropOffOptionsByTier: {
+      'essential-maintenance': {
+        windows: [
+          'Weekday Morning (8:00 – 11:00 AM)',
+          'Weekday Midday (12:00 – 2:00 PM)',
+          'Saturday Morning (8:00 AM – 12:00 PM)',
+          'Flexible (Next Open Bay)',
+        ],
+        helper:
+          '3–4 hr bay window — morning, midday, and Saturday slots finish same day before our 6:00\u00A0PM close.',
+      },
+      'full-restoration': {
+        windows: [
+          'Weekday Morning (8:00 – 10:30 AM)',
+          'Weekday Afternoon Drop-Off (1:00 – 4:00 PM · Next-Day Pickup)',
+          'Saturday Morning (8:00 – 10:00 AM)',
+          'Flexible (Next Open Bay)',
+        ],
+        helper:
+          '5–7 hr bay window — morning drop-offs finish same day before 6:00\u00A0PM; afternoon drop-offs stay secure indoors for next-day pickup.',
+      },
+      'paint-correction-ceramic': {
+        windows: [
+          'Weekday Morning Drop-Off (8:00 – 11:00 AM · Multi-Day Bay Hold)',
+          'Weekday Afternoon Drop-Off (1:00 – 4:00 PM · Next-Morning Start)',
+          'Saturday Morning Drop-Off (8:00 AM – 12:00 PM)',
+          'Flexible (Next Open Bay)',
+        ],
+        helper:
+          'Multi-day indoor bay hold (1–3 days) — afternoon drop-offs stay secure indoors and begin polishing and curing the next morning.',
+      },
+      'not-sure': {
+        windows: [
+          'Weekday Morning Drop-Off (8:00 – 11:00 AM · Multi-Day Bay Hold)',
+          'Weekday Afternoon Drop-Off (1:00 – 4:00 PM · Next-Morning Start)',
+          'Saturday Morning Drop-Off (8:00 AM – 12:00 PM)',
+          'Flexible (Next Open Bay)',
+        ],
+        helper:
+          'Multi-day indoor bay hold available when needed — we confirm same-day or multi-day turnaround during your 15-minute walkaround.',
+      },
+    },
+    namePlaceholder: 'Your full name',
     contactPlaceholder: '(469) 555-0184 or email@domain.com',
     vehiclePlaceholder: 'e.g., 2023 Porsche Macan / 2022 Ford F-150',
     notesPlaceholder:
       'Share paint color, cabin wear (pet hair, spills, leather scuffs), or swirl concerns...',
     submitLabel: 'Request Downtown Plano Estimate',
-    submittingLabel: 'Confirming Estimate...',
-    successTitle: 'Downtown Plano Estimate Logged',
+    submittingLabel: 'Sending estimate request…',
+    successTitle: 'Downtown Plano Estimate Request Received',
     successBody:
-      'We have your vehicle class, selected scope, and preferred drop-off window. Expect a direct reply with confirmed pricing and bay availability, or call/text (469) 342-4675 Mon–Sat, 8:00 AM – 6:00 PM.',
+      'Expect a text or call within 2 business hours during Mon–Sat 8:00\u00A0AM\u00A0–\u00A06:00\u00A0PM with confirmed pricing and bay availability.',
   },
   seo: {
     title: 'Detail Doctor | Auto Detailing & Paint Restoration in Plano, TX',

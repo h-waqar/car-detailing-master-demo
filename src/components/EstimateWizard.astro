@@ -19,16 +19,25 @@ const allPackages = [
   },
 ];
 
+const defaultTierId = 'full-restoration';
+const initialDropOff = w.dropOffOptionsByTier[defaultTierId] ?? {
+  windows: w.dropOffWindows,
+  helper: '',
+};
+
 const wizardDataJson = JSON.stringify({
+  businessName: c.businessName,
   classes: c.vehicleClasses,
   packages: allPackages,
   modifiers: c.conditionModifiers,
-  defaultWindow: w.dropOffWindows[0],
+  dropOffOptionsByTier: w.dropOffOptionsByTier,
+  defaultWindow: initialDropOff.windows[0] ?? w.dropOffWindows[0],
   phoneDisplay: c.phoneDisplay,
+  phoneHref: c.phoneHref,
 }).replace(/</g, '\\u003c');
 
 const inputCls =
-  'w-full rounded-[4px] border border-[#738882] bg-[#F2F5F4]/60 px-3.5 py-3 text-base text-[#0E1A18] placeholder:text-[#4D605C] transition-colors hover:border-[#0E1A18] focus:border-[#0F766E] focus:bg-white focus:outline-2 focus:outline-transparent focus:ring-2 focus:ring-[#0F766E] aria-[invalid=true]:border-red-600 aria-[invalid=true]:focus:border-red-600 aria-[invalid=true]:focus:ring-red-600';
+  'scroll-mt-[120px] w-full rounded-[4px] border border-[#738882] bg-[#F2F5F4]/60 px-3.5 py-3 text-base text-[#0E1A18] placeholder:text-[#4D605C] transition-colors hover:border-[#0E1A18] focus:border-[#0F766E] focus:bg-white focus:outline-2 focus:outline-transparent focus:ring-2 focus:ring-[#0F766E] aria-[invalid=true]:border-red-600 aria-[invalid=true]:focus:border-red-600 aria-[invalid=true]:focus:ring-red-600';
 const labelCls =
   'mb-1.5 block font-display text-xs font-semibold uppercase tracking-[0.06em] text-[#4D605C]';
 ---
@@ -37,22 +46,25 @@ const labelCls =
   <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
     <!-- Section Intro -->
     <div class="text-center">
-      <p class="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#0F766E]">
+      <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#0F766E]">
         {w.label}
       </p>
       <h2
         id="estimate-heading"
-        class="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#0E1A18] sm:text-4xl"
+        class="mt-2 text-balance font-display text-3xl font-bold tracking-[-0.03em] text-[#0E1A18] sm:text-4xl"
       >
         {w.heading}
       </h2>
-      <p class="mx-auto mt-3 max-w-[65ch] text-base leading-relaxed text-[#4D605C]">
+      <p class="mx-auto mt-3 max-w-[65ch] text-pretty text-base leading-relaxed text-[#4D605C]">
         {w.subheading}
       </p>
     </div>
 
     <!-- Framed 3-Step Progressive Wizard Card -->
-    <div class="mt-8 overflow-hidden rounded-[6px] border border-[#D7E0DD] bg-white">
+    <div
+      data-wizard-card
+      class="mt-8 scroll-mt-24 overflow-hidden rounded-[6px] border border-[#B8C7C2] bg-white"
+    >
       <!-- Top Wizard Stepper & Live Estimate Bar (Hidden cleanly while Receipt is open) -->
       <div
         data-wizard-header
@@ -61,7 +73,7 @@ const labelCls =
         <div class="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
           <ol class="flex items-center gap-2 sm:gap-2.5" aria-label="Estimate wizard steps">
             {[
-              { num: 1, title: 'Class & Scope' },
+              { num: 1, title: 'Size & Scope' },
               { num: 2, title: 'Vehicle & Notes' },
               { num: 3, title: 'Schedule' },
             ].map((st) => (
@@ -90,12 +102,12 @@ const labelCls =
             data-mobile-step-title
             class="font-display text-xs font-semibold text-[#0E1A18] sm:hidden"
           >
-            Class &amp; Scope
+            Size &amp; Scope
           </span>
         </div>
 
         <div class="flex items-center justify-between gap-3 sm:justify-end">
-          <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#4D605C]">
+          <span class="font-mono text-xs uppercase tracking-[0.08em] text-[#4D605C]">
             Est. Ballpark
           </span>
           <span
@@ -111,36 +123,24 @@ const labelCls =
       <form
         id="dd-estimate-form"
         data-wizard-form
-        data-demo-mode={String(c.demoMode)}
+        data-lead-api-url={c.leadApiUrl}
         data-submit-label={w.submitLabel}
         data-submitting-label={w.submittingLabel}
         novalidate
         class="p-5 sm:p-8"
       >
-        <input type="hidden" name="access_key" value={c.web3formsKey} />
-        <input type="hidden" name="subject" value={`New 3-Step Estimate Request - ${c.businessName}`} />
         <input type="hidden" name="vehicle_class" value="Coupe / Sedan" data-wiz-class-input />
         <input type="hidden" name="service" value="Full Restoration Detail" data-wiz-pkg-input />
         <input type="hidden" name="modifiers" value="None" data-wiz-mods-input />
         <input type="hidden" name="estimated_range" value="Est. $240" data-wiz-est-input />
-        <input type="hidden" name="dropoff_window" value={w.dropOffWindows[0]} data-wiz-window-input />
+        <input type="hidden" name="dropoff_window" value={initialDropOff.windows[0]} data-wiz-window-input />
         <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-        <!-- Shared Multi-Step Inline Error Banner (Visible on Step 1, 2, or 3) -->
-        <div
-          id="wiz-error-banner"
-          data-wiz-error
-          role="alert"
-          class="mb-5 hidden rounded-[4px] border border-red-300 bg-red-50 p-3.5 text-sm text-red-900"
-        >
-          <p data-wiz-error-msg class="font-medium"></p>
-        </div>
-
-        <!-- STEP 1: Class, Package & Modifiers -->
+        <!-- STEP 1: Vehicle Size, Service Tier & Condition Add-Ons -->
         <div data-wizard-step="1" class="space-y-6">
           <div>
-            <p id="wiz-footprint-lbl" class={labelCls}>1. Vehicle Footprint</p>
-            <div role="group" aria-labelledby="wiz-footprint-lbl" class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <p id="wiz-size-lbl" class={labelCls}>1. Vehicle Size</p>
+            <div role="group" aria-labelledby="wiz-size-lbl" class="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {c.vehicleClasses.map((vc, idx) => (
                 <button
                   type="button"
@@ -153,8 +153,7 @@ const labelCls =
                       : 'border-[#738882] bg-white text-[#0E1A18] hover:border-[#0F766E]',
                   ]}
                 >
-                  <span class="sm:hidden">{vc.shortLabel}</span>
-                  <span class="hidden sm:inline">{vc.label}</span>
+                  {vc.label}
                 </button>
               ))}
             </div>
@@ -164,7 +163,7 @@ const labelCls =
             <p id="wiz-pkg-lbl" class={labelCls}>2. Service Tier (Or Let Us Recommend)</p>
             <div role="group" aria-labelledby="wiz-pkg-lbl" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {allPackages.map((pkg) => {
-                const isDefault = pkg.id === 'full-restoration';
+                const isDefault = pkg.id === defaultTierId;
                 return (
                   <button
                     type="button"
@@ -180,7 +179,7 @@ const labelCls =
                     <span class="font-display text-sm font-semibold text-[#0E1A18]">
                       {pkg.name}
                     </span>
-                    <span class="mt-1 font-mono text-[11px] text-[#4D605C]">
+                    <span class="mt-1 font-mono text-xs text-[#4D605C]">
                       {pkg.turnaround}
                     </span>
                   </button>
@@ -190,18 +189,29 @@ const labelCls =
           </div>
 
           <div>
-            <p id="wiz-mods-lbl" class={labelCls}>3. Cabin / Paint Condition Modifiers (Optional)</p>
-            <div role="group" aria-labelledby="wiz-mods-lbl" class="flex flex-wrap gap-2">
+            <p id="wiz-mods-lbl" class={labelCls}>3. Condition Add-Ons (Optional)</p>
+            <div role="group" aria-labelledby="wiz-mods-lbl" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {c.conditionModifiers.map((mod) => (
                 <button
                   type="button"
                   data-wiz-mod-btn={mod.id}
                   aria-pressed="false"
-                  class="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#738882] bg-[#F2F5F4]/60 px-3.5 py-2 text-xs font-medium text-[#0E1A18] transition-colors hover:border-[#0F766E]"
+                  class="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-[#738882] bg-[#F2F5F4]/60 px-3.5 py-2.5 text-left text-sm font-medium text-[#0E1A18] transition-colors hover:border-[#0F766E]"
                 >
-                  <span>+ {mod.label}</span>
-                  <span class="font-mono text-[11px] text-[#0F766E] tabular-nums">
-                    ({mod.minAdd === mod.maxAdd ? `+$${mod.minAdd}` : `+$${mod.minAdd}–$${mod.maxAdd}`})
+                  <span class="flex min-w-0 items-center gap-2.5">
+                    <span
+                      data-wiz-mod-check
+                      class="flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border border-[#738882] bg-white text-white"
+                      aria-hidden="true"
+                    >
+                      <svg class="hidden h-3 w-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M4.5 10.5 8 14l7.5-8" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                    <span class="leading-snug">{mod.label}</span>
+                  </span>
+                  <span class="shrink-0 font-mono text-[13px] font-medium text-[#0F766E] tabular-nums">
+                    {mod.minAdd === mod.maxAdd ? `+$${mod.minAdd}` : `+$${mod.minAdd}–$${mod.maxAdd}`}
                   </span>
                 </button>
               ))}
@@ -228,7 +238,7 @@ const labelCls =
             class="flex flex-col gap-3 rounded-[4px] border border-[#0F766E]/30 bg-[#E6F4F1]/45 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div class="min-w-0">
-              <p class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#0F766E]">
+              <p class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#0F766E]">
                 Selected Scope
               </p>
               <p data-recap-summary class="mt-0.5 text-sm font-medium text-[#0E1A18]">
@@ -240,7 +250,7 @@ const labelCls =
               data-step-prev="1"
               class="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[4px] border border-[#738882] bg-white px-3.5 text-xs font-semibold text-[#0E1A18] transition-colors hover:border-[#0F766E] hover:text-[#0F766E]"
             >
-              Edit Selection
+              Edit Scope
             </button>
           </div>
 
@@ -253,10 +263,19 @@ const labelCls =
               name="vehicle"
               type="text"
               required
+              autocomplete="off"
+              inputmode="text"
+              enterkeyhint="next"
               placeholder={w.vehiclePlaceholder}
               data-err="Please enter your vehicle year, make, and model."
               class={inputCls}
             />
+            <p
+              id="wiz-vehicle-error"
+              data-field-error="wiz-vehicle"
+              role="alert"
+              class="mt-1.5 hidden text-[13px] font-medium text-red-700"
+            ></p>
           </div>
 
           <div>
@@ -267,13 +286,14 @@ const labelCls =
               id="wiz-notes"
               name="notes"
               rows="3"
+              enterkeyhint="enter"
               placeholder={w.notesPlaceholder}
               class={inputCls}
             ></textarea>
           </div>
 
           <!-- Crisp 1-Line Photo Texting Note -->
-          <p class="rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4]/60 px-3.5 py-2.5 text-sm text-[#4D605C]">
+          <p class="max-w-[65ch] rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4]/60 px-3.5 py-2.5 text-pretty text-sm text-[#4D605C]">
             Have stain or swirl photos? Text them straight to{' '}
             <span class="font-mono font-medium text-[#0E1A18] tabular-nums">{c.phoneDisplay}</span>{' '}
             after submitting.
@@ -312,10 +332,18 @@ const labelCls =
                 type="text"
                 required
                 autocomplete="name"
+                inputmode="text"
+                enterkeyhint="next"
                 placeholder={w.namePlaceholder}
                 data-err="Please enter your full name."
                 class={inputCls}
               />
+              <p
+                id="wiz-name-error"
+                data-field-error="wiz-name"
+                role="alert"
+                class="mt-1.5 hidden text-[13px] font-medium text-red-700"
+              ></p>
             </div>
 
             <div>
@@ -327,21 +355,36 @@ const labelCls =
                 name="contact"
                 type="text"
                 required
+                autocomplete="tel"
+                inputmode="text"
+                enterkeyhint="send"
                 placeholder={w.contactPlaceholder}
                 data-err="Please enter a phone number or email address."
                 data-err-format="Please enter a valid 10-digit phone number (e.g., 469-555-0184) or email address."
                 class={inputCls}
               />
+              <p
+                id="wiz-contact-error"
+                data-field-error="wiz-contact"
+                role="alert"
+                class="mt-1.5 hidden text-[13px] font-medium text-red-700"
+              ></p>
             </div>
           </div>
 
           <div>
             <p id="wiz-window-lbl" class={labelCls}>Preferred Downtown Plano Drop-Off Window</p>
-            <div role="group" aria-labelledby="wiz-window-lbl" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {w.dropOffWindows.map((win, idx) => (
+            <div
+              role="group"
+              aria-labelledby="wiz-window-lbl"
+              data-window-group
+              class="grid grid-cols-1 gap-2 sm:grid-cols-2"
+            >
+              {initialDropOff.windows.map((win, idx) => (
                 <button
                   type="button"
                   data-window-btn={win}
+                  data-window-index={String(idx)}
                   aria-pressed={idx === 0 ? 'true' : 'false'}
                   class:list={[
                     'min-h-[44px] cursor-pointer rounded-[4px] border px-3.5 py-2.5 text-left text-sm transition-colors',
@@ -354,6 +397,32 @@ const labelCls =
                 </button>
               ))}
             </div>
+            <p
+              data-window-helper
+              class="mt-2.5 max-w-[65ch] text-pretty text-sm leading-relaxed text-[#4D605C]"
+            >
+              {initialDropOff.helper}
+            </p>
+          </div>
+
+          <!-- Accessible API Error & Retry Banner Right Above Submit -->
+          <div
+            id="wiz-api-error"
+            data-wiz-api-error
+            role="alert"
+            class="hidden rounded-[4px] border border-red-300 bg-red-50 p-4 text-sm text-red-900"
+          >
+            <p data-wiz-api-error-msg class="font-semibold"></p>
+            <p class="mt-1.5 text-pretty text-red-900/90">
+              Your details are still saved above — try submitting again, or call/text us directly at{' '}
+              <a
+                href={c.phoneHref}
+                class="inline-flex min-h-[44px] items-center font-mono font-semibold text-red-900 underline underline-offset-4 hover:text-red-700"
+              >
+                {c.phoneDisplay}
+              </a>
+              .
+            </p>
           </div>
 
           <div class="flex flex-col-reverse gap-3 border-t border-[#D7E0DD] pt-5 sm:flex-row sm:items-center sm:justify-between">
@@ -377,7 +446,7 @@ const labelCls =
         </div>
       </form>
 
-      <!-- Instant Itemized Estimate Receipt (DEMO_MODE) -->
+      <!-- Customer Confirmation Receipt -->
       <div
         data-wiz-success
         role="status"
@@ -385,49 +454,62 @@ const labelCls =
         tabindex="-1"
         class="hidden space-y-5 p-6 focus:outline-none sm:p-8"
       >
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center rounded-[4px] border border-[#0F766E]/25 bg-[#E6F4F1] px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#0F766E]">
-            Estimate Sheet Ready
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center rounded-[4px] border border-[#0F766E]/25 bg-[#E6F4F1] px-3 py-1 font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#0F766E]">
+            Estimate Request Confirmed
           </span>
-          {c.demoMode && (
-            <span class="inline-flex items-center rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4] px-2.5 py-1 font-mono text-[11px] text-[#4D605C]">
-              Concept Preview · Detail Doctor Plano
-            </span>
-          )}
+          <span
+            data-rec-ref-badge
+            class="inline-flex items-center rounded-[4px] border border-[#B8C7C2] bg-[#F2F5F4] px-3 py-1 font-mono text-xs font-medium text-[#0E1A18] tabular-nums"
+          >
+            Ref #DD-000000
+          </span>
         </div>
 
         <div>
           <h3 class="font-display text-2xl font-bold tracking-[-0.025em] text-[#0E1A18]">
             {w.successTitle}
           </h3>
-          <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-[#4D605C]">
+          <p data-rec-sla class="mt-2 max-w-[65ch] text-pretty text-sm leading-relaxed text-[#4D605C]">
             {w.successBody}
           </p>
         </div>
 
-        <dl class="divide-y divide-[#D7E0DD] rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4]/60 font-mono text-xs">
+        <dl class="divide-y divide-[#D7E0DD] rounded-[4px] border border-[#B8C7C2] bg-[#F2F5F4]/60 font-mono text-[13px]">
           <div class="flex items-center justify-between gap-4 px-4 py-3">
-            <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Vehicle</dt>
+            <dt class="text-xs uppercase tracking-[0.08em] text-[#4D605C]">Reference ID</dt>
+            <dd data-rec-ref class="text-right font-medium text-[#0E1A18] tabular-nums">-</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 px-4 py-3">
+            <dt class="text-xs uppercase tracking-[0.08em] text-[#4D605C]">Customer</dt>
+            <dd data-rec-name class="text-right font-medium text-[#0E1A18]">-</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 px-4 py-3">
+            <dt class="text-xs uppercase tracking-[0.08em] text-[#4D605C]">Contact</dt>
+            <dd data-rec-contact class="text-right font-medium text-[#0E1A18]">-</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 px-4 py-3">
+            <dt class="text-xs uppercase tracking-[0.08em] text-[#4D605C]">Vehicle</dt>
             <dd data-rec-vehicle class="text-right font-medium text-[#0E1A18]">-</dd>
           </div>
           <div class="flex items-center justify-between gap-4 px-4 py-3">
-            <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Footprint</dt>
+            <dt class="text-xs uppercase tracking-[0.08em] text-[#4D605C]">Vehicle Size</dt>
             <dd data-rec-class class="text-right font-medium text-[#0E1A18]">-</dd>
           </div>
           <div class="flex items-center justify-between gap-4 px-4 py-3">
-            <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Package</dt>
+            <dt class="text-xs uppercase tracking-[0.08em] text-[#4D605C]">Service Tier</dt>
             <dd data-rec-pkg class="text-right font-medium text-[#0F766E]">-</dd>
           </div>
           <div class="flex items-center justify-between gap-4 px-4 py-3">
-            <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Condition Modifiers</dt>
+            <dt class="text-xs uppercase tracking-[0.08em] text-[#4D605C]">Condition Add-Ons</dt>
             <dd data-rec-mods class="text-right font-medium text-[#0E1A18]">None</dd>
           </div>
           <div class="flex items-center justify-between gap-4 px-4 py-3">
-            <dt class="uppercase tracking-[0.08em] text-[#4D605C]">Preferred Window</dt>
+            <dt class="text-xs uppercase tracking-[0.08em] text-[#4D605C]">Preferred Drop-Off</dt>
             <dd data-rec-window class="text-right font-medium text-[#0E1A18]">-</dd>
           </div>
           <div class="flex items-center justify-between gap-4 bg-[#E6F4F1]/60 px-4 py-3">
-            <dt class="uppercase tracking-[0.08em] text-[#0F766E]">Estimated Ballpark</dt>
+            <dt class="text-xs uppercase tracking-[0.08em] text-[#0F766E]">Estimated Ballpark</dt>
             <dd data-rec-est class="text-right font-medium text-[#0F766E] tabular-nums">-</dd>
           </div>
         </dl>
@@ -451,9 +533,9 @@ const labelCls =
     </div>
 
     <!-- Horizontal 4-Column Downtown Plano Drop-Off Bar (44px Touch Targets, Zero Social Clutter) -->
-    <dl class="mt-6 grid grid-cols-1 divide-y divide-[#D7E0DD] overflow-hidden rounded-[6px] border border-[#D7E0DD] bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+    <dl class="mt-6 grid grid-cols-1 divide-y divide-[#D7E0DD] overflow-hidden rounded-[6px] border border-[#B8C7C2] bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
       <div class="p-4 sm:border-b sm:border-r sm:border-[#D7E0DD] lg:border-b-0 lg:border-r-0">
-        <dt class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4D605C]">
+        <dt class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#4D605C]">
           Downtown Plano Bay
         </dt>
         <dd class="mt-1.5 text-sm font-medium text-[#0E1A18]">
@@ -472,17 +554,17 @@ const labelCls =
       </div>
 
       <div class="p-4 sm:border-b sm:border-[#D7E0DD] lg:border-b-0">
-        <dt class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4D605C]">
+        <dt class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#4D605C]">
           Appointment Hours
         </dt>
         <dd class="mt-1.5 text-sm font-medium text-[#0E1A18]">
-          {c.hoursCompact}
-          <span class="mt-1 block text-xs font-normal text-[#4D605C]">{c.hoursNote}</span>
+          <span class="block whitespace-nowrap">{c.hoursCompact}</span>
+          <span class="mt-1 block text-sm font-normal text-[#4D605C]">{c.hoursNote}</span>
         </dd>
       </div>
 
       <div class="p-4 sm:border-r sm:border-[#D7E0DD] lg:border-r-0">
-        <dt class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4D605C]">
+        <dt class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#4D605C]">
           Direct Call / Text
         </dt>
         <dd class="mt-0.5">
@@ -492,12 +574,12 @@ const labelCls =
           >
             {c.phoneDisplay}
           </a>
-          <span class="block text-xs text-[#4D605C]">Fastest for drop-off times</span>
+          <span class="block text-sm text-[#4D605C]">Fastest for drop-off times</span>
         </dd>
       </div>
 
       <div class="p-4">
-        <dt class="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4D605C]">
+        <dt class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#4D605C]">
           Direct Email
         </dt>
         <dd class="mt-0.5">
@@ -507,7 +589,7 @@ const labelCls =
           >
             {c.email}
           </a>
-          <span class="block text-xs text-[#4D605C]">Plano &amp; North Dallas</span>
+          <span class="block text-sm text-[#4D605C]">Plano &amp; North&nbsp;Dallas</span>
         </dd>
       </div>
     </dl>
@@ -519,27 +601,47 @@ const labelCls =
 <script>
   type ClassId = 'sedan' | 'midsize' | 'fullsize' | 'exotic';
 
+  interface DropOffConfig {
+    windows: string[];
+    helper: string;
+  }
+
   interface PricingBundle {
+    businessName: string;
     classes: { id: ClassId; label: string }[];
     packages: { id: string; name: string; formValue: string; basePrice: Record<ClassId, number | null> }[];
     modifiers: { id: string; label: string; minAdd: number; maxAdd: number }[];
+    dropOffOptionsByTier: Record<string, DropOffConfig>;
     defaultWindow: string;
     phoneDisplay: string;
+    phoneHref: string;
   }
 
   const dataNode = document.getElementById('dd-wizard-data');
   const bundle: PricingBundle = dataNode?.textContent
     ? JSON.parse(dataNode.textContent)
-    : { classes: [], packages: [], modifiers: [], defaultWindow: '', phoneDisplay: '' };
+    : {
+        businessName: 'Detail Doctor',
+        classes: [],
+        packages: [],
+        modifiers: [],
+        dropOffOptionsByTier: {},
+        defaultWindow: '',
+        phoneDisplay: '(469) 342-4675',
+        phoneHref: 'tel:+14693424675',
+      };
 
+  const wizardCard = document.querySelector<HTMLElement>('[data-wizard-card]');
   const wizardHeader = document.querySelector<HTMLElement>('[data-wizard-header]');
   const form = document.querySelector<HTMLFormElement>('[data-wizard-form]');
   const successBox = document.querySelector<HTMLElement>('[data-wiz-success]');
-  const errBox = document.querySelector<HTMLElement>('[data-wiz-error]');
-  const errMsg = document.querySelector<HTMLElement>('[data-wiz-error-msg]');
+  const apiErrBox = document.querySelector<HTMLElement>('[data-wiz-api-error]');
+  const apiErrMsg = document.querySelector<HTMLElement>('[data-wiz-api-error-msg]');
   const ballparkEl = document.querySelector<HTMLElement>('[data-wizard-ballpark]');
   const mobileStepTitle = document.querySelector<HTMLElement>('[data-mobile-step-title]');
   const recapSummaryEl = document.querySelector<HTMLElement>('[data-recap-summary]');
+  const windowGroup = document.querySelector<HTMLElement>('[data-window-group]');
+  const windowHelperEl = document.querySelector<HTMLElement>('[data-window-helper]');
 
   const classInput = document.querySelector<HTMLInputElement>('[data-wiz-class-input]');
   const pkgInput = document.querySelector<HTMLInputElement>('[data-wiz-pkg-input]');
@@ -552,20 +654,31 @@ const labelCls =
   const classBtns = document.querySelectorAll<HTMLButtonElement>('[data-wiz-class-btn]');
   const pkgBtns = document.querySelectorAll<HTMLButtonElement>('[data-wiz-pkg-btn]');
   const modBtns = document.querySelectorAll<HTMLButtonElement>('[data-wiz-mod-btn]');
-  const winBtns = document.querySelectorAll<HTMLButtonElement>('[data-window-btn]');
 
   const submitBtn = document.querySelector<HTMLButtonElement>('[data-wiz-submit]');
   const submitLabel = document.querySelector<HTMLElement>('[data-wiz-submit-label]');
 
   const DEFAULT_CLASS: ClassId = 'sedan';
   const DEFAULT_PKG = 'full-restoration';
-  const DEFAULT_WINDOW = bundle.defaultWindow || 'Weekday Morning (8:00 – 11:00 AM)';
+
+  const getTierDropOff = (pkgId: string): DropOffConfig => {
+    return (
+      bundle.dropOffOptionsByTier[pkgId] ||
+      bundle.dropOffOptionsByTier[DEFAULT_PKG] || {
+        windows: [bundle.defaultWindow || 'Weekday Morning (8:00 – 10:30 AM)'],
+        helper: '',
+      }
+    );
+  };
 
   let currentStep = 1;
   let activeClass: ClassId = DEFAULT_CLASS;
   let activePkgId = DEFAULT_PKG;
   const activeMods = new Set<string>();
-  let activeWindow = DEFAULT_WINDOW;
+  let activeWindowIdx = 0;
+  let activeWindow = getTierDropOff(DEFAULT_PKG).windows[0] || bundle.defaultWindow;
+
+  const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const isValidContact = (val: string): boolean => {
     const trimmed = val.trim();
@@ -577,28 +690,107 @@ const labelCls =
     return !hasLetters && digits.length >= 10 && digits.length <= 15;
   };
 
-  const clearError = () => {
-    errBox?.classList.add('hidden');
-    if (errMsg) errMsg.textContent = '';
-    form
-      ?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-        '[aria-invalid], [aria-describedby="wiz-error-banner"]'
-      )
-      .forEach((el) => {
-        el.removeAttribute('aria-invalid');
-        el.removeAttribute('aria-describedby');
-        el.classList.remove('border-red-600', 'focus:border-red-600', 'focus:ring-red-600');
-      });
+  const generateLocalReferenceId = (): string => {
+    const stamp = Date.now().toString(36).slice(-4).toUpperCase();
+    const rand = Math.floor(10 + Math.random() * 89).toString();
+    return `DD-${stamp}${rand}`;
   };
 
-  const showError = (message: string, targetInput?: HTMLInputElement | null) => {
-    if (errMsg) errMsg.textContent = message;
-    errBox?.classList.remove('hidden');
-    if (targetInput) {
-      targetInput.setAttribute('aria-invalid', 'true');
-      targetInput.setAttribute('aria-describedby', 'wiz-error-banner');
-      targetInput.focus();
+  const clearApiError = () => {
+    apiErrBox?.classList.add('hidden');
+    if (apiErrMsg) apiErrMsg.textContent = '';
+  };
+
+  const showApiError = (message: string) => {
+    if (apiErrMsg) apiErrMsg.textContent = message;
+    apiErrBox?.classList.remove('hidden');
+    apiErrBox?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'nearest',
+    });
+  };
+
+  const clearFieldError = (input: HTMLInputElement | null) => {
+    if (!input) return;
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+    const errEl = document.querySelector<HTMLElement>(`[data-field-error="${input.id}"]`);
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
     }
+  };
+
+  const setFieldError = (input: HTMLInputElement | null, message: string) => {
+    if (!input) return;
+    const errId = `${input.id}-error`;
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', errId);
+    const errEl = document.querySelector<HTMLElement>(`[data-field-error="${input.id}"]`);
+    if (errEl) {
+      errEl.textContent = message;
+      errEl.classList.remove('hidden');
+    }
+  };
+
+  const clearAllErrors = () => {
+    clearApiError();
+    form?.querySelectorAll<HTMLInputElement>('[required]').forEach((input) => clearFieldError(input));
+  };
+
+  const syncWindowButtonStates = () => {
+    windowGroup?.querySelectorAll<HTMLButtonElement>('[data-window-btn]').forEach((btn) => {
+      const active = btn.dataset.windowBtn === activeWindow;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('border-[#0F766E]', active);
+      btn.classList.toggle('bg-[#E6F4F1]', active);
+      btn.classList.toggle('font-semibold', active);
+      btn.classList.toggle('text-[#0F766E]', active);
+      btn.classList.toggle('border-[#738882]', !active);
+      btn.classList.toggle('bg-white', !active);
+      btn.classList.toggle('font-medium', !active);
+      btn.classList.toggle('text-[#0E1A18]', !active);
+    });
+  };
+
+  const renderDropOffWindows = () => {
+    const config = getTierDropOff(activePkgId);
+    const windows = config.windows;
+    const exactMatchIdx = windows.indexOf(activeWindow);
+    if (exactMatchIdx >= 0) {
+      activeWindowIdx = exactMatchIdx;
+      activeWindow = windows[exactMatchIdx];
+    } else {
+      const clampedIdx = Math.max(0, Math.min(activeWindowIdx, windows.length - 1));
+      activeWindowIdx = clampedIdx;
+      activeWindow = windows[clampedIdx] || windows[0] || '';
+    }
+
+    if (windowGroup) {
+      windowGroup.innerHTML = '';
+      windows.forEach((win, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.windowBtn = win;
+        btn.dataset.windowIndex = String(idx);
+        btn.className =
+          'min-h-[44px] cursor-pointer rounded-[4px] border px-3.5 py-2.5 text-left text-sm transition-colors';
+        btn.textContent = win;
+        btn.addEventListener('click', () => {
+          activeWindowIdx = idx;
+          activeWindow = win;
+          if (winInput) winInput.value = activeWindow;
+          syncWindowButtonStates();
+        });
+        windowGroup.appendChild(btn);
+      });
+      syncWindowButtonStates();
+    }
+
+    if (windowHelperEl) {
+      windowHelperEl.textContent = config.helper;
+    }
+    if (winInput) winInput.value = activeWindow;
   };
 
   const computeEstimateText = () => {
@@ -628,12 +820,14 @@ const labelCls =
     const pkg = bundle.packages.find((p) => p.id === activePkgId);
     const modLabels = Array.from(activeMods)
       .map((id) => bundle.modifiers.find((m) => m.id === id)?.label)
-      .filter(Boolean);
+      .filter((x): x is string => Boolean(x));
     const estText = computeEstimateText();
 
     const clsLabel = cls?.label || 'Coupe / Sedan';
     const pkgLabel = pkg?.name || 'Full Restoration Detail';
     const modsSummary = modLabels.length ? modLabels.join(', ') : 'No add-ons';
+
+    renderDropOffWindows();
 
     if (classInput) classInput.value = clsLabel;
     if (pkgInput) pkgInput.value = pkg?.formValue || pkgLabel;
@@ -670,23 +864,16 @@ const labelCls =
       b.setAttribute('aria-pressed', String(active));
       b.classList.toggle('border-[#0F766E]', active);
       b.classList.toggle('bg-[#E6F4F1]', active);
-      b.classList.toggle('text-[#0F766E]', active);
       b.classList.toggle('border-[#738882]', !active);
       b.classList.toggle('bg-[#F2F5F4]/60', !active);
-      b.classList.toggle('text-[#0E1A18]', !active);
-    });
 
-    winBtns.forEach((x) => {
-      const active = x.dataset.windowBtn === activeWindow;
-      x.setAttribute('aria-pressed', String(active));
-      x.classList.toggle('border-[#0F766E]', active);
-      x.classList.toggle('bg-[#E6F4F1]', active);
-      x.classList.toggle('font-semibold', active);
-      x.classList.toggle('text-[#0F766E]', active);
-      x.classList.toggle('border-[#738882]', !active);
-      x.classList.toggle('bg-white', !active);
-      x.classList.toggle('font-medium', !active);
-      x.classList.toggle('text-[#0E1A18]', !active);
+      const box = b.querySelector<HTMLElement>('[data-wiz-mod-check]');
+      const svg = box?.querySelector<SVGElement>('svg');
+      box?.classList.toggle('border-[#0F766E]', active);
+      box?.classList.toggle('bg-[#0F766E]', active);
+      box?.classList.toggle('border-[#738882]', !active);
+      box?.classList.toggle('bg-white', !active);
+      svg?.classList.toggle('hidden', !active);
     });
 
     if (emitToLedger) {
@@ -702,9 +889,9 @@ const labelCls =
     }
   };
 
-  const goToStep = (next: number) => {
+  const goToStep = (next: number, options: { shouldScroll?: boolean } = {}) => {
     currentStep = Math.max(1, Math.min(3, next));
-    clearError();
+    clearApiError();
     stepPanels.forEach((p) => {
       p.classList.toggle('hidden', Number(p.dataset.wizardStep) !== currentStep);
     });
@@ -730,13 +917,65 @@ const labelCls =
       btn.classList.toggle('bg-white', !isCurrent && !isDone);
       btn.classList.toggle('text-[#4D605C]', !isCurrent && !isDone);
     });
+
+    if (options.shouldScroll && window.innerWidth < 1024 && wizardCard) {
+      wizardCard.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
   };
 
   const validateStep2 = (): boolean => {
     const veh = document.getElementById('wiz-vehicle') as HTMLInputElement | null;
     if (veh && !veh.value.trim()) {
-      goToStep(2);
-      showError(veh.dataset.err || 'Please enter your vehicle year, make, and model.', veh);
+      goToStep(2, { shouldScroll: true });
+      setFieldError(veh, veh.dataset.err || 'Please enter your vehicle year, make, and model.');
+      veh.focus({ preventScroll: false });
+      return false;
+    }
+    clearFieldError(veh);
+    return true;
+  };
+
+  const validateStep3 = (): boolean => {
+    const nameEl = document.getElementById('wiz-name') as HTMLInputElement | null;
+    const contactEl = document.getElementById('wiz-contact') as HTMLInputElement | null;
+    const invalidInputs: HTMLInputElement[] = [];
+
+    if (nameEl) {
+      if (!nameEl.value.trim()) {
+        setFieldError(nameEl, nameEl.dataset.err || 'Please enter your full name.');
+        invalidInputs.push(nameEl);
+      } else {
+        clearFieldError(nameEl);
+      }
+    }
+
+    if (contactEl) {
+      const contactVal = contactEl.value.trim();
+      if (!contactVal) {
+        setFieldError(contactEl, contactEl.dataset.err || 'Please enter a phone number or email address.');
+        invalidInputs.push(contactEl);
+      } else if (!isValidContact(contactVal)) {
+        setFieldError(
+          contactEl,
+          contactEl.dataset.errFormat ||
+            'Please enter a valid 10-digit phone number (e.g., 469-555-0184) or email address.'
+        );
+        invalidInputs.push(contactEl);
+      } else {
+        clearFieldError(contactEl);
+      }
+    }
+
+    if (invalidInputs.length > 0) {
+      const firstInvalid = invalidInputs[0];
+      firstInvalid.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'nearest',
+      });
+      firstInvalid.focus({ preventScroll: true });
       return false;
     }
     return true;
@@ -766,25 +1005,18 @@ const labelCls =
     })
   );
 
-  winBtns.forEach((b) =>
-    b.addEventListener('click', () => {
-      activeWindow = b.dataset.windowBtn || DEFAULT_WINDOW;
-      syncHiddenAndUI(false);
-    })
-  );
-
   document.querySelectorAll<HTMLButtonElement>('[data-step-next]').forEach((b) =>
     b.addEventListener('click', () => {
       const target = Number(b.dataset.stepNext);
       if (currentStep === 2 && !validateStep2()) return;
-      goToStep(target);
+      goToStep(target, { shouldScroll: true });
       if (target === 2) document.getElementById('wiz-vehicle')?.focus({ preventScroll: true });
       if (target === 3) document.getElementById('wiz-name')?.focus({ preventScroll: true });
     })
   );
 
   document.querySelectorAll<HTMLButtonElement>('[data-step-prev]').forEach((b) =>
-    b.addEventListener('click', () => goToStep(Number(b.dataset.stepPrev)))
+    b.addEventListener('click', () => goToStep(Number(b.dataset.stepPrev), { shouldScroll: true }))
   );
 
   stepJumpBtns.forEach((b) =>
@@ -792,19 +1024,20 @@ const labelCls =
       if (form?.classList.contains('hidden')) return;
       const target = Number(b.dataset.stepJump);
       if (target === 3 && !validateStep2()) return;
-      goToStep(target);
+      goToStep(target, { shouldScroll: true });
     })
   );
 
   const resetWizardState = (preserveSelection = false) => {
     form?.reset();
-    clearError();
+    clearAllErrors();
 
     if (!preserveSelection) {
       activeClass = DEFAULT_CLASS;
       activePkgId = DEFAULT_PKG;
       activeMods.clear();
-      activeWindow = DEFAULT_WINDOW;
+      activeWindowIdx = 0;
+      activeWindow = getTierDropOff(DEFAULT_PKG).windows[0] || bundle.defaultWindow;
       syncHiddenAndUI(true);
     } else {
       syncHiddenAndUI(false);
@@ -813,17 +1046,29 @@ const labelCls =
     wizardHeader?.classList.remove('hidden');
     successBox?.classList.add('hidden');
     form?.classList.remove('hidden');
-    goToStep(1);
+    goToStep(1, { shouldScroll: false });
   };
 
   // Bidirectional sync: update Wizard when PricingLedger changes class or modifiers
+  // If visitor already interacted in #pricing, advance silently to Step 2 so they aren't asked twice
   window.addEventListener('dd:sync-state', (e) => {
-    const d = (e as CustomEvent<{ source: string; vehicleClass: ClassId; modifiers: string[] }>).detail;
+    const d = (
+      e as CustomEvent<{
+        source: string;
+        vehicleClass: ClassId;
+        modifiers: string[];
+        userInteracted?: boolean;
+      }>
+    ).detail;
     if (!d || d.source === 'wizard') return;
     activeClass = d.vehicleClass;
     activeMods.clear();
     d.modifiers.forEach((m) => activeMods.add(m));
     syncHiddenAndUI(false);
+
+    if (d.userInteracted && form && !form.classList.contains('hidden') && currentStep === 1) {
+      goToStep(2, { shouldScroll: false });
+    }
   });
 
   // Select Package from PricingLedger -> clean re-entry if already submitted, jump to Step 2
@@ -843,41 +1088,69 @@ const labelCls =
       syncHiddenAndUI(false);
     }
 
-    goToStep(2);
+    goToStep(2, { shouldScroll: false });
     window.setTimeout(() => document.getElementById('wiz-vehicle')?.focus({ preventScroll: true }), 300);
   });
 
-  // Form Submission (Enter-key safe on Steps 1-2, DEMO_MODE + Web3Forms safe)
-  if (form && successBox && errBox && errMsg && submitBtn && submitLabel) {
+  // Form Submission (Enter-key safe on Steps 1-2, Heroku Lead API JSON POST + clean preview fallback)
+  if (form && successBox && submitBtn && submitLabel) {
     const defaultLabel = form.dataset.submitLabel || 'Request Downtown Plano Estimate';
-    const loadingLabel = form.dataset.submittingLabel || 'Confirming Estimate...';
-    const isDemo = form.dataset.demoMode === 'true';
+    const loadingLabel = form.dataset.submittingLabel || 'Sending estimate request…';
 
-    const showReceipt = (payload: Record<string, string>) => {
+    const showReceipt = (receipt: {
+      referenceId: string;
+      name: string;
+      contact: string;
+      vehicle: string;
+      sizeClass: string;
+      tier: string;
+      modifiersText: string;
+      dropoffWindow: string;
+      estimatedRange: string;
+    }) => {
       const setTxt = (sel: string, val: string) => {
         const el = successBox.querySelector<HTMLElement>(sel);
         if (el) el.textContent = val || '-';
       };
-      setTxt('[data-rec-vehicle]', payload.vehicle || '-');
-      setTxt('[data-rec-class]', payload.vehicle_class || 'Coupe / Sedan');
-      setTxt('[data-rec-pkg]', payload.service || '-');
-      setTxt('[data-rec-mods]', payload.modifiers || 'None');
-      setTxt('[data-rec-window]', payload.dropoff_window || activeWindow);
-      setTxt('[data-rec-est]', payload.estimated_range || computeEstimateText());
 
-      clearError();
+      const formattedRef = receipt.referenceId.startsWith('#')
+        ? receipt.referenceId
+        : `#${receipt.referenceId}`;
+      setTxt('[data-rec-ref-badge]', `Ref ${formattedRef}`);
+      setTxt('[data-rec-ref]', formattedRef);
+      setTxt('[data-rec-name]', receipt.name);
+      setTxt('[data-rec-contact]', receipt.contact);
+      setTxt('[data-rec-vehicle]', receipt.vehicle);
+      setTxt('[data-rec-class]', receipt.sizeClass);
+      setTxt('[data-rec-pkg]', receipt.tier);
+      setTxt('[data-rec-mods]', receipt.modifiersText);
+      setTxt('[data-rec-window]', receipt.dropoffWindow);
+      setTxt('[data-rec-est]', receipt.estimatedRange);
+
+      const slaEl = successBox.querySelector<HTMLElement>('[data-rec-sla]');
+      if (slaEl) {
+        slaEl.textContent = `Logged for ${receipt.name} (${receipt.contact}). Expect a text or call within 2 business hours during Mon–Sat 8:00\u00A0AM\u00A0–\u00A06:00\u00A0PM with confirmed pricing and bay availability.`;
+      }
+
+      clearAllErrors();
       wizardHeader?.classList.add('hidden');
       form.classList.add('hidden');
       successBox.classList.remove('hidden');
       successBox.focus({ preventScroll: true });
     };
 
-    form.querySelectorAll<HTMLInputElement>('[required]').forEach((input) => {
-      input.addEventListener('input', () => {
-        if (input.value.trim()) {
-          clearError();
-        }
-      });
+    const vehInput = document.getElementById('wiz-vehicle') as HTMLInputElement | null;
+    const nameInput = document.getElementById('wiz-name') as HTMLInputElement | null;
+    const contactInput = document.getElementById('wiz-contact') as HTMLInputElement | null;
+
+    vehInput?.addEventListener('input', () => {
+      if (vehInput.value.trim()) clearFieldError(vehInput);
+    });
+    nameInput?.addEventListener('input', () => {
+      if (nameInput.value.trim()) clearFieldError(nameInput);
+    });
+    contactInput?.addEventListener('input', () => {
+      if (isValidContact(contactInput.value)) clearFieldError(contactInput);
     });
 
     form.addEventListener('submit', async (event) => {
@@ -886,87 +1159,127 @@ const labelCls =
 
       // Prevent Enter key on Step 1 or Step 2 from validating hidden Step 3 fields
       if (currentStep === 1) {
-        goToStep(2);
+        goToStep(2, { shouldScroll: true });
         document.getElementById('wiz-vehicle')?.focus({ preventScroll: true });
         return;
       }
       if (currentStep === 2) {
         if (!validateStep2()) return;
-        goToStep(3);
+        goToStep(3, { shouldScroll: true });
         document.getElementById('wiz-name')?.focus({ preventScroll: true });
         return;
       }
 
-      clearError();
+      clearApiError();
       if (!validateStep2()) return;
-
-      const nameEl = document.getElementById('wiz-name') as HTMLInputElement | null;
-      const contactEl = document.getElementById('wiz-contact') as HTMLInputElement | null;
-
-      if (nameEl && !nameEl.value.trim()) {
-        showError(nameEl.dataset.err || 'Please enter your full name.', nameEl);
-        return;
-      }
-
-      if (contactEl) {
-        const contactVal = contactEl.value.trim();
-        if (!contactVal) {
-          showError(contactEl.dataset.err || 'Please enter a phone number or email address.', contactEl);
-          return;
-        }
-        if (!isValidContact(contactVal)) {
-          showError(
-            contactEl.dataset.errFormat ||
-              'Please enter a valid 10-digit phone number (e.g., 469-555-0184) or email address.',
-            contactEl
-          );
-          return;
-        }
-      }
+      if (!validateStep3()) return;
 
       syncHiddenAndUI(false);
-      const payload = Object.fromEntries(
-        Array.from(new FormData(form)).map(([k, v]) => [k, String(v).trim()])
-      );
 
-      if (form.querySelector<HTMLInputElement>('input[name="botcheck"]')?.checked) {
-        showReceipt(payload);
-        return;
-      }
+      const nameVal = nameInput?.value.trim() || '';
+      const contactVal = contactInput?.value.trim() || '';
+      const vehicleVal = vehInput?.value.trim() || '';
+      const notesVal = (document.getElementById('wiz-notes') as HTMLTextAreaElement | null)?.value.trim() || '';
+      const honeypotChecked = Boolean(form.querySelector<HTMLInputElement>('input[name="botcheck"]')?.checked);
 
-      if (isDemo || !payload.access_key || payload.access_key === 'DEMO_MODE') {
-        showReceipt(payload);
-        return;
-      }
+      const cls = bundle.classes.find((c) => c.id === activeClass);
+      const pkg = bundle.packages.find((p) => p.id === activePkgId);
+      const modLabels = Array.from(activeMods)
+        .map((id) => bundle.modifiers.find((m) => m.id === id)?.label)
+        .filter((x): x is string => Boolean(x));
 
-      const bodyPayload: Record<string, string> = {
-        ...payload,
-        botcheck: '',
+      const sizeClass = cls?.label || 'Coupe / Sedan';
+      const tier = pkg?.formValue || pkg?.name || 'Full Restoration Detail';
+      const estimatedRange = computeEstimateText();
+      const modifiersText = modLabels.length ? modLabels.join(', ') : 'None';
+
+      const baseReceipt = {
+        name: nameVal,
+        contact: contactVal,
+        vehicle: vehicleVal,
+        sizeClass,
+        tier,
+        modifiersText,
+        dropoffWindow: activeWindow,
+        estimatedRange,
       };
-      if (payload.contact?.includes('@')) {
-        bodyPayload.replyto = payload.contact;
+
+      const apiUrl = (form.dataset.leadApiUrl || '').trim();
+
+      if (honeypotChecked || !apiUrl) {
+        showReceipt({
+          ...baseReceipt,
+          referenceId: generateLocalReferenceId(),
+        });
+        return;
       }
+
+      const apiPayload = {
+        siteSlug: 'detail-doctor',
+        businessName: bundle.businessName,
+        submittedAt: new Date().toISOString(),
+        sourceUrl: window.location.href,
+        customer: {
+          name: nameVal,
+          contact: contactVal,
+        },
+        vehicle: {
+          model: vehicleVal,
+          sizeClass,
+        },
+        scope: {
+          tier,
+          modifiers: modLabels,
+          estimatedRange,
+        },
+        dropoffWindow: activeWindow,
+        notes: notesVal,
+        honeypot: '',
+      };
 
       submitBtn.disabled = true;
       submitBtn.setAttribute('aria-busy', 'true');
       submitLabel.textContent = loadingLabel;
+
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+
       try {
-        const res = await fetch('https://api.web3forms.com/submit', {
+        const res = await fetch(apiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(bodyPayload),
+          body: JSON.stringify(apiPayload),
+          signal: controller.signal,
         });
-        const json = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
-        if (res.ok && json.success) {
-          showReceipt(payload);
+        const json = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          referenceId?: string;
+          id?: string;
+          error?: string;
+          message?: string;
+        };
+
+        if (res.ok && json.ok !== false) {
+          showReceipt({
+            ...baseReceipt,
+            referenceId: json.referenceId || json.id || generateLocalReferenceId(),
+          });
         } else {
-          showError(
-            json.message || `Unable to submit right now. Please call or text ${bundle.phoneDisplay}.`
+          showApiError(
+            json.error ||
+              json.message ||
+              'We could not submit your estimate request right now (server error).'
           );
         }
-      } catch {
-        showError(`Network error while sending request. Please call or text ${bundle.phoneDisplay}.`);
+      } catch (err) {
+        const isAbort = err instanceof DOMException && err.name === 'AbortError';
+        showApiError(
+          isAbort
+            ? 'The request timed out after 12 seconds. Please check your connection and try again.'
+            : 'Unable to reach our estimate desk right now due to a network error.'
+        );
       } finally {
+        window.clearTimeout(timeoutId);
         submitBtn.disabled = false;
         submitBtn.removeAttribute('aria-busy');
         submitLabel.textContent = defaultLabel;

@@ -26,7 +26,7 @@ import { clientConfig as c } from '../data/client';
 
       <span class="hidden h-4 w-px bg-[#D7E0DD] xl:block" aria-hidden="true"></span>
 
-      <span class="hidden items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#4D605C] xl:inline-flex">
+      <span class="hidden items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#4D605C] xl:inline-flex">
         <span class="h-1.5 w-1.5 rounded-full bg-[#0F766E]" aria-hidden="true"></span>
         <span>{c.hero.statusLabel}</span>
       </span>
@@ -101,9 +101,11 @@ import { clientConfig as c } from '../data/client';
         </a>
       ))}
     </nav>
-    <div class="mt-4 flex flex-col gap-2.5 border-t border-[#D7E0DD] pt-4 md:hidden">
-      <p class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#4D605C]">
-        {c.address} · {c.hoursShort}
+    <div class="mt-4 flex flex-col gap-3 border-t border-[#D7E0DD] pt-4 md:hidden">
+      <p class="max-w-[65ch] text-sm leading-snug text-[#4D605C]">
+        <span>{c.address}</span>{' '}
+        <span aria-hidden="true">&middot;</span>{' '}
+        <span class="whitespace-nowrap font-medium text-[#0E1A18]">{c.hoursShort}</span>
       </p>
       <a
         href="#estimate"
@@ -116,12 +118,20 @@ import { clientConfig as c } from '../data/client';
   </div>
 </header>
 
-<!-- Mobile Sticky Bottom Quick-Actions Landmark (md:hidden) -->
+<!-- Click-to-Close Backdrop Scrim for Open Mobile/Tablet Menu -->
+<div
+  data-mobile-menu-scrim
+  class="fixed inset-0 z-40 hidden bg-[#0E1A18]/25 lg:hidden"
+  aria-hidden="true"
+></div>
+
+<!-- Mobile Sticky Bottom Quick-Actions Landmark (md:hidden; hidden until Hero CTAs scroll out) -->
 <nav
   aria-label="Quick actions"
   data-mobile-sticky-bar
-  aria-hidden="false"
-  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-[#D7E0DD] bg-white/95 backdrop-blur-sm transition-transform duration-200 md:hidden"
+  aria-hidden="true"
+  inert
+  class="pointer-events-none fixed inset-x-0 bottom-0 z-40 grid translate-y-full grid-cols-2 border-t border-[#B8C7C2] bg-white/95 backdrop-blur-sm transition-transform duration-200 md:hidden"
   style="padding-bottom: env(safe-area-inset-bottom, 0px);"
 >
   <a
@@ -146,23 +156,48 @@ import { clientConfig as c } from '../data/client';
   const header = document.querySelector<HTMLElement>('[data-site-header]');
   const toggleBtn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
   const drawer = document.querySelector<HTMLElement>('[data-mobile-nav-drawer]');
+  const scrim = document.querySelector<HTMLElement>('[data-mobile-menu-scrim]');
   const openIcon = toggleBtn?.querySelector<SVGElement>('[data-icon-open]');
   const closeIcon = toggleBtn?.querySelector<SVGElement>('[data-icon-close]');
   const stickyBar = document.querySelector<HTMLElement>('[data-mobile-sticky-bar]');
+  const heroCtaGroup = document.querySelector<HTMLElement>('[data-hero-cta-group]');
+
+  let isMenuOpen = false;
+  let isHeroCtaVisible = true;
+  const visibleHideTargets = new Set<Element>();
+
+  const syncStickyState = () => {
+    if (!stickyBar) return;
+    const shouldHide = isHeroCtaVisible || visibleHideTargets.size > 0 || isMenuOpen;
+    stickyBar.classList.toggle('translate-y-full', shouldHide);
+    stickyBar.classList.toggle('pointer-events-none', shouldHide);
+    stickyBar.setAttribute('aria-hidden', String(shouldHide));
+    if (shouldHide) {
+      stickyBar.setAttribute('inert', '');
+    } else {
+      stickyBar.removeAttribute('inert');
+    }
+  };
 
   const setOpen = (isOpen: boolean) => {
     if (!toggleBtn || !drawer) return;
+    isMenuOpen = isOpen;
     toggleBtn.setAttribute('aria-expanded', String(isOpen));
     toggleBtn.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
     drawer.classList.toggle('hidden', !isOpen);
+    scrim?.classList.toggle('hidden', !isOpen);
     openIcon?.classList.toggle('hidden', isOpen);
     closeIcon?.classList.toggle('hidden', !isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+    syncStickyState();
   };
 
   toggleBtn?.addEventListener('click', () => {
     const isCurrentlyOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
     setOpen(!isCurrentlyOpen);
   });
+
+  scrim?.addEventListener('click', () => setOpen(false));
 
   document.querySelectorAll<HTMLAnchorElement>('[data-mobile-nav-link]').forEach((link) => {
     link.addEventListener('click', () => setOpen(false));
@@ -200,40 +235,48 @@ import { clientConfig as c } from '../data/client';
     if (e.matches) setOpen(false);
   });
 
-  // Hide mobile sticky bottom bar with inert + aria-hidden over both #estimate and <footer>
+  // Hide mobile sticky bottom bar while Hero CTAs are visible, over #estimate / <footer>, or while menu is open
+  if (heroCtaGroup) {
+    const rect = heroCtaGroup.getBoundingClientRect();
+    isHeroCtaVisible = rect.bottom > 0 && rect.top < window.innerHeight;
+  }
+
   const hideTargets = [
     document.getElementById('estimate'),
     document.querySelector('footer'),
   ].filter((el): el is HTMLElement => Boolean(el));
 
-  if (stickyBar && hideTargets.length > 0 && 'IntersectionObserver' in window) {
-    const visibleTargets = new Set<Element>();
-    const syncStickyState = () => {
-      const shouldHide = visibleTargets.size > 0;
-      stickyBar.classList.toggle('translate-y-full', shouldHide);
-      stickyBar.classList.toggle('pointer-events-none', shouldHide);
-      stickyBar.setAttribute('aria-hidden', String(shouldHide));
-      if (shouldHide) {
-        stickyBar.setAttribute('inert', '');
-      } else {
-        stickyBar.removeAttribute('inert');
-      }
-    };
+  if (stickyBar && 'IntersectionObserver' in window) {
+    if (heroCtaGroup) {
+      const heroObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            isHeroCtaVisible = entry.isIntersecting;
+          });
+          syncStickyState();
+        },
+        { threshold: 0.05 }
+      );
+      heroObs.observe(heroCtaGroup);
+    }
 
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            visibleTargets.add(entry.target);
-          } else {
-            visibleTargets.delete(entry.target);
-          }
-        });
-        syncStickyState();
-      },
-      { threshold: 0.05 }
-    );
+    if (hideTargets.length > 0) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              visibleHideTargets.add(entry.target);
+            } else {
+              visibleHideTargets.delete(entry.target);
+            }
+          });
+          syncStickyState();
+        },
+        { threshold: 0.05 }
+      );
+      hideTargets.forEach((target) => obs.observe(target));
+    }
 
-    hideTargets.forEach((target) => obs.observe(target));
+    syncStickyState();
   }
 </script>

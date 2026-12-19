@@ -31,12 +31,12 @@ const swatchesJson = JSON.stringify(c.hero.swatches).replace(/</g, '\\u003c');
       <!-- On <1024px: `contents` lets Photo (order-2), 2x2 Swatches (order-3), and Copy (order-4) stack in thumb-friendly sequence -->
       <!-- On >=1024px: relative container overlays Copy on bottom-left of the vehicle plate -->
       <div class="contents lg:order-2 lg:relative lg:block lg:overflow-hidden lg:bg-[#0B0D10]">
-        <!-- Vehicle Finish Plates Tabpanel -->
+        <!-- Vehicle Finish Plates Tabpanel (taller 4:3 crop on mobile so color-change finish fills the first screen) -->
         <div
           id="hero-swatch-stage"
           role="tabpanel"
           aria-labelledby={`swatch-tab-${initialSwatch.id}`}
-          class="order-2 relative aspect-[16/9] w-full overflow-hidden bg-[#0B0D10] lg:order-none lg:aspect-auto lg:h-[clamp(540px,60vh,580px)] lg:min-h-[540px]"
+          class="order-2 relative aspect-[4/3] w-full overflow-hidden bg-[#0B0D10] sm:aspect-[16/9] lg:order-none lg:aspect-auto lg:h-[clamp(540px,60vh,580px)] lg:min-h-[540px]"
         >
           {resolvedSwatches.map((sw, idx) => (
             <div
@@ -56,7 +56,7 @@ const swatchesJson = JSON.stringify(c.hero.swatches).replace(/</g, '\\u003c');
                   loading={idx === 0 ? 'eager' : 'lazy'}
                   fetchpriority={idx === 0 ? 'high' : undefined}
                   decoding="async"
-                  class="h-full w-full object-cover object-[58%_50%]"
+                  class="h-full w-full origin-[62%_58%] scale-[1.16] object-cover object-[62%_56%] sm:origin-center sm:scale-100 sm:object-[58%_50%]"
                 />
               ) : (
                 <Image
@@ -69,7 +69,7 @@ const swatchesJson = JSON.stringify(c.hero.swatches).replace(/</g, '\\u003c');
                   loading={idx === 0 ? 'eager' : 'lazy'}
                   fetchpriority={idx === 0 ? 'high' : undefined}
                   decoding="async"
-                  class="h-full w-full object-cover object-[58%_50%]"
+                  class="h-full w-full origin-[62%_58%] scale-[1.16] object-cover object-[62%_56%] sm:origin-center sm:scale-100 sm:object-[58%_50%]"
                 />
               )}
             </div>
@@ -168,8 +168,14 @@ const swatchesJson = JSON.stringify(c.hero.swatches).replace(/</g, '\\u003c');
                 <span class="font-display text-[15px] font-bold leading-tight tracking-[0.01em] text-ink-light sm:text-base">
                   {sw.name}
                 </span>
-                <span class="mt-0.5 font-mono text-xs leading-snug text-muted-dark">
-                  {sw.shortSpec}
+                <span class="mt-0.5 flex flex-col font-mono text-xs leading-snug text-muted-dark sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-1.5">
+                  <span>{sw.shortSpec.split(' · ')[0]}</span>
+                  {sw.shortSpec.includes(' · ') && (
+                    <span class="whitespace-nowrap">
+                      <span class="hidden sm:inline" aria-hidden="true">· </span>
+                      {sw.shortSpec.split(' · ')[1]}
+                    </span>
+                  )}
                 </span>
               </span>
             </button>

@@ -235,20 +235,6 @@ export const clientConfig: ClientConfig = {
     secondaryCtaLabel: 'Owner Direct',
     swatches: [
       {
-        id: 'satin-nardo',
-        name: 'Satin Nardo Grey',
-        shortSpec: 'Cast Satin · 4\u20115\u00A0Days',
-        thickness: '3.5 mil',
-        bayDays: '4–5 Days',
-        topcoatNote: 'Optional matte wrap ceramic',
-        swatchStyle: 'background: linear-gradient(135deg, #8A9098 0%, #686E76 100%);',
-        ticketFinishValue: 'Satin Nardo Grey',
-        vehicleLabel: 'Studio Finish · Satin Nardo Grey + Trim Blackout',
-        imageSrc: '/images/wrap-satin-nardo.webp',
-        imageAlt:
-          'Studio finish reference of a BMW M4 Competition wrapped in Satin Nardo Grey with gloss-black chrome delete inside a dark concrete wrap bay',
-      },
-      {
         id: 'british-green',
         name: 'Metallic British Green',
         shortSpec: 'Gloss Metallic · 4\u20115\u00A0Days',
@@ -261,6 +247,20 @@ export const clientConfig: ClientConfig = {
         imageSrc: '/images/wrap-british-green.webp',
         imageAlt:
           'Studio finish reference of an Audi RS6 Avant wrapped in Metallic British Green with satin bronze wheels positioned on the right of a dark wrap bay',
+      },
+      {
+        id: 'satin-nardo',
+        name: 'Satin Nardo Grey',
+        shortSpec: 'Cast Satin · 4\u20115\u00A0Days',
+        thickness: '3.5 mil',
+        bayDays: '4–5 Days',
+        topcoatNote: 'Optional matte wrap ceramic',
+        swatchStyle: 'background: linear-gradient(135deg, #8A9098 0%, #686E76 100%);',
+        ticketFinishValue: 'Satin Nardo Grey',
+        vehicleLabel: 'Studio Finish · Satin Nardo Grey + Trim Blackout',
+        imageSrc: '/images/wrap-satin-nardo.webp',
+        imageAlt:
+          'Studio finish reference of a BMW M4 Competition wrapped in Satin Nardo Grey with gloss-black chrome delete inside a dark concrete wrap bay',
       },
       {
         id: 'stealth-black',
@@ -701,8 +701,8 @@ export const clientConfig: ClientConfig = {
       'Full Studio Detail',
     ],
     finishOptions: [
-      'Satin Nardo Grey',
       'Metallic British Green',
+      'Satin Nardo Grey',
       'Matte Stealth Black',
       'Gloss Chalk + Black Roof',
       'Custom Color / Gloss / Satin',
@@ -729,6 +729,6 @@ export const clientConfig: ClientConfig = {
     description:
       'Custom color-change vinyl wraps, tucked-seam chrome deletes, paint correction, and ceramic protection in Garland, TX (907 S Jupiter Rd). 5.0★ Google rating (18+ reviews). By appointment Mon–Sat.',
     siteUrl: 'https://dgn-garage.v3.cardetailing.hwaqar.me',
-    ogImage: '/images/wrap-satin-nardo.webp',
+    ogImage: '/images/wrap-british-green.webp',
   },
 };

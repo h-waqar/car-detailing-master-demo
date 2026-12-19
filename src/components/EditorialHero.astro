@@ -9,7 +9,7 @@ const heroImg = resolveImage(c.hero.imageSrc);
 {/* Editorial Cover Hero */}
 <section id="top" aria-labelledby="hero-heading" class="scroll-mt-20 border-b border-hairline bg-limestone">
   {/* Upper Editorial Band */}
-  <div class="mx-auto max-w-7xl px-4 pt-8 pb-6 sm:px-6 sm:pt-9 sm:pb-7 lg:px-8 lg:pt-10 lg:pb-7">
+  <div class="mx-auto max-w-7xl px-4 pt-8 pb-6 sm:px-6 sm:pt-9 sm:pb-6 lg:px-8 lg:pt-7 lg:pb-6">
     <div class="mx-auto max-w-4xl text-center">
       <p class="font-mono text-xs uppercase tracking-[0.10em] text-muted">
         {c.hero.locationLine}
@@ -53,7 +53,7 @@ const heroImg = resolveImage(c.hero.imageSrc);
   {/* Full-Width Unobstructed Daylight Gallery Plate */}
   <div class="mx-auto max-w-[1440px] px-0 sm:px-6 lg:px-8">
     <figure class="border-y border-hairline bg-gallery sm:border">
-      <div class="aspect-[16/9] w-full overflow-hidden bg-stone-tint lg:aspect-auto lg:h-[430px] lg:max-h-[440px]">
+      <div class="aspect-[16/9] w-full overflow-hidden bg-stone-tint lg:aspect-auto lg:h-[420px] lg:max-h-[430px]">
         {typeof heroImg === 'string' ? (
           <Image
             src={heroImg}

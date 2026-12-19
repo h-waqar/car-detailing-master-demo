@@ -215,7 +215,7 @@ export const clientConfig: ClientConfig = {
   navLinks: [
     { label: 'Capabilities', href: '#capabilities' },
     { label: 'PPF vs. Ceramic', href: '#protection-matrix' },
-    { label: 'Recent Commissions', href: '#selected-work' },
+    { label: 'Commissions', href: '#selected-work' },
     { label: 'FAQ', href: '#faq' },
   ],
   headerCtaLabel: 'Reserve Studio Time',

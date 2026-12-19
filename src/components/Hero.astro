@@ -7,8 +7,8 @@ const cabinImg = resolveImage(c.hero.cabinImageSrc);
 const exteriorImg = resolveImage(c.hero.exteriorImageSrc);
 ---
 
-<section id="top" aria-labelledby="hero-heading" class="scroll-mt-16 border-b border-[#D7E0DD] bg-white">
-  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+<section id="top" aria-labelledby="hero-heading" class="scroll-mt-20 border-b border-[#D7E0DD] bg-white">
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-10">
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
       <!-- Left 55%: Headline + Practical Subhead + Dominant CTAs + Compact Quick-Jump Bar -->
       <div class="lg:col-span-7">
@@ -46,7 +46,7 @@ const exteriorImg = resolveImage(c.hero.exteriorImageSrc);
             </svg>
             <span>
               {c.hero.secondaryCtaLabel}{' '}
-              <span class="font-mono font-medium tabular-nums">{c.phoneDisplay}</span>
+              <span class="whitespace-nowrap font-semibold tabular-nums">{c.phoneDisplay}</span>
             </span>
           </a>
         </div>
@@ -107,9 +107,9 @@ const exteriorImg = resolveImage(c.hero.exteriorImageSrc);
               />
             )}
           </div>
-          <figcaption class="flex items-center justify-between gap-3 border-t border-[#D7E0DD] bg-white px-3.5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.06em] text-[#0E1A18]">
+          <figcaption class="flex items-center gap-2 border-t border-[#D7E0DD] bg-white px-4 py-2.5 text-xs font-semibold text-[#0E1A18]">
+            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F766E]" aria-hidden="true"></span>
             <span class="truncate">{c.hero.cabinCaption}</span>
-            <span class="shrink-0 text-[#0F766E]">01</span>
           </figcaption>
         </figure>
 
@@ -139,9 +139,9 @@ const exteriorImg = resolveImage(c.hero.exteriorImageSrc);
               />
             )}
           </div>
-          <figcaption class="flex items-center justify-between gap-3 border-t border-[#D7E0DD] bg-white px-3.5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.06em] text-[#0E1A18]">
+          <figcaption class="flex items-center gap-2 border-t border-[#D7E0DD] bg-white px-4 py-2.5 text-xs font-semibold text-[#0E1A18]">
+            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F766E]" aria-hidden="true"></span>
             <span class="truncate">{c.hero.exteriorCaption}</span>
-            <span class="shrink-0 text-[#0F766E]">02</span>
           </figcaption>
         </figure>
       </div>

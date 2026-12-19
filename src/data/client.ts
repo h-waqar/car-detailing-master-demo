@@ -281,18 +281,18 @@ export const clientConfig: ClientConfig = {
         packageId: 'paint-correction-ceramic',
       },
     ],
-    primaryCtaLabel: 'Build Your Estimate',
+    primaryCtaLabel: 'Start Your Estimate',
     secondaryCtaLabel: 'Call / Text',
     studioMetaLine:
-      '1705 P Ave, Downtown Plano · Mon–Sat 8:00\u00A0AM\u00A0–\u00A06:00\u00A0PM · Indoor bay, by appointment',
+      '1705 P Ave, Downtown Plano · Mon–Sat 8\u00A0AM–6\u00A0PM · By appointment',
     cabinImageSrc: '/images/hero-cabin.webp',
     cabinImageAlt:
       'Spotless perforated leather luxury SUV cockpit with clean stitching, dust-free vents, and dry factory finish inside Detail Doctor in Downtown Plano',
-    cabinCaption: 'CABIN · STEAM & CLEAN LEATHER',
+    cabinCaption: 'Cabin — Steam cleaning & matte leather care',
     exteriorImageSrc: '/images/hero-exterior.webp',
     exteriorImageAlt:
       'Midnight-blue luxury SUV fender and hood displaying crisp swirl-free metallic paint depth inside a bright white Plano detailing bay',
-    exteriorCaption: 'PAINT · POLISH & CERAMIC',
+    exteriorCaption: 'Paint — Machine polish & ceramic protection',
   },
   featuredQuote: {
     text: 'Dropped off on P Ave before work and picked up on time at 4:30. Opened the door to a clean, neutral cabin with no heavy pine spray or slick steering wheel.',

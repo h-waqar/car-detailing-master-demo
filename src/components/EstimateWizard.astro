@@ -288,6 +288,7 @@ const labelCls =
               id="wiz-notes"
               name="notes"
               rows="3"
+              maxlength="4000"
               enterkeyhint="enter"
               placeholder={w.notesPlaceholder}
               class={inputCls}
@@ -333,6 +334,7 @@ const labelCls =
                 name="name"
                 type="text"
                 required
+                maxlength="160"
                 autocomplete="name"
                 inputmode="text"
                 enterkeyhint="next"
@@ -357,6 +359,7 @@ const labelCls =
                 name="contact"
                 type="text"
                 required
+                maxlength="160"
                 autocomplete="tel"
                 inputmode="text"
                 enterkeyhint="send"
@@ -727,8 +730,7 @@ const labelCls =
   const isValidContact = (val: string): boolean => {
     const trimmed = val.trim();
     if (!trimmed) return false;
-    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    if (emailRe.test(trimmed)) return true;
+    if (extractOptionalEmail(trimmed) !== null) return true;
     const digits = trimmed.replace(/\D/g, '');
     const hasLetters = /[a-zA-Z]/.test(trimmed);
     return !hasLetters && digits.length >= 10 && digits.length <= 15;
@@ -975,7 +977,12 @@ const labelCls =
       p.classList.toggle('hidden', Number(p.dataset.wizardStep) !== currentStep);
     });
     if (currentStep === 3) {
-      turnstile.ensureRendered();
+      clearTurnstileError();
+      if (turnstile.isMounted() && !turnstile.getToken()) {
+        turnstile.reset();
+      } else {
+        turnstile.ensureRendered();
+      }
     }
     stepJumpBtns.forEach((btn) => {
       const stepNum = Number(btn.dataset.stepJump);
@@ -1114,7 +1121,7 @@ const labelCls =
     form?.reset();
     clearAllErrors();
     idempotency.clear();
-    turnstile.reset();
+    turnstile.clearToken();
     clearTurnstileError();
 
     if (!preserveSelection) {
@@ -1219,6 +1226,10 @@ const labelCls =
       wizardHeader?.classList.add('hidden');
       form.classList.add('hidden');
       successBox.classList.remove('hidden');
+      successBox.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'start',
+      });
       successBox.focus({ preventScroll: true });
     };
 

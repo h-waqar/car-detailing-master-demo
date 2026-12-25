@@ -135,6 +135,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 name="name"
                 type="text"
                 required
+                maxlength="160"
                 autocomplete="name"
                 inputmode="text"
                 enterkeyhint="next"
@@ -158,6 +159,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 name="contact"
                 type="text"
                 required
+                maxlength="160"
                 autocomplete="on"
                 inputmode="text"
                 enterkeyhint="next"
@@ -219,6 +221,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
               id="gw-notes"
               name="notes"
               rows="3"
+              maxlength="4000"
               autocomplete="off"
               inputmode="text"
               enterkeyhint="done"
@@ -545,7 +548,6 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     },
   });
 
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const PHONE_CHARS_RE = /^[+\d\s().-]+$/;
 
   let focusTimer: number | null = null;
@@ -553,7 +555,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const isValidContact = (raw: string): boolean => {
     const val = raw.trim();
     if (!val) return false;
-    if (EMAIL_RE.test(val)) return true;
+    if (extractOptionalEmail(val) !== null) return true;
     const digits = val.replace(/\D/g, '');
     return PHONE_CHARS_RE.test(val) && digits.length >= 7 && digits.length <= 15;
   };
@@ -797,7 +799,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
       if (!turnstileSiteKey) {
         showSummaryAlert(
-          `Bot verification is not configured for this preview build. Your details are saved below — call or text Erik directly at ${bookingMeta.phoneDisplay}.`,
+          `Bot verification is not configured for this preview build. Your details are saved above — call or text Erik directly at ${bookingMeta.phoneDisplay}.`,
           true
         );
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -864,7 +866,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
           }
           turnstile.reset();
           showSummaryAlert(
-            `${res.message} Your details are still saved below — try sending again or call/text ${bookingMeta.phoneDisplay}.`,
+            `${res.message} Your details are still saved above — try sending again or call/text ${bookingMeta.phoneDisplay}.`,
             true
           );
           const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

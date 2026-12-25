@@ -2,7 +2,9 @@ export const TURNSTILE_EXPECTED_ACTION = 'form_submit' as const;
 const TURNSTILE_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 const TURNSTILE_SCRIPT_ATTR = 'data-cf-turnstile-script';
 const REF_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-const SINGLE_EMAIL_PATTERN = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
+// Matches backend Zod v4 `z.email()` + `normalizeSingleEmail` lowercase single-address rules
+const SINGLE_EMAIL_PATTERN =
+  /^(?!\.)(?!.*\.\.)([a-z0-9_'+\-.]*)[a-z0-9_+-]@([a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/;
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHAR_PATTERN = /[\x00-\x1f\x7f]/;
 
@@ -47,6 +49,8 @@ export interface IdempotencyManager {
 export interface TurnstileController {
   ensureRendered(): void;
   getToken(): string;
+  clearToken(): void;
+  isMounted(): boolean;
   reset(): void;
   hasLoadError(): boolean;
 }
@@ -361,14 +365,31 @@ export function mountTurnstileWidget(options: MountTurnstileOptions): TurnstileC
 
   return {
     ensureRendered(): void {
+      if (widgetId !== null && loadError && typeof window !== 'undefined' && window.turnstile) {
+        token = '';
+        loadError = false;
+        try {
+          window.turnstile.reset(widgetId);
+        } catch {
+          // Ignore widget reset errors if DOM was detached
+        }
+        return;
+      }
       renderNow();
     },
     getToken(): string {
       return token;
     },
+    clearToken(): void {
+      token = '';
+    },
+    isMounted(): boolean {
+      return widgetId !== null;
+    },
     reset(): void {
       token = '';
       if (widgetId !== null && typeof window !== 'undefined' && window.turnstile) {
+        loadError = false;
         try {
           window.turnstile.reset(widgetId);
         } catch {

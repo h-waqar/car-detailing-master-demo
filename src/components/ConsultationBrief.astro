@@ -766,7 +766,6 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     clearAllErrors();
     clearTurnstileError();
     idempotency.clear();
-    turnstile.reset();
     setServiceNotice('');
     setOwnership(meta.defaultOwnership);
     selectedServices = new Set(meta.defaultServices);
@@ -775,6 +774,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     if (submitLive) submitLive.textContent = '';
     successBox?.classList.add('hidden');
     form?.classList.remove('hidden');
+    turnstile.reset();
   };
 
   window.addEventListener('apex:prefill-brief', (e) => {
@@ -980,7 +980,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
         if (res.ok) {
           idempotency.clear();
-          turnstile.reset();
+          turnstile.clearToken();
           showReceipt(payload, { isLive: true, referenceId: res.referenceId });
         } else {
           if (res.isConflict) {

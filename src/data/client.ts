@@ -1,3 +1,5 @@
+import { resolveFormsApiEndpoint } from '../lib/forms-api';
+
 export type VehicleClassId = 'sedan' | 'midsize' | 'fullsize' | 'exotic';
 
 export interface NavItem {
@@ -119,9 +121,10 @@ export interface ClientConfig {
   googleRating: string;
   reviewCount: number;
   reviewCountDisplay: string;
-  leadApiUrl: string;
+  siteSlug: string;
+  formsApiUrl: string;
+  turnstileSiteKey: string;
   demoMode: boolean;
-  web3formsKey: string;
   navLinks: NavItem[];
   hero: {
     statusLabel: string;
@@ -245,9 +248,14 @@ export const clientConfig: ClientConfig = {
   googleRating: '5.0',
   reviewCount: 20,
   reviewCountDisplay: '20+',
-  leadApiUrl: import.meta.env.PUBLIC_LEAD_API_URL ?? '',
+  siteSlug: 'detail-doctor',
+  formsApiUrl: resolveFormsApiEndpoint(
+    'detail-doctor',
+    import.meta.env.PUBLIC_FORMS_API_URL,
+    import.meta.env.PUBLIC_FORMS_API_BASE_URL,
+  ),
+  turnstileSiteKey: (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(),
   demoMode: true,
-  web3formsKey: 'DEMO_MODE',
   navLinks: [
     { label: 'Pricing Menu', href: '#pricing' },
     { label: 'Cabin & Paint', href: '#disciplines' },

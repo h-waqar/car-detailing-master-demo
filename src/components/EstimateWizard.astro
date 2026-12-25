@@ -26,6 +26,7 @@ const initialDropOff = w.dropOffOptionsByTier[defaultTierId] ?? {
 };
 
 const wizardDataJson = JSON.stringify({
+  siteSlug: c.siteSlug,
   businessName: c.businessName,
   classes: c.vehicleClasses,
   packages: allPackages,
@@ -123,7 +124,8 @@ const labelCls =
       <form
         id="dd-estimate-form"
         data-wizard-form
-        data-lead-api-url={c.leadApiUrl}
+        data-forms-api-url={c.formsApiUrl}
+        data-turnstile-site-key={c.turnstileSiteKey}
         data-submit-label={w.submitLabel}
         data-submitting-label={w.submittingLabel}
         novalidate
@@ -405,6 +407,28 @@ const labelCls =
             </p>
           </div>
 
+          {c.formsApiUrl && (
+            <div
+              data-wiz-turnstile-wrap
+              tabindex="-1"
+              class="scroll-mt-[120px] rounded-[4px] border border-[#D7E0DD] bg-[#F2F5F4]/60 p-4 focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+            >
+              <p class={labelCls}>
+                Security Verification <span class="text-[#0F766E]" aria-hidden="true">*</span>
+              </p>
+              <div
+                data-wiz-turnstile-container
+                class:list={[c.turnstileSiteKey && 'min-h-[65px]']}
+              ></div>
+              <p
+                id="wiz-turnstile-error"
+                data-wiz-turnstile-error
+                role="alert"
+                class="mt-2 hidden text-[13px] font-medium text-red-700"
+              ></p>
+            </div>
+          )}
+
           <!-- Accessible API Error & Retry Banner Right Above Submit -->
           <div
             id="wiz-api-error"
@@ -462,7 +486,7 @@ const labelCls =
             data-rec-ref-badge
             class="inline-flex items-center rounded-[4px] border border-[#B8C7C2] bg-[#F2F5F4] px-3 py-1 font-mono text-xs font-medium text-[#0E1A18] tabular-nums"
           >
-            Ref #DD-000000
+            Ref DD-2026-4K9M
           </span>
         </div>
 
@@ -599,6 +623,17 @@ const labelCls =
 <script id="dd-wizard-data" type="application/json" set:html={wizardDataJson} />
 
 <script>
+  import {
+    createIdempotencyManager,
+    extractOptionalEmail,
+    formatBareReferenceId,
+    generateBareReferenceId,
+    mountTurnstileWidget,
+    sanitizeSourceUrl,
+    submitStep2Form,
+    type Step2SubmissionFields,
+  } from '../lib/forms-api';
+
   type ClassId = 'sedan' | 'midsize' | 'fullsize' | 'exotic';
 
   interface DropOffConfig {
@@ -607,6 +642,7 @@ const labelCls =
   }
 
   interface PricingBundle {
+    siteSlug: string;
     businessName: string;
     classes: { id: ClassId; label: string }[];
     packages: { id: string; name: string; formValue: string; basePrice: Record<ClassId, number | null> }[];
@@ -621,6 +657,7 @@ const labelCls =
   const bundle: PricingBundle = dataNode?.textContent
     ? JSON.parse(dataNode.textContent)
     : {
+        siteSlug: 'detail-doctor',
         businessName: 'Detail Doctor',
         classes: [],
         packages: [],
@@ -637,6 +674,9 @@ const labelCls =
   const successBox = document.querySelector<HTMLElement>('[data-wiz-success]');
   const apiErrBox = document.querySelector<HTMLElement>('[data-wiz-api-error]');
   const apiErrMsg = document.querySelector<HTMLElement>('[data-wiz-api-error-msg]');
+  const turnstileWrap = document.querySelector<HTMLElement>('[data-wiz-turnstile-wrap]');
+  const turnstileContainer = document.querySelector<HTMLElement>('[data-wiz-turnstile-container]');
+  const turnstileErrEl = document.querySelector<HTMLElement>('[data-wiz-turnstile-error]');
   const ballparkEl = document.querySelector<HTMLElement>('[data-wizard-ballpark]');
   const mobileStepTitle = document.querySelector<HTMLElement>('[data-mobile-step-title]');
   const recapSummaryEl = document.querySelector<HTMLElement>('[data-recap-summary]');
@@ -657,6 +697,10 @@ const labelCls =
 
   const submitBtn = document.querySelector<HTMLButtonElement>('[data-wiz-submit]');
   const submitLabel = document.querySelector<HTMLElement>('[data-wiz-submit-label]');
+
+  const formsApiUrl = (form?.dataset.formsApiUrl || '').trim();
+  const turnstileSiteKey = (form?.dataset.turnstileSiteKey || '').trim();
+  const idempotency = createIdempotencyManager(bundle.siteSlug || 'detail-doctor');
 
   const DEFAULT_CLASS: ClassId = 'sedan';
   const DEFAULT_PKG = 'full-restoration';
@@ -690,12 +734,6 @@ const labelCls =
     return !hasLetters && digits.length >= 10 && digits.length <= 15;
   };
 
-  const generateLocalReferenceId = (): string => {
-    const stamp = Date.now().toString(36).slice(-4).toUpperCase();
-    const rand = Math.floor(10 + Math.random() * 89).toString();
-    return `DD-${stamp}${rand}`;
-  };
-
   const clearApiError = () => {
     apiErrBox?.classList.add('hidden');
     if (apiErrMsg) apiErrMsg.textContent = '';
@@ -709,6 +747,43 @@ const labelCls =
       block: 'nearest',
     });
   };
+
+  const clearTurnstileError = () => {
+    if (turnstileErrEl) {
+      turnstileErrEl.textContent = '';
+      turnstileErrEl.classList.add('hidden');
+    }
+    turnstileWrap?.classList.remove('border-red-600');
+    turnstileWrap?.classList.add('border-[#D7E0DD]');
+  };
+
+  const showTurnstileError = (message: string) => {
+    if (turnstileErrEl) {
+      turnstileErrEl.textContent = message;
+      turnstileErrEl.classList.remove('hidden');
+    }
+    turnstileWrap?.classList.remove('border-[#D7E0DD]');
+    turnstileWrap?.classList.add('border-red-600');
+  };
+
+  const turnstile = mountTurnstileWidget({
+    container: turnstileContainer,
+    siteKey: formsApiUrl ? turnstileSiteKey : '',
+    theme: 'light',
+    action: 'form_submit',
+    deferInitialRender: true,
+    onToken: () => {
+      clearTurnstileError();
+    },
+    onExpired: () => {
+      showTurnstileError('Verification expired. Please complete the check again before submitting.');
+    },
+    onError: () => {
+      showTurnstileError(
+        'Security verification could not load. Please allow Cloudflare Turnstile or call/text us directly.'
+      );
+    },
+  });
 
   const clearFieldError = (input: HTMLInputElement | null) => {
     if (!input) return;
@@ -735,6 +810,7 @@ const labelCls =
 
   const clearAllErrors = () => {
     clearApiError();
+    clearTurnstileError();
     form?.querySelectorAll<HTMLInputElement>('[required]').forEach((input) => clearFieldError(input));
   };
 
@@ -892,9 +968,15 @@ const labelCls =
   const goToStep = (next: number, options: { shouldScroll?: boolean } = {}) => {
     currentStep = Math.max(1, Math.min(3, next));
     clearApiError();
+    if (currentStep !== 3) {
+      clearTurnstileError();
+    }
     stepPanels.forEach((p) => {
       p.classList.toggle('hidden', Number(p.dataset.wizardStep) !== currentStep);
     });
+    if (currentStep === 3) {
+      turnstile.ensureRendered();
+    }
     stepJumpBtns.forEach((btn) => {
       const stepNum = Number(btn.dataset.stepJump);
       const isCurrent = stepNum === currentStep;
@@ -1031,6 +1113,9 @@ const labelCls =
   const resetWizardState = (preserveSelection = false) => {
     form?.reset();
     clearAllErrors();
+    idempotency.clear();
+    turnstile.reset();
+    clearTurnstileError();
 
     if (!preserveSelection) {
       activeClass = DEFAULT_CLASS;
@@ -1092,7 +1177,7 @@ const labelCls =
     window.setTimeout(() => document.getElementById('wiz-vehicle')?.focus({ preventScroll: true }), 300);
   });
 
-  // Form Submission (Enter-key safe on Steps 1-2, Heroku Lead API JSON POST + clean preview fallback)
+  // Form Submission (Enter-key safe on Steps 1-2, Step 2 Forms API JSON POST with Turnstile & Idempotency-Key + clean preview fallback)
   if (form && successBox && submitBtn && submitLabel) {
     const defaultLabel = form.dataset.submitLabel || 'Request Downtown Plano Estimate';
     const loadingLabel = form.dataset.submittingLabel || 'Sending estimate request…';
@@ -1113,11 +1198,9 @@ const labelCls =
         if (el) el.textContent = val || '-';
       };
 
-      const formattedRef = receipt.referenceId.startsWith('#')
-        ? receipt.referenceId
-        : `#${receipt.referenceId}`;
-      setTxt('[data-rec-ref-badge]', `Ref ${formattedRef}`);
-      setTxt('[data-rec-ref]', formattedRef);
+      const bareRef = formatBareReferenceId(receipt.referenceId, 'DD');
+      setTxt('[data-rec-ref-badge]', `Ref ${bareRef}`);
+      setTxt('[data-rec-ref]', bareRef);
       setTxt('[data-rec-name]', receipt.name);
       setTxt('[data-rec-contact]', receipt.contact);
       setTxt('[data-rec-vehicle]', receipt.vehicle);
@@ -1171,6 +1254,7 @@ const labelCls =
       }
 
       clearApiError();
+      clearTurnstileError();
       if (!validateStep2()) return;
       if (!validateStep3()) return;
 
@@ -1204,82 +1288,89 @@ const labelCls =
         estimatedRange,
       };
 
-      const apiUrl = (form.dataset.leadApiUrl || '').trim();
-
-      if (honeypotChecked || !apiUrl) {
+      if (honeypotChecked || !formsApiUrl) {
         showReceipt({
           ...baseReceipt,
-          referenceId: generateLocalReferenceId(),
+          referenceId: generateBareReferenceId('DD'),
         });
         return;
       }
 
-      const apiPayload = {
-        siteSlug: 'detail-doctor',
-        businessName: bundle.businessName,
-        submittedAt: new Date().toISOString(),
-        sourceUrl: window.location.href,
-        customer: {
-          name: nameVal,
-          contact: contactVal,
-        },
-        vehicle: {
-          model: vehicleVal,
+      if (formsApiUrl && !turnstileSiteKey) {
+        showApiError(
+          'Online estimate submissions are temporarily unavailable because security verification is not configured.'
+        );
+        return;
+      }
+
+      const token = turnstile.getToken();
+      if (!token) {
+        turnstile.ensureRendered();
+        showTurnstileError(
+          turnstile.hasLoadError()
+            ? 'Security verification could not load. Please allow Cloudflare Turnstile or call/text us directly.'
+            : 'Please complete the security verification check before submitting.'
+        );
+        turnstileWrap?.scrollIntoView({
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+          block: 'nearest',
+        });
+        turnstileWrap?.focus({ preventScroll: true });
+        return;
+      }
+
+      const fields: Step2SubmissionFields = {
+        formType: 'estimate',
+        customerName: nameVal,
+        customerContact: contactVal,
+        customerEmail: extractOptionalEmail(contactVal),
+        notes: notesVal || null,
+        sourceUrl: sanitizeSourceUrl(window.location.href),
+        payload: {
+          businessName: bundle.businessName,
+          vehicleModel: vehicleVal,
           sizeClass,
-        },
-        scope: {
           tier,
           modifiers: modLabels,
           estimatedRange,
+          dropoffWindow: activeWindow,
         },
-        dropoffWindow: activeWindow,
-        notes: notesVal,
-        honeypot: '',
       };
+
+      const idempotencyKey = idempotency.getKey(fields);
 
       submitBtn.disabled = true;
       submitBtn.setAttribute('aria-busy', 'true');
       submitLabel.textContent = loadingLabel;
 
-      const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 12000);
-
       try {
-        const res = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(apiPayload),
-          signal: controller.signal,
+        const res = await submitStep2Form({
+          url: formsApiUrl,
+          idempotencyKey,
+          fields,
+          turnstileToken: token,
+          honeypot: '',
+          fallbackPrefix: 'DD',
         });
-        const json = (await res.json().catch(() => ({}))) as {
-          ok?: boolean;
-          referenceId?: string;
-          id?: string;
-          error?: string;
-          message?: string;
-        };
 
-        if (res.ok && json.ok !== false) {
+        if (res.ok) {
+          idempotency.clear();
+          turnstile.reset();
           showReceipt({
             ...baseReceipt,
-            referenceId: json.referenceId || json.id || generateLocalReferenceId(),
+            referenceId: res.referenceId,
           });
         } else {
-          showApiError(
-            json.error ||
-              json.message ||
-              'We could not submit your estimate request right now (server error).'
-          );
+          if (res.isConflict) {
+            idempotency.clear();
+          }
+          turnstile.reset();
+          showApiError(res.message);
         }
-      } catch (err) {
-        const isAbort = err instanceof DOMException && err.name === 'AbortError';
-        showApiError(
-          isAbort
-            ? 'The request timed out after 12 seconds. Please check your connection and try again.'
-            : 'Unable to reach our estimate desk right now due to a network error.'
-        );
+      } catch {
+        turnstile.reset();
+        showApiError('Unable to reach our estimate desk right now due to a network error.');
       } finally {
-        window.clearTimeout(timeoutId);
         submitBtn.disabled = false;
         submitBtn.removeAttribute('aria-busy');
         submitLabel.textContent = defaultLabel;

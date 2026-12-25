@@ -1,3 +1,5 @@
+import { resolveFormsApiEndpoint } from '../lib/forms-api';
+
 export interface NavItem {
   label: string;
   href: string;
@@ -117,7 +119,8 @@ export interface ClientConfig {
   googleRating: string;
   reviewCount: number;
   reviewCountDisplay: string;
-  leadApiUrl: string;
+  formsApiUrl: string;
+  turnstileSiteKey: string;
   navLinks: NavItem[];
   headerCtaLabel: string;
   hero: {
@@ -218,7 +221,12 @@ export const clientConfig: ClientConfig = {
   googleRating: '5.0',
   reviewCount: 18,
   reviewCountDisplay: '18+',
-  leadApiUrl: import.meta.env.PUBLIC_LEAD_API_URL ?? '',
+  formsApiUrl: resolveFormsApiEndpoint(
+    'dgn',
+    import.meta.env.PUBLIC_FORMS_API_URL,
+    import.meta.env.PUBLIC_FORMS_API_BASE_URL,
+  ),
+  turnstileSiteKey: (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(),
   navLinks: [
     { label: 'Wraps & Specs', href: '#configurator' },
     { label: 'Lookbook', href: '#lookbook' },

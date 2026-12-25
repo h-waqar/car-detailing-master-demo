@@ -2,9 +2,10 @@
 import { clientConfig as c } from '../data/client';
 
 const bf = c.briefForm;
-const isPreviewMode = !c.leadApiUrl && (c.demoMode || !c.web3formsKey || c.web3formsKey === 'DEMO_MODE');
+const isPreviewMode = !c.formsApiUrl;
 
 const briefMetaJson = JSON.stringify({
+  siteSlug: c.siteSlug,
   businessName: c.businessName,
   phoneDisplay: c.phoneDisplay,
   isPreviewMode,
@@ -42,15 +43,14 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       <form
         id="apex-brief-form"
         data-apex-form
-        data-lead-api-url={c.leadApiUrl}
+        data-forms-api-url={c.formsApiUrl}
+        data-turnstile-site-key={c.turnstileSiteKey}
         data-preview-mode={String(isPreviewMode)}
         data-submit-label={bf.submitLabel}
         data-submitting-label={bf.submittingLabel}
         novalidate
         class="space-y-7"
       >
-        <input type="hidden" name="access_key" value={c.web3formsKey} />
-        <input type="hidden" name="subject" value={`New Consultation Brief | ${c.businessName}`} />
         <input type="hidden" name="ownership_status" value={bf.defaultOwnership} data-brief-ownership-input />
         <input type="hidden" name="services" value={bf.defaultServices.join(', ')} data-brief-services-input />
         <input type="hidden" name="preferred_channel" value={bf.defaultChannel} data-brief-channel-input />
@@ -262,6 +262,29 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
           </p>
         </div>
 
+        {/* Cloudflare Turnstile Verification (rendered only when Step 2 Forms API is configured) */}
+        {c.formsApiUrl && (
+          <div
+            data-apex-turnstile-wrap
+            tabindex="-1"
+            class="scroll-mt-[120px] border border-hairline bg-limestone/60 p-4 focus:outline-none focus:ring-2 focus:ring-oxblood"
+          >
+            <p class={labelCls}>
+              Security Verification <span class="text-oxblood" aria-hidden="true">*</span>
+            </p>
+            <div
+              data-apex-turnstile-container
+              class:list={[c.turnstileSiteKey && 'min-h-[65px]']}
+            ></div>
+            <p
+              id="apex-turnstile-error"
+              data-apex-turnstile-error
+              role="alert"
+              class="mt-2 hidden text-[13px] font-medium text-oxblood"
+            ></p>
+          </div>
+        )}
+
         {/* Accessible Network / API Error & Retry Banner Directly Above Submit */}
         <div
           id="apex-network-error"
@@ -316,7 +339,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
             data-apex-brief-id
             class="border border-oxblood bg-oxblood-tint px-3 py-1 font-mono text-xs font-medium text-oxblood tabular-nums"
           >
-            #APX-2026-000000
+            APX-2026-0000
           </span>
         </div>
 
@@ -372,7 +395,19 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 <script id="apex-brief-meta" type="application/json" set:html={briefMetaJson} />
 
 <script>
+  import {
+    createIdempotencyManager,
+    extractOptionalEmail,
+    formatBareReferenceId,
+    generateBareReferenceId,
+    mountTurnstileWidget,
+    sanitizeSourceUrl,
+    submitStep2Form,
+    type Step2SubmissionFields,
+  } from '../lib/forms-api';
+
   interface BriefMeta {
+    siteSlug: string;
     businessName: string;
     phoneDisplay: string;
     isPreviewMode: boolean;
@@ -385,6 +420,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const meta: BriefMeta = metaNode?.textContent
     ? JSON.parse(metaNode.textContent)
     : {
+        siteSlug: 'apex',
         businessName: 'Apex Ceramic Studio',
         phoneDisplay: '(512) 555-0194',
         isPreviewMode: true,
@@ -400,8 +436,46 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const errBox = document.querySelector<HTMLElement>('[data-apex-error]');
   const networkErrBanner = document.querySelector<HTMLElement>('[data-apex-network-error]');
   const networkErrMsg = document.querySelector<HTMLElement>('[data-apex-network-error-msg]');
+  const turnstileWrap = document.querySelector<HTMLElement>('[data-apex-turnstile-wrap]');
+  const turnstileContainer = document.querySelector<HTMLElement>('[data-apex-turnstile-container]');
+  const turnstileErrEl = document.querySelector<HTMLElement>('[data-apex-turnstile-error]');
   const submitBtn = document.querySelector<HTMLButtonElement>('[data-apex-submit]');
   const submitLabel = document.querySelector<HTMLElement>('[data-apex-submit-label]');
+
+  const formsApiUrl = (form?.dataset.formsApiUrl || '').trim();
+  const turnstileSiteKey = (form?.dataset.turnstileSiteKey || '').trim();
+  const idempotency = createIdempotencyManager(meta.siteSlug || 'apex');
+
+  const showTurnstileError = (message: string) => {
+    if (turnstileErrEl) {
+      turnstileErrEl.textContent = message;
+      turnstileErrEl.classList.remove('hidden');
+    }
+  };
+
+  const clearTurnstileError = () => {
+    if (turnstileErrEl) {
+      turnstileErrEl.textContent = '';
+      turnstileErrEl.classList.add('hidden');
+    }
+  };
+
+  const turnstile = mountTurnstileWidget({
+    container: formsApiUrl ? turnstileContainer : null,
+    siteKey: formsApiUrl ? turnstileSiteKey : '',
+    theme: 'light',
+    onToken: () => {
+      clearTurnstileError();
+    },
+    onExpired: () => {
+      showTurnstileError('Verification expired—please verify again before submitting.');
+    },
+    onError: () => {
+      showTurnstileError(
+        `Verification could not load. Please retry or call our Austin desk at ${meta.phoneDisplay}.`
+      );
+    },
+  });
 
   const ownershipBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ownership-btn]'));
   const serviceBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-brief-service-btn]'));
@@ -703,6 +777,9 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     cancelPendingFocus();
     form?.reset();
     clearAllErrors();
+    clearTurnstileError();
+    idempotency.clear();
+    turnstile.reset();
     setServiceNotice('');
     setOwnership(meta.defaultOwnership);
     selectedServices = new Set(meta.defaultServices);
@@ -767,7 +844,6 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   if (form && successBox && errBox && submitBtn && submitLabel) {
     const defaultLabel = form.dataset.submitLabel || 'Submit Consultation Brief';
     const loadingLabel = form.dataset.submittingLabel || 'Submitting brief…';
-    const isPreview = form.dataset.previewMode === 'true' || meta.isPreviewMode;
     const requiredFields = Array.from(form.querySelectorAll<HTMLInputElement>('[required]'));
 
     requiredFields.forEach((field) => {
@@ -783,32 +859,13 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       });
     });
 
-    const generateBriefId = () => {
-      const year = new Date().getFullYear();
-      const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-      const bytes = new Uint8Array(6);
-      if (window.crypto?.getRandomValues) {
-        window.crypto.getRandomValues(bytes);
-      } else {
-        for (let i = 0; i < bytes.length; i++) {
-          bytes[i] = Math.floor(Math.random() * 256);
-        }
-      }
-      const suffix = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
-      return `#APX-${year}-${suffix}`;
-    };
-
-    const normalizeReferenceId = (raw?: string): string => {
-      const trimmed = (raw || '').trim();
-      if (!trimmed) return generateBriefId();
-      return trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
-    };
-
     const showReceipt = (
       payload: Record<string, string>,
       opts: { isLive: boolean; referenceId?: string }
     ) => {
-      const briefId = opts.isLive ? normalizeReferenceId(opts.referenceId) : generateBriefId();
+      const briefId = opts.isLive
+        ? formatBareReferenceId(opts.referenceId, 'APX')
+        : generateBareReferenceId('APX');
       const setTxt = (sel: string, val: string) => {
         const el = successBox.querySelector<HTMLElement>(sel);
         if (el) el.textContent = val || '-';
@@ -820,6 +877,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       setTxt('[data-apex-rec-channel]', `${payload.preferred_channel || 'Text'} (${payload.contact || '-'})`);
 
       clearAllErrors();
+      clearTurnstileError();
       form.classList.add('hidden');
       successBox.classList.remove('hidden');
       if (submitLive) {
@@ -869,120 +927,76 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       );
       const honeypotChecked = Boolean(form.querySelector<HTMLInputElement>('input[name="botcheck"]')?.checked);
 
-      if (honeypotChecked) {
+      if (honeypotChecked || !formsApiUrl) {
         showReceipt(payload, { isLive: false });
         return;
       }
 
-      const leadApiUrl = (form.dataset.leadApiUrl || '').trim();
+      if (!turnstileSiteKey) {
+        showNetworkError(
+          `Bot verification is not configured for this preview build. Please call our Austin desk directly at ${meta.phoneDisplay}.`
+        );
+        return;
+      }
 
-      if (leadApiUrl) {
-        const apiBody = {
-          siteSlug: 'apex',
+      const token = turnstile.getToken();
+      if (!token) {
+        showTurnstileError(
+          turnstile.hasLoadError()
+            ? `Verification could not load. Please retry or call our Austin desk at ${meta.phoneDisplay}.`
+            : 'Please complete the security verification check above before submitting.'
+        );
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        turnstileWrap?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        turnstileWrap?.focus({ preventScroll: true });
+        return;
+      }
+
+      const fields: Step2SubmissionFields = {
+        formType: 'consultation',
+        customerName: payload.name || '',
+        customerContact: payload.contact || '',
+        customerEmail: extractOptionalEmail(payload.contact),
+        notes: payload.notes ? payload.notes : null,
+        sourceUrl: sanitizeSourceUrl(window.location.href),
+        payload: {
           businessName: meta.businessName,
-          submittedAt: new Date().toISOString(),
-          sourceUrl: window.location.href,
-          customer: {
-            name: payload.name,
-            contact: payload.contact,
-            preferredChannel: payload.preferred_channel,
-          },
-          vehicle: {
-            model: payload.vehicle,
-            ownership: payload.ownership_status,
-          },
-          scope: {
-            services: Array.from(selectedServices),
-          },
-          notes: payload.notes || '',
-          honeypot: '',
-        };
-
-        submitBtn.disabled = true;
-        submitBtn.setAttribute('aria-busy', 'true');
-        submitLabel.textContent = loadingLabel;
-
-        const controller = new AbortController();
-        const timeoutId = window.setTimeout(() => controller.abort(), 12000);
-
-        try {
-          const res = await fetch(leadApiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify(apiBody),
-            signal: controller.signal,
-          });
-          const json = (await res.json().catch(() => ({}))) as {
-            ok?: boolean;
-            referenceId?: string;
-            id?: string;
-            message?: string;
-          };
-          if (res.ok && json.ok !== false) {
-            showReceipt(payload, { isLive: true, referenceId: json.referenceId || json.id });
-          } else {
-            showNetworkError(
-              json.message || `Unable to deliver your brief right now (HTTP ${res.status}).`
-            );
-          }
-        } catch (err) {
-          const isTimeout = err instanceof DOMException && err.name === 'AbortError';
-          showNetworkError(
-            isTimeout
-              ? 'The studio booking server took too long to respond.'
-              : 'Network error while sending your brief.'
-          );
-        } finally {
-          window.clearTimeout(timeoutId);
-          submitBtn.disabled = false;
-          submitBtn.removeAttribute('aria-busy');
-          submitLabel.textContent = defaultLabel;
-        }
-        return;
-      }
-
-      if (isPreview || !payload.access_key || payload.access_key === 'DEMO_MODE') {
-        showReceipt(payload, { isLive: false });
-        return;
-      }
-
-      const bodyPayload: Record<string, string> = {
-        ...payload,
-        botcheck: '',
+          preferredChannel: payload.preferred_channel || meta.defaultChannel,
+          vehicleModel: payload.vehicle || '',
+          ownershipStatus: payload.ownership_status || meta.defaultOwnership,
+          services: Array.from(selectedServices),
+        },
       };
-      if (activeChannel === 'Email' && payload.contact && isValidEmail(payload.contact)) {
-        bodyPayload.replyto = payload.contact;
-      }
 
+      const idempotencyKey = idempotency.getKey(fields);
+
+      clearTurnstileError();
       submitBtn.disabled = true;
       submitBtn.setAttribute('aria-busy', 'true');
       submitLabel.textContent = loadingLabel;
 
-      const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 12000);
-
       try {
-        const res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(bodyPayload),
-          signal: controller.signal,
+        const res = await submitStep2Form({
+          url: formsApiUrl,
+          idempotencyKey,
+          fields,
+          turnstileToken: token,
+          honeypot: '',
+          fallbackPrefix: 'APX',
         });
-        const json = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
-        if (res.ok && json.success) {
-          showReceipt(payload, { isLive: true });
+
+        if (res.ok) {
+          idempotency.clear();
+          turnstile.reset();
+          showReceipt(payload, { isLive: true, referenceId: res.referenceId });
         } else {
-          showNetworkError(json.message || 'Unable to deliver your brief right now.');
+          if (res.isConflict) {
+            idempotency.clear();
+          }
+          turnstile.reset();
+          showNetworkError(res.message);
         }
-      } catch (err) {
-        const isTimeout = err instanceof DOMException && err.name === 'AbortError';
-        showNetworkError(
-          isTimeout
-            ? 'The booking server took too long to respond.'
-            : 'Network error while sending your brief.'
-        );
       } finally {
-        window.clearTimeout(timeoutId);
         submitBtn.disabled = false;
         submitBtn.removeAttribute('aria-busy');
         submitLabel.textContent = defaultLabel;

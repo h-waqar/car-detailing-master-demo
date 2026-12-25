@@ -1,3 +1,5 @@
+import { resolveFormsApiEndpoint } from '../lib/forms-api';
+
 export interface NavItem {
   label: string;
   href: string;
@@ -93,8 +95,9 @@ export interface ClientConfig {
   googleRating: string;
   reviewCount: number;
   demoMode: boolean;
-  leadApiUrl: string;
-  web3formsKey: string;
+  siteSlug: string;
+  formsApiUrl: string;
+  turnstileSiteKey: string;
   navLinks: NavItem[];
   headerCtaLabel: string;
   hero: {
@@ -210,8 +213,13 @@ export const clientConfig: ClientConfig = {
   googleRating: '4.9',
   reviewCount: 148,
   demoMode: true,
-  leadApiUrl: import.meta.env.PUBLIC_LEAD_API_URL ?? '',
-  web3formsKey: 'DEMO_MODE',
+  siteSlug: 'apex',
+  formsApiUrl: resolveFormsApiEndpoint(
+    'apex',
+    import.meta.env.PUBLIC_FORMS_API_URL,
+    import.meta.env.PUBLIC_FORMS_API_BASE_URL,
+  ),
+  turnstileSiteKey: (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(),
   navLinks: [
     { label: 'Capabilities', href: '#capabilities' },
     { label: 'PPF vs. Ceramic', href: '#protection-matrix' },

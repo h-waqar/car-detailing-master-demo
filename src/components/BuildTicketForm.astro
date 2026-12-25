@@ -251,6 +251,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   name="name"
                   type="text"
                   required
+                  maxlength="160"
                   autocomplete="name"
                   enterkeyhint="next"
                   placeholder={tf.namePlaceholder}
@@ -269,6 +270,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   type="tel"
                   inputmode="tel"
                   required
+                  maxlength="160"
                   autocomplete="tel"
                   enterkeyhint="next"
                   placeholder={tf.phonePlaceholder}
@@ -286,6 +288,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   name="email"
                   type="email"
                   inputmode="email"
+                  maxlength="254"
                   autocomplete="email"
                   enterkeyhint="next"
                   placeholder={tf.emailPlaceholder}
@@ -340,6 +343,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 id="dgn-notes"
                 name="notes"
                 rows="3"
+                maxlength="4000"
                 enterkeyhint="done"
                 placeholder={tf.notesPlaceholder}
                 class={inputCls}
@@ -364,7 +368,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
             <div
               data-dgn-turnstile-wrap
               tabindex="-1"
-              class="scroll-mt-[120px] border border-control-dark bg-carbon p-4 transition-colors focus:outline-none sm:p-5"
+              class="scroll-mt-[120px] border border-control-dark bg-carbon p-4 transition-colors focus:outline-none focus:ring-2 focus:ring-volt sm:p-5"
             >
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="font-mono text-xs font-bold uppercase tracking-[0.08em] text-ink-light">
@@ -585,7 +589,6 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const notesInput = document.getElementById('dgn-notes') as HTMLTextAreaElement | null;
 
   const STRICT_PHONE_RE = /^\+?(?:\(\d{2,4}\)|\d)(?:[\s.-]?(?:\(\d{2,4}\)|\d))*$/;
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const FALLBACK_FINISH = 'TBD at Bay Consultation';
   const WRAP_CERAMIC = 'Wrap Ceramic Topcoat';
   const PRIMARY_WRAP = 'Full Color-Change Wrap';
@@ -604,7 +607,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
   const isValidOptionalEmail = (raw: string): boolean => {
     const val = raw.trim();
-    return !val || (EMAIL_RE.test(val) && extractOptionalEmail(val) !== null);
+    return !val || extractOptionalEmail(val) !== null;
   };
 
   const hasWrapDiscipline = (): boolean =>
@@ -1072,6 +1075,8 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       if (submitLive) {
         submitLive.textContent = `Build ticket ${bareTicketCode} logged for ${summary.vehicle}.`;
       }
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      successBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
       successBox.focus({ preventScroll: true });
     };
 

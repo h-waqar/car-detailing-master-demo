@@ -175,6 +175,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 name="name"
                 type="text"
                 required
+                maxlength="160"
                 autocomplete="name"
                 inputmode="text"
                 enterkeyhint="next"
@@ -229,6 +230,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 name="contact"
                 type="tel"
                 required
+                maxlength="160"
                 autocomplete="tel"
                 inputmode="tel"
                 enterkeyhint="next"
@@ -253,6 +255,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
             id="apex-notes"
             name="notes"
             rows="3"
+            maxlength="4000"
             enterkeyhint="done"
             placeholder={bf.notesPlaceholder}
             class={inputCls}
@@ -490,7 +493,6 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const contactInput = document.getElementById('apex-contact') as HTMLInputElement | null;
   const notesInput = document.getElementById('apex-notes') as HTMLTextAreaElement | null;
 
-  const STRICT_EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
   const STRICT_PHONE_RE = /^\+?(?:\(\d{2,4}\)|\d)(?:[\s.-]?(?:\(\d{2,4}\)|\d))*$/;
   const ERROR_BOX_CLASSES = ['mb-5', 'border', 'border-oxblood', 'bg-oxblood-tint', 'p-3.5'];
 
@@ -502,22 +504,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
   const isValidEmail = (raw: string): boolean => {
     const val = raw.trim();
-    if (!val || val.length > 254 || !STRICT_EMAIL_RE.test(val)) return false;
-    const parts = val.split('@');
-    if (parts.length !== 2) return false;
-    const [local, domain] = parts;
-    if (!local || local.length > 64 || local.startsWith('.') || local.endsWith('.') || local.includes('..')) {
-      return false;
-    }
-    if (!domain || domain.length > 253 || domain.startsWith('.') || domain.endsWith('.') || domain.includes('..')) {
-      return false;
-    }
-    const labels = domain.split('.');
-    if (labels.length < 2 || labels.some((l) => !l || l.startsWith('-') || l.endsWith('-') || l.length > 63)) {
-      return false;
-    }
-    const tld = labels[labels.length - 1];
-    if (!/^[a-zA-Z]{2,63}$/.test(tld)) return false;
+    if (!val || extractOptionalEmail(val) === null) return false;
     if (contactInput && contactInput.type === 'email' && contactInput.value.trim() === val && contactInput.validity.typeMismatch) {
       return false;
     }
@@ -941,11 +928,17 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
       const token = turnstile.getToken();
       if (!token) {
+        const isLoadErr = turnstile.hasLoadError();
         showTurnstileError(
-          turnstile.hasLoadError()
-            ? `Verification could not load. Please retry or call our Austin desk at ${meta.phoneDisplay}.`
+          isLoadErr
+            ? `Verification could not load. Retrying now—if it does not appear, call our Austin desk at ${meta.phoneDisplay}.`
             : 'Please complete the security verification check above before submitting.'
         );
+        if (isLoadErr) {
+          turnstile.reset();
+        } else {
+          turnstile.ensureRendered();
+        }
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         turnstileWrap?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
         turnstileWrap?.focus({ preventScroll: true });

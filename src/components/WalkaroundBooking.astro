@@ -666,11 +666,11 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     clearAllErrors();
     clearTurnstileError();
     idempotency.clear();
-    turnstile.reset();
     selectServiceValue(preserveService || bookingMeta.defaultService);
     if (submitLive) submitLive.textContent = '';
     successBox?.classList.add('hidden');
     form?.classList.remove('hidden');
+    turnstile.reset();
   };
 
   window.addEventListener('gw:select-service', (e) => {
@@ -858,7 +858,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
         if (res.ok) {
           idempotency.clear();
-          turnstile.reset();
+          turnstile.clearToken();
           showReceipt(rawEntries, res.referenceId);
         } else {
           if (res.isConflict) {

@@ -479,7 +479,7 @@ const labelCls =
         role="status"
         aria-live="polite"
         tabindex="-1"
-        class="hidden space-y-5 p-6 focus:outline-none sm:p-8"
+        class="hidden scroll-mt-24 space-y-5 p-6 focus:outline-none sm:p-8"
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="inline-flex items-center rounded-[4px] border border-[#0F766E]/25 bg-[#E6F4F1] px-3 py-1 font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#0F766E]">
@@ -1316,10 +1316,11 @@ const labelCls =
 
       const token = turnstile.getToken();
       if (!token) {
+        const isLoadErr = turnstile.hasLoadError();
         turnstile.ensureRendered();
         showTurnstileError(
-          turnstile.hasLoadError()
-            ? 'Security verification could not load. Please allow Cloudflare Turnstile or call/text us directly.'
+          isLoadErr
+            ? 'Security verification could not load. Retrying now — if it does not appear, allow Cloudflare Turnstile or call/text us directly.'
             : 'Please complete the security verification check before submitting.'
         );
         turnstileWrap?.scrollIntoView({
@@ -1366,7 +1367,7 @@ const labelCls =
 
         if (res.ok) {
           idempotency.clear();
-          turnstile.reset();
+          turnstile.clearToken();
           showReceipt({
             ...baseReceipt,
             referenceId: res.referenceId,

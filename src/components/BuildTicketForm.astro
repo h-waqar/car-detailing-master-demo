@@ -441,7 +441,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         <div
           data-dgn-success
           tabindex="-1"
-          class="hidden space-y-6 py-2 focus:outline-none"
+          class="hidden scroll-mt-24 space-y-6 py-2 focus:outline-none"
         >
           <div class="flex flex-wrap items-center gap-2.5">
             <span
@@ -714,7 +714,6 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
           action: 'form_submit',
           onToken: () => {
             hideTurnstileError();
-            hideNetworkError();
           },
           onExpired: () => {
             showTurnstileError('Verification expired — please complete the check again before submitting.');
@@ -1237,7 +1236,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
         if (res.ok) {
           idempotency.clear();
-          turnstile.reset();
+          turnstile.clearToken();
           showReceipt(res.referenceId, receiptSummary);
         } else {
           if (res.isConflict) {

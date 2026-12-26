@@ -1,3 +1,5 @@
+import { resolveFormsApiEndpoint } from '../lib/forms-api';
+
 export interface NavItem {
   label: string;
   href: string;
@@ -129,7 +131,9 @@ export interface ClientConfig {
   googleRating: string;
   reviewCount: number;
   reviewCountDisplay: string;
-  leadApiUrl: string;
+  siteSlug: string;
+  formsApiUrl: string;
+  turnstileSiteKey: string;
   navLinks: NavItem[];
   hero: {
     accreditationStamp: string;
@@ -252,7 +256,13 @@ export const clientConfig: ClientConfig = {
   googleRating: '5.0',
   reviewCount: 55,
   reviewCountDisplay: '55+',
-  leadApiUrl: import.meta.env.PUBLIC_LEAD_API_URL ?? '',
+  siteSlug: 'gwerkz',
+  formsApiUrl: resolveFormsApiEndpoint(
+    'gwerkz',
+    import.meta.env.PUBLIC_FORMS_API_URL,
+    import.meta.env.PUBLIC_FORMS_API_BASE_URL,
+  ),
+  turnstileSiteKey: (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim(),
   navLinks: [
     { label: 'Services', href: '#capabilities' },
     { label: 'Micron Guide', href: '#micron-guide' },

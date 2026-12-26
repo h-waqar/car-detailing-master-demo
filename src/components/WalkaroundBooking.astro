@@ -5,6 +5,7 @@ const bk = c.booking;
 const defaultChoice = bk.serviceChoices[0];
 
 const bookingDataJson = JSON.stringify({
+  siteSlug: c.siteSlug,
   businessName: c.businessName,
   phoneDisplay: c.phoneDisplay,
   phoneHref: c.phoneHref,
@@ -48,7 +49,8 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         <form
           id="gw-walkaround-form"
           data-gw-form
-          data-lead-api-url={c.leadApiUrl}
+          data-forms-api-url={c.formsApiUrl}
+          data-turnstile-site-key={c.turnstileSiteKey}
           data-submit-label={bk.submitLabel}
           data-submitting-label={bk.submittingLabel}
           novalidate
@@ -133,6 +135,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 name="name"
                 type="text"
                 required
+                maxlength="160"
                 autocomplete="name"
                 inputmode="text"
                 enterkeyhint="next"
@@ -156,6 +159,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 name="contact"
                 type="text"
                 required
+                maxlength="160"
                 autocomplete="on"
                 inputmode="text"
                 enterkeyhint="next"
@@ -217,6 +221,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
               id="gw-notes"
               name="notes"
               rows="3"
+              maxlength="4000"
               autocomplete="off"
               inputmode="text"
               enterkeyhint="done"
@@ -224,6 +229,28 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
               class={inputCls}
             ></textarea>
           </div>
+
+          {c.formsApiUrl && (
+            <div
+              data-gw-turnstile-wrap
+              tabindex="-1"
+              class="scroll-mt-[120px] rounded-[2px] border border-control-edge bg-slate-bay p-4 focus:outline-none focus:ring-2 focus:ring-ink"
+            >
+              <p class={labelCls}>
+                Security Verification <span class="text-guards-text" aria-hidden="true">*</span>
+              </p>
+              <div
+                data-gw-turnstile-container
+                class:list={[c.turnstileSiteKey && 'min-h-[65px]']}
+              ></div>
+              <p
+                id="gw-turnstile-error"
+                data-gw-turnstile-error
+                role="alert"
+                class="mt-2 hidden text-[13px] font-medium text-guards-text"
+              ></p>
+            </div>
+          )}
 
           <!-- Accessible Summary Alert & Network Retry Banner Directly Above Submit -->
           <div
@@ -275,7 +302,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
               Walkaround Request Received
             </span>
             <span data-gw-rec-ref class="font-mono text-xs font-medium text-brass tabular-nums">
-              #GW-000000
+              GW-0000-0000
             </span>
           </div>
 
@@ -291,7 +318,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
           <dl class="divide-y divide-steel-rule rounded-[2px] border border-steel-rule bg-slate-bay font-mono text-xs">
             <div class="flex items-center justify-between gap-4 px-4 py-3">
               <dt class="uppercase tracking-[0.06em] text-muted">Reference</dt>
-              <dd data-gw-rec-ref-row class="text-right font-medium text-brass tabular-nums">#GW-000000</dd>
+              <dd data-gw-rec-ref-row class="text-right font-medium text-brass tabular-nums">GW-0000-0000</dd>
             </div>
             <div class="flex items-center justify-between gap-4 px-4 py-3">
               <dt class="uppercase tracking-[0.06em] text-muted">Vehicle</dt>
@@ -429,8 +456,19 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
 <script>
   import type { BookingServiceChoice } from '../data/client';
+  import {
+    createIdempotencyManager,
+    extractOptionalEmail,
+    formatBareReferenceId,
+    generateBareReferenceId,
+    mountTurnstileWidget,
+    sanitizeSourceUrl,
+    submitStep2Form,
+    type Step2SubmissionFields,
+  } from '../lib/forms-api';
 
   interface BookingMeta {
+    siteSlug: string;
     businessName: string;
     phoneDisplay: string;
     phoneHref: string;
@@ -443,6 +481,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const bookingMeta: BookingMeta = bookingDataNode?.textContent
     ? JSON.parse(bookingDataNode.textContent)
     : {
+        siteSlug: 'gwerkz',
         businessName: 'G-WERKZ DETAIL',
         phoneDisplay: '(469) 237-6096',
         phoneHref: 'tel:+14692376096',
@@ -465,13 +504,50 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const errBox = document.querySelector<HTMLElement>('[data-gw-error]');
   const errText = document.querySelector<HTMLElement>('[data-gw-error-text]');
   const errFallback = document.querySelector<HTMLElement>('[data-gw-error-fallback]');
+  const turnstileWrap = document.querySelector<HTMLElement>('[data-gw-turnstile-wrap]');
+  const turnstileContainer = document.querySelector<HTMLElement>('[data-gw-turnstile-container]');
+  const turnstileErrEl = document.querySelector<HTMLElement>('[data-gw-turnstile-error]');
   const serviceTiles = Array.from(document.querySelectorAll<HTMLLabelElement>('[data-gw-service-tile]'));
   const serviceRadios = Array.from(document.querySelectorAll<HTMLInputElement>('[data-gw-service-radio]'));
   const serviceTipEl = document.querySelector<HTMLElement>('[data-gw-service-tip]');
   const submitBtn = document.querySelector<HTMLButtonElement>('[data-gw-submit]');
   const submitLabel = document.querySelector<HTMLElement>('[data-gw-submit-label]');
 
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const formsApiUrl = (form?.dataset.formsApiUrl || '').trim();
+  const turnstileSiteKey = (form?.dataset.turnstileSiteKey || '').trim();
+  const idempotency = createIdempotencyManager(bookingMeta.siteSlug || 'gwerkz');
+
+  const showTurnstileError = (message: string) => {
+    if (turnstileErrEl) {
+      turnstileErrEl.textContent = message;
+      turnstileErrEl.classList.remove('hidden');
+    }
+  };
+
+  const clearTurnstileError = () => {
+    if (turnstileErrEl) {
+      turnstileErrEl.textContent = '';
+      turnstileErrEl.classList.add('hidden');
+    }
+  };
+
+  const turnstile = mountTurnstileWidget({
+    container: formsApiUrl ? turnstileContainer : null,
+    siteKey: formsApiUrl ? turnstileSiteKey : '',
+    theme: 'dark',
+    onToken: () => {
+      clearTurnstileError();
+    },
+    onExpired: () => {
+      showTurnstileError('Verification expired — please verify again before sending.');
+    },
+    onError: () => {
+      showTurnstileError(
+        `Verification could not load. Please retry or call/text Erik at ${bookingMeta.phoneDisplay}.`
+      );
+    },
+  });
+
   const PHONE_CHARS_RE = /^[+\d\s().-]+$/;
 
   let focusTimer: number | null = null;
@@ -479,7 +555,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const isValidContact = (raw: string): boolean => {
     const val = raw.trim();
     if (!val) return false;
-    if (EMAIL_RE.test(val)) return true;
+    if (extractOptionalEmail(val) !== null) return true;
     const digits = val.replace(/\D/g, '');
     return PHONE_CHARS_RE.test(val) && digits.length >= 7 && digits.length <= 15;
   };
@@ -588,20 +664,13 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     cancelPendingFocus();
     form?.reset();
     clearAllErrors();
+    clearTurnstileError();
+    idempotency.clear();
     selectServiceValue(preserveService || bookingMeta.defaultService);
     if (submitLive) submitLive.textContent = '';
     successBox?.classList.add('hidden');
     form?.classList.remove('hidden');
-  };
-
-  const generateRefId = (): string => {
-    const suffix = Math.random().toString(36).slice(2, 8).toUpperCase();
-    return `GW-${suffix}`;
-  };
-
-  const formatRefBadge = (raw: string): string => {
-    const clean = raw.trim().replace(/^#+/, '');
-    return `#${clean || generateRefId()}`;
+    turnstile.reset();
   };
 
   window.addEventListener('gw:select-service', (e) => {
@@ -659,22 +728,23 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     });
 
     const showReceipt = (payload: Record<string, string>, referenceId: string) => {
-      const formattedRef = formatRefBadge(referenceId);
+      const bareRef = formatBareReferenceId(referenceId, 'GW');
       const setTxt = (sel: string, val: string) => {
         const el = successBox.querySelector<HTMLElement>(sel);
         if (el) el.textContent = val || 'Pending';
       };
-      setTxt('[data-gw-rec-ref]', formattedRef);
-      setTxt('[data-gw-rec-ref-row]', formattedRef);
+      setTxt('[data-gw-rec-ref]', bareRef);
+      setTxt('[data-gw-rec-ref-row]', bareRef);
       setTxt('[data-gw-rec-vehicle]', payload.vehicle || 'Pending');
       setTxt('[data-gw-rec-service]', payload.service || bookingMeta.defaultService);
       setTxt('[data-gw-rec-contact]', payload.contact || 'Pending');
 
       clearAllErrors();
+      clearTurnstileError();
       form.classList.add('hidden');
       successBox.classList.remove('hidden');
       if (submitLive) {
-        submitLive.textContent = `Walkaround request ${formattedRef} received for ${payload.vehicle || 'your vehicle'} (${payload.service || bookingMeta.defaultService}).`;
+        submitLive.textContent = `Walkaround request ${bareRef} received for ${payload.vehicle || 'your vehicle'} (${payload.service || bookingMeta.defaultService}).`;
       }
       successBox.focus({ preventScroll: true });
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -722,89 +792,87 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         ? '1'
         : '';
 
-      if (honeypotVal) {
-        showReceipt(rawEntries, generateRefId());
+      if (honeypotVal || !formsApiUrl) {
+        showReceipt(rawEntries, generateBareReferenceId('GW'));
         return;
       }
 
-      const leadApiUrl = (form.dataset.leadApiUrl || '').trim();
-      if (!leadApiUrl) {
-        showReceipt(rawEntries, generateRefId());
+      if (!turnstileSiteKey) {
+        showSummaryAlert(
+          `Bot verification is not configured for this preview build. Your details are saved above — call or text Erik directly at ${bookingMeta.phoneDisplay}.`,
+          true
+        );
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        errBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
         return;
       }
 
-      const jsonBody = {
-        siteSlug: 'gwerkz',
-        businessName: bookingMeta.businessName,
-        submittedAt: new Date().toISOString(),
-        sourceUrl: window.location.href,
-        customer: {
-          name: rawEntries.name || '',
-          contact: rawEntries.contact || '',
-        },
-        vehicle: {
-          model: rawEntries.vehicle || '',
-        },
-        scope: {
+      const token = turnstile.getToken();
+      if (!token) {
+        showTurnstileError(
+          turnstile.hasLoadError()
+            ? `Verification could not load. Please retry or call/text Erik at ${bookingMeta.phoneDisplay}.`
+            : 'Please complete the security verification check above before sending.'
+        );
+        if (turnstile.hasLoadError()) {
+          turnstile.reset();
+        } else {
+          turnstile.ensureRendered();
+        }
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        turnstileWrap?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        turnstileWrap?.focus({ preventScroll: true });
+        return;
+      }
+
+      const fields: Step2SubmissionFields = {
+        formType: 'walkaround',
+        customerName: rawEntries.name || '',
+        customerContact: rawEntries.contact || '',
+        customerEmail: extractOptionalEmail(rawEntries.contact),
+        notes: rawEntries.notes ? rawEntries.notes : null,
+        sourceUrl: sanitizeSourceUrl(window.location.href),
+        payload: {
+          businessName: bookingMeta.businessName,
+          vehicleModel: rawEntries.vehicle || '',
           service: rawEntries.service || bookingMeta.defaultService,
         },
-        notes: rawEntries.notes || '',
-        honeypot: honeypotVal,
       };
 
-      const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+      const idempotencyKey = idempotency.getKey(fields);
 
+      clearTurnstileError();
       submitBtn.disabled = true;
       submitBtn.setAttribute('aria-busy', 'true');
       submitLabel.textContent = loadingLabel;
 
       try {
-        const res = await fetch(leadApiUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify(jsonBody),
-          signal: controller.signal,
+        const res = await submitStep2Form({
+          url: formsApiUrl,
+          idempotencyKey,
+          fields,
+          turnstileToken: token,
+          honeypot: '',
+          fallbackPrefix: 'GW',
         });
 
-        const data = (await res.json().catch(() => ({}))) as {
-          ok?: boolean;
-          referenceId?: string;
-          id?: string;
-          message?: string;
-          error?: string;
-        };
-
-        if (res.ok && data.ok !== false) {
-          showReceipt(rawEntries, data.referenceId || data.id || generateRefId());
+        if (res.ok) {
+          idempotency.clear();
+          turnstile.clearToken();
+          showReceipt(rawEntries, res.referenceId);
         } else {
-          const serverMsg =
-            data.message ||
-            data.error ||
-            `We couldn't reach Erik's booking line right now (status ${res.status}).`;
+          if (res.isConflict) {
+            idempotency.clear();
+          }
+          turnstile.reset();
           showSummaryAlert(
-            `${serverMsg} Your details are still saved below — try sending again or call/text ${bookingMeta.phoneDisplay}.`,
+            `${res.message} Your details are still saved above — try sending again or call/text ${bookingMeta.phoneDisplay}.`,
             true
           );
           const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           errBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
         }
-      } catch (err) {
-        const isTimeout = err instanceof DOMException && err.name === 'AbortError';
-        const reason = isTimeout
-          ? 'The request timed out after 12 seconds.'
-          : 'A network error interrupted your submission.';
-        showSummaryAlert(
-          `${reason} Your details are still saved below — try sending again or call/text ${bookingMeta.phoneDisplay}.`,
-          true
-        );
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        errBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
       } finally {
-        window.clearTimeout(timeoutId);
         submitBtn.disabled = false;
         submitBtn.removeAttribute('aria-busy');
         submitLabel.textContent = defaultLabel;

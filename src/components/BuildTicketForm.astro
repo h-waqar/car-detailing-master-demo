@@ -69,7 +69,8 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         <form
           id="dgn-ticket-form"
           data-dgn-form
-          data-lead-api-url={c.leadApiUrl}
+          data-forms-api-url={c.formsApiUrl}
+          data-turnstile-site-key={c.turnstileSiteKey}
           data-submit-label={tf.submitLabel}
           data-submitting-label={tf.submittingLabel}
           novalidate
@@ -250,6 +251,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   name="name"
                   type="text"
                   required
+                  maxlength="160"
                   autocomplete="name"
                   enterkeyhint="next"
                   placeholder={tf.namePlaceholder}
@@ -268,6 +270,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   type="tel"
                   inputmode="tel"
                   required
+                  maxlength="160"
                   autocomplete="tel"
                   enterkeyhint="next"
                   placeholder={tf.phonePlaceholder}
@@ -285,6 +288,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                   name="email"
                   type="email"
                   inputmode="email"
+                  maxlength="254"
                   autocomplete="email"
                   enterkeyhint="next"
                   placeholder={tf.emailPlaceholder}
@@ -339,6 +343,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
                 id="dgn-notes"
                 name="notes"
                 rows="3"
+                maxlength="4000"
                 enterkeyhint="done"
                 placeholder={tf.notesPlaceholder}
                 class={inputCls}
@@ -358,6 +363,34 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
               </div>
             </div>
           </div>
+
+          {c.formsApiUrl && (
+            <div
+              data-dgn-turnstile-wrap
+              tabindex="-1"
+              class="scroll-mt-[120px] border border-control-dark bg-carbon p-4 transition-colors focus:outline-none focus:ring-2 focus:ring-volt sm:p-5"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs font-bold uppercase tracking-[0.08em] text-ink-light">
+                  VERIFICATION CHECK <span class="text-danger" aria-hidden="true">*</span>
+                </span>
+                <span class="font-mono text-xs text-muted-dark">
+                  Protected by Cloudflare Turnstile
+                </span>
+              </div>
+              <div
+                data-dgn-turnstile-container
+                class:list={[c.turnstileSiteKey ? 'mt-3 min-h-[65px]' : 'mt-2']}
+              ></div>
+              <p
+                id="dgn-turnstile-err"
+                data-dgn-turnstile-error
+                role="alert"
+                aria-live="assertive"
+                class="mt-2.5 hidden text-[13px] font-medium text-danger"
+              ></p>
+            </div>
+          )}
 
           <!-- Accessible Network / API Error & Retry Banner Directly Above Submit -->
           <div
@@ -408,14 +441,14 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         <div
           data-dgn-success
           tabindex="-1"
-          class="hidden space-y-6 py-2 focus:outline-none"
+          class="hidden scroll-mt-24 space-y-6 py-2 focus:outline-none"
         >
           <div class="flex flex-wrap items-center gap-2.5">
             <span
               data-dgn-ticket-id
               class="bg-volt px-3 py-1 font-mono text-xs font-bold uppercase tracking-[0.08em] text-ink-dark tabular-nums"
             >
-              #DGN-000
+              DGN-0000-0000
             </span>
             <span class="border border-rule-dark bg-carbon px-3 py-1 font-mono text-xs text-muted-dark">
               907 S Jupiter Rd · Mon–Sat By Appointment
@@ -486,6 +519,17 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 <script id="dgn-ticket-meta" type="application/json" set:html={ticketMetaJson} />
 
 <script>
+  import {
+    createIdempotencyManager,
+    extractOptionalEmail,
+    formatBareReferenceId,
+    generateBareReferenceId,
+    mountTurnstileWidget,
+    sanitizeSourceUrl,
+    submitStep2Form,
+    type Step2SubmissionFields,
+  } from '../lib/forms-api';
+
   interface TicketMeta {
     siteSlug: string;
     businessName: string;
@@ -516,6 +560,9 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const successBox = document.querySelector<HTMLElement>('[data-dgn-success]');
   const submitLive = document.querySelector<HTMLElement>('[data-dgn-submit-live]');
   const errBox = document.querySelector<HTMLElement>('[data-dgn-error]');
+  const turnstileWrap = document.querySelector<HTMLElement>('[data-dgn-turnstile-wrap]');
+  const turnstileContainer = document.querySelector<HTMLElement>('[data-dgn-turnstile-container]');
+  const turnstileErr = document.querySelector<HTMLElement>('[data-dgn-turnstile-error]');
   const networkErrBox = document.querySelector<HTMLElement>('[data-dgn-network-error]');
   const networkErrMsg = document.querySelector<HTMLElement>('[data-dgn-network-error-msg]');
   const submitBtn = document.querySelector<HTMLButtonElement>('[data-dgn-submit]');
@@ -542,7 +589,6 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
   const notesInput = document.getElementById('dgn-notes') as HTMLTextAreaElement | null;
 
   const STRICT_PHONE_RE = /^\+?(?:\(\d{2,4}\)|\d)(?:[\s.-]?(?:\(\d{2,4}\)|\d))*$/;
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const FALLBACK_FINISH = 'TBD at Bay Consultation';
   const WRAP_CERAMIC = 'Wrap Ceramic Topcoat';
   const PRIMARY_WRAP = 'Full Color-Change Wrap';
@@ -561,7 +607,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
   const isValidOptionalEmail = (raw: string): boolean => {
     const val = raw.trim();
-    return !val || EMAIL_RE.test(val);
+    return !val || extractOptionalEmail(val) !== null;
   };
 
   const hasWrapDiscipline = (): boolean =>
@@ -637,6 +683,49 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     errBox.classList.remove('hidden');
   };
 
+  const hideTurnstileError = () => {
+    if (turnstileErr) {
+      turnstileErr.textContent = '';
+      turnstileErr.classList.add('hidden');
+    }
+    turnstileWrap?.classList.remove('border-danger');
+    turnstileWrap?.classList.add('border-control-dark');
+  };
+
+  const showTurnstileError = (message: string) => {
+    if (turnstileErr) {
+      turnstileErr.textContent = message;
+      turnstileErr.classList.remove('hidden');
+    }
+    turnstileWrap?.classList.remove('border-control-dark');
+    turnstileWrap?.classList.add('border-danger');
+  };
+
+  const formsApiUrl = (form?.dataset.formsApiUrl || '').trim();
+  const turnstileSiteKey = (form?.dataset.turnstileSiteKey || '').trim();
+  const idempotency = createIdempotencyManager(meta.siteSlug);
+
+  const turnstile =
+    formsApiUrl && turnstileSiteKey
+      ? mountTurnstileWidget({
+          container: turnstileContainer,
+          siteKey: turnstileSiteKey,
+          theme: 'dark',
+          action: 'form_submit',
+          onToken: () => {
+            hideTurnstileError();
+          },
+          onExpired: () => {
+            showTurnstileError('Verification expired — please complete the check again before submitting.');
+          },
+          onError: () => {
+            showTurnstileError(
+              `Verification check failed to load or timed out. Retry below, disable any strict script blocker, or call/text Owner Direct at ${meta.phoneDisplay}.`
+            );
+          },
+        })
+      : null;
+
   const hideNetworkError = () => {
     if (!networkErrBox) return;
     networkErrBox.classList.add('hidden');
@@ -653,6 +742,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
   const clearAllErrors = () => {
     hideSummaryError();
+    hideTurnstileError();
     hideNetworkError();
     setFieldError('name', nameInput, '');
     setFieldError('phone', phoneInput, '');
@@ -852,6 +942,8 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     cancelPendingFocus();
     form?.reset();
     clearAllErrors();
+    hideTurnstileError();
+    idempotency.clear();
     setScopeNotice('');
     selectedDisciplines = new Set(meta.defaultDisciplines);
     selectedFinish = overrideFinish ?? meta.defaultFinish;
@@ -862,6 +954,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
     if (submitLive) submitLive.textContent = '';
     successBox?.classList.add('hidden');
     form?.classList.remove('hidden');
+    turnstile?.reset();
   };
 
   window.addEventListener('dgn:select-finish', (e) => {
@@ -948,18 +1041,6 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       }
     });
 
-    const generateTicketCode = () => {
-      const year = new Date().getFullYear();
-      const num = Math.floor(100 + Math.random() * 900);
-      return `#DGN-${year}-${num}`;
-    };
-
-    const normalizeTicketId = (raw?: string) => {
-      const trimmed = (raw || '').trim();
-      if (!trimmed) return generateTicketCode();
-      return trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
-    };
-
     const showReceipt = (
       ticketCode: string,
       summary: {
@@ -972,6 +1053,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
         targetFinish: string;
       }
     ) => {
+      const bareTicketCode = formatBareReferenceId(ticketCode, 'DGN');
       const setTxt = (sel: string, val: string) => {
         const el = successBox.querySelector<HTMLElement>(sel);
         if (el) el.textContent = val || '-';
@@ -979,7 +1061,7 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       const contactLine = summary.email ? `${summary.phone} · ${summary.email}` : summary.phone;
       const vehicleLine = summary.vehicleClass ? `${summary.vehicle} (${summary.vehicleClass})` : summary.vehicle;
 
-      setTxt('[data-dgn-ticket-id]', ticketCode);
+      setTxt('[data-dgn-ticket-id]', bareTicketCode);
       setTxt('[data-dgn-rec-name]', summary.name);
       setTxt('[data-dgn-rec-contact]', contactLine);
       setTxt('[data-dgn-rec-vehicle]', vehicleLine);
@@ -990,8 +1072,10 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
       form.classList.add('hidden');
       successBox.classList.remove('hidden');
       if (submitLive) {
-        submitLive.textContent = `Build ticket ${ticketCode} logged for ${summary.vehicle}.`;
+        submitLive.textContent = `Build ticket ${bareTicketCode} logged for ${summary.vehicle}.`;
       }
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      successBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
       successBox.focus({ preventScroll: true });
     };
 
@@ -1079,83 +1163,93 @@ const labelCls = 'mb-1.5 block font-sans text-xs font-semibold tracking-[0.01em]
 
       // Quietly accept honeypot submissions without hitting the API
       if (honeypotVal) {
-        showReceipt(generateTicketCode(), receiptSummary);
+        showReceipt(generateBareReferenceId('DGN'), receiptSummary);
         return;
       }
 
-      const leadApiUrl = (form.dataset.leadApiUrl || '').trim();
-
-      if (!leadApiUrl) {
-        showReceipt(generateTicketCode(), receiptSummary);
+      // Browser-only demo preview mode when Step 2 endpoint is not configured
+      if (!formsApiUrl) {
+        showReceipt(generateBareReferenceId('DGN'), receiptSummary);
         return;
       }
 
-      const apiPayload = {
-        siteSlug: meta.siteSlug,
-        businessName: meta.businessName,
-        submittedAt: new Date().toISOString(),
-        sourceUrl: window.location.href,
-        customer: {
-          name: nameVal,
-          contact: phoneVal,
-          email: emailVal,
-        },
-        vehicle: {
-          model: vehicleVal,
+      if (!turnstileSiteKey || !turnstile) {
+        showNetworkError(
+          `Online build ticket submission is temporarily unavailable because verification is not configured. Your form details are preserved—please call or text Owner Direct at ${meta.phoneDisplay}.`
+        );
+        return;
+      }
+
+      const token = turnstile.getToken();
+      if (!token) {
+        const isLoadErr = turnstile.hasLoadError();
+        showTurnstileError(
+          isLoadErr
+            ? `Verification widget failed to load. Retrying now—if it does not appear, disable any script blocker or call/text Owner Direct at ${meta.phoneDisplay}.`
+            : 'Please complete the verification check above before requesting your build quote.'
+        );
+        if (isLoadErr) {
+          turnstile.reset();
+        } else {
+          turnstile.ensureRendered();
+        }
+        if (turnstileWrap) {
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          turnstileWrap.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+          turnstileWrap.focus({ preventScroll: true });
+        }
+        return;
+      }
+
+      const fields: Step2SubmissionFields = {
+        formType: 'build_ticket',
+        customerName: nameVal,
+        customerContact: phoneVal,
+        customerEmail: extractOptionalEmail(emailVal),
+        notes: notesVal || null,
+        sourceUrl: sanitizeSourceUrl(window.location.href),
+        payload: {
+          businessName: meta.businessName,
+          vehicleModel: vehicleVal,
           sizeClass: vehicleClassVal,
-        },
-        scope: {
           disciplines: disciplinesList,
           targetFinish: targetFinishVal,
         },
-        notes: notesVal,
-        honeypot: honeypotVal,
       };
 
-      const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+      const idempotencyKey = idempotency.getKey(fields);
 
+      hideTurnstileError();
       submitBtn.disabled = true;
       submitBtn.setAttribute('aria-busy', 'true');
       submitLabel.textContent = loadingLabel;
 
       try {
-        const res = await fetch(leadApiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(apiPayload),
-          signal: controller.signal,
+        const res = await submitStep2Form({
+          url: formsApiUrl,
+          idempotencyKey,
+          fields,
+          turnstileToken: token,
+          honeypot: '',
+          fallbackPrefix: 'DGN',
         });
 
-        const data = (await res.json().catch(() => ({}))) as {
-          ok?: boolean;
-          referenceId?: string;
-          ticketId?: string;
-          id?: string;
-          message?: string;
-          error?: string;
-        };
-
-        if (res.ok && data.ok !== false) {
-          const ref = normalizeTicketId(data.referenceId || data.ticketId || data.id);
-          showReceipt(ref, receiptSummary);
+        if (res.ok) {
+          idempotency.clear();
+          turnstile.clearToken();
+          showReceipt(res.referenceId, receiptSummary);
         } else {
-          const detail = data.message || data.error;
+          if (res.isConflict) {
+            idempotency.clear();
+          }
+          turnstile.reset();
+          const detail = res.message.trim();
+          const normalizedDetail = /[.!?]$/.test(detail) ? detail : `${detail}.`;
           showNetworkError(
-            detail
-              ? `${detail} Your form details are preserved—retry below or reach Owner Direct at ${meta.phoneDisplay}.`
-              : `Unable to submit your build ticket right now (HTTP ${res.status}). Your form details are preserved—retry below or call/text Owner Direct at ${meta.phoneDisplay}.`
+            `${normalizedDetail} Your form details are preserved—complete verification if prompted and retry below, or call/text Owner Direct at ${meta.phoneDisplay}.`
           );
         }
-      } catch (err) {
-        const isTimeout = err instanceof DOMException && err.name === 'AbortError';
-        showNetworkError(
-          isTimeout
-            ? `The request timed out after 12 seconds. Your details are preserved—retry below or call/text Owner Direct at ${meta.phoneDisplay}.`
-            : `Network error while logging your build ticket. Your details are preserved—retry below or call/text Owner Direct at ${meta.phoneDisplay}.`
-        );
       } finally {
-        window.clearTimeout(timeoutId);
         submitBtn.disabled = false;
         submitBtn.removeAttribute('aria-busy');
         submitLabel.textContent = defaultLabel;
